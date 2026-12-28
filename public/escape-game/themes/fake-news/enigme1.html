@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Cycle Viral</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      .timeline-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+      }
+
+      .timeline-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .step-label {
+        background: rgba(40, 40, 60, 0.8);
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.65rem;
+        color: #aaa;
+        margin-bottom: -10px;
+        z-index: 2;
+        border: 1px solid #444;
+      }
+
+      .drop-zone {
+        width: 155px;
+        height: 235px;
+        border: 2px dashed #444;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: all 0.3s;
+      }
+
+      .drop-zone.hovered {
+        border-color: #bb86fc;
+        box-shadow: 0 0 15px rgba(187, 134, 252, 0.3);
+      }
+
+      .arrow-icon {
+        color: #555;
+        font-size: 1.2rem;
+      }
+
+      .card-source-title {
+        text-align: center;
+        color: #888;
+        font-size: 0.8rem;
+        margin-bottom: 15px;
+      }
+
+      .cards-pool {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        min-height: 250px;
+      }
+
+      .game-card {
+        width: 145px;
+        height: 225px;
+        background: rgba(40, 40, 60, 0.8);
+        border: 1px solid #444;
+        border-radius: 10px;
+        overflow: hidden;
+        cursor: grab;
+        display: flex;
+        flex-direction: column;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s,
+          border-color 0.2s;
+        user-select: none;
+      }
+
+      .game-card:hover {
+        transform: translateY(-5px);
+        border-color: #bb86fc;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      }
+
+      .game-card:active {
+        cursor: grabbing;
+      }
+
+      .card-visual {
+        height: 50%;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .vis-code {
+        color: #00ff87;
+        font-family: monospace;
+        font-size: 0.55rem;
+        padding: 8px;
+        text-align: left;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      .vis-upload {
+        color: #03dac6;
+        font-size: 2.5rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .vis-viral {
+        background: white;
+        color: #e1306c;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      .vis-glitch {
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+      }
+
+      .card-info {
+        padding: 10px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        border-top: 1px solid #444;
+      }
+
+      .card-tag {
+        color: #bb86fc;
+        font-size: 0.6rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+
+      .card-title {
+        color: white;
+        font-weight: bold;
+        font-size: 0.8rem;
+        margin-bottom: 5px;
+      }
+
+      .card-desc {
+        color: #aaa;
+        font-size: 0.7rem;
+        line-height: 1.3;
+      }
+
+      .hidden-letter {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.2rem;
+        color: #ff3232;
+        font-weight: bold;
+        opacity: 0;
+        transition: opacity 0.5s;
+        text-shadow: 0 0 5px red;
+      }
+
+      .revealed .hidden-letter {
+        opacity: 1;
+      }
+
+      .enigma-interactive {
+        background: rgba(30, 30, 45, 0.8);
+        padding: 30px;
+        border-radius: 15px;
+        border: 2px dashed #444;
+        margin: 30px 0;
+        min-height: 300px;
+      }
+
+      /* ZONE ACTIONS : reset + valider centrés */
+      .action-buttons {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid #444;
+        flex-wrap: wrap;
+      }
+
+      #reset-btn {
+        padding: 15px 30px;
+        background: transparent;
+        border: 2px solid #555;
+        border-radius: 10px;
+        color: #aaa;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      #reset-btn:hover {
+        border-color: #bb86fc;
+        color: #bb86fc;
+        box-shadow: 0 0 15px rgba(187, 134, 252, 0.3);
+      }
+
+      #submit-answer {
+        padding: 15px 30px;
+        background: linear-gradient(90deg, #ff0080, #9d4edd);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 200px;
+        justify-content: center;
+      }
+      #submit-answer:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(255, 0, 128, 0.7);
+      }
+      #submit-answer:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .response-feedback {
+        margin-top: 20px;
+        min-height: 60px;
+        text-align: center;
+      }
+
+      .feedback {
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: bold;
+        justify-content: center;
+      }
+
+      .feedback-success {
+        background: rgba(0, 255, 135, 0.1);
+        border: 1px solid #00ff87;
+        color: #00ff87;
+      }
+
+      .feedback-error {
+        background: rgba(255, 50, 50, 0.1);
+        border: 1px solid #ff3232;
+        color: #ff3232;
+      }
+
+      .enigma-hints {
+        margin-top: 40px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .hint-btn {
+        background: rgba(3, 218, 198, 0.2);
+        border: 1px solid #03dac6;
+        color: #03dac6;
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin-right: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .hint-btn:hover {
+        background: rgba(3, 218, 198, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .hint-revealed {
+        background: rgba(187, 134, 252, 0.1);
+        border: 1px solid #bb86fc;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+      }
+
+      .enigma-progress {
+        margin-top: 50px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .progress-bar {
+        height: 10px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 15px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #9d4edd, #6a0dad);
+        border-radius: 5px;
+        transition: width 0.5s ease;
+      }
+
+      .progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème: FAKE NEWS</h2>
+            <h1 class="main-title">CYCLE VIRAL</h1>
+            <p class="tagline">Énigme 1</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar">
+            <div id="ia-fill" style="width: 60%"></div>
+          </div>
+        </div>
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">120</div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button id="btn-home" class="nav-btn">
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
+        </button>
+      </div>
+
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge">ANALYSE VISUELLE</span>
+            <span class="enigma-difficulty">Difficulté: FACILE</span>
+            <span class="enigma-time">⏱️ Temps estimé: 4 min</span>
+          </div>
+
+          <h2 class="enigma-title">ORIGINE DE LA MANIPULATION</h2>
+
+          <div class="enigma-content">
+            <div class="enigma-description">
+              <h3><i class="fas fa-bullseye"></i> Objectif</h3>
+              <p>
+                Reconstituez la chronologie complète du processus de viralité
+                des images en IA en <strong>4 étapes</strong> pour révéler le
+                mot de passe.
+              </p>
+
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span
+                  ><strong>Attention :</strong> Une nouvelle étape
+                  d'amplification artificielle (Bots) a été détectée avant la
+                  viralité.</span
+                >
+              </div>
+            </div>
+
+            <!-- ZONE DRAG & DROP -->
+            <div class="enigma-interactive">
+              <div class="timeline-container">
+                <div class="timeline-step">
+                  <span class="step-label">ÉTAPE 1</span>
+                  <div class="drop-zone" id="slot-1" data-step="1"></div>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+                <div class="timeline-step">
+                  <span class="step-label">ÉTAPE 2</span>
+                  <div class="drop-zone" id="slot-2" data-step="2"></div>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+                <div class="timeline-step">
+                  <span class="step-label">ÉTAPE 3</span>
+                  <div class="drop-zone" id="slot-3" data-step="3"></div>
+                </div>
+                <i class="fas fa-chevron-right arrow-icon"></i>
+                <div class="timeline-step">
+                  <span class="step-label">ÉTAPE 4</span>
+                  <div class="drop-zone" id="slot-4" data-step="4"></div>
+                </div>
+              </div>
+
+              <p class="card-source-title">
+                BANQUE D'IMAGES — Glissez les 4 cartes dans l'ordre
+              </p>
+
+              <div class="cards-pool" id="pool">
+                <!-- CARTE : VIRAL (étape 4 → lettre E) -->
+                <div
+                  class="game-card"
+                  draggable="true"
+                  id="card-viral"
+                  data-type="4"
+                >
+                  <div class="card-visual">
+                    <div class="vis-viral">
+                      <i
+                        class="fab fa-instagram"
+                        style="font-size: 2rem; margin-bottom: 5px"
+                      ></i>
+                      <div style="font-weight: bold; color: #333">2.4M</div>
+                      <div style="font-size: 0.6rem; color: #666">VUES</div>
+                    </div>
+                    <span class="hidden-letter">E</span>
+                  </div>
+                  <div class="card-info">
+                    <span class="card-tag">VIRALITÉ</span>
+                    <div class="card-title">Viral</div>
+                    <div class="card-desc">Partage massif public.</div>
+                  </div>
+                </div>
+
+                <!-- CARTE : PROMPT (étape 1 → lettre F) -->
+                <div
+                  class="game-card"
+                  draggable="true"
+                  id="card-prompt"
+                  data-type="1"
+                >
+                  <div class="card-visual">
+                    <div class="vis-code">
+                      > /imagine prompt:<br />
+                      > rabbits jumping on<br />
+                      > trampoline, 4k<br />
+                      > --v 5.2
+                    </div>
+                    <span class="hidden-letter">F</span>
+                  </div>
+                  <div class="card-info">
+                    <span class="card-tag">CRÉATION</span>
+                    <div class="card-title">Prompt</div>
+                    <div class="card-desc">Commande texte à l'IA.</div>
+                  </div>
+                </div>
+
+                <!-- CARTE : UPLOAD (étape 3 → lettre K) -->
+                <div
+                  class="game-card"
+                  draggable="true"
+                  id="card-upload"
+                  data-type="3"
+                >
+                  <div class="card-visual">
+                    <div class="vis-upload">
+                      <i class="fas fa-cloud-upload-alt"></i>
+                      <div
+                        style="font-size: 0.6rem; margin-top: 5px; color: #aaa"
+                      >
+                        UPLOADING...
+                      </div>
+                      <div
+                        style="
+                          width: 50%;
+                          height: 4px;
+                          background: #333;
+                          border-radius: 2px;
+                          margin-top: 5px;
+                        "
+                      >
+                        <div
+                          style="width: 70%; height: 100%; background: #03dac6"
+                        ></div>
+                      </div>
+                    </div>
+                    <span class="hidden-letter">K</span>
+                  </div>
+                  <div class="card-info">
+                    <span class="card-tag">DIFFUSION</span>
+                    <div class="card-title">Upload</div>
+                    <div class="card-desc">Mise en ligne de la photo.</div>
+                  </div>
+                </div>
+
+                <!-- CARTE : GLITCH (étape 2 → lettre A) -->
+                <div
+                  class="game-card"
+                  draggable="true"
+                  id="card-glitch"
+                  data-type="2"
+                >
+                  <div class="card-visual">
+                    <div
+                      class="vis-glitch"
+                      style="
+                        background-image: url(&quot;../../assets/lapinIA.jpg&quot;);
+                      "
+                    ></div>
+                    <span class="hidden-letter">A</span>
+                  </div>
+                  <div class="card-info">
+                    <span class="card-tag">RENDU</span>
+                    <div class="card-title">Glitch</div>
+                    <div class="card-desc">Défaut technique visuel.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BOUTONS : RESET + VALIDER centrés -->
+            <div class="action-buttons">
+              <button id="reset-btn">
+                <i class="fas fa-redo"></i> Réinitialiser
+              </button>
+              <button id="submit-answer" disabled>
+                <i class="fas fa-paper-plane"></i> Valider le code
+              </button>
+            </div>
+
+            <div class="response-feedback" id="feedback-area"></div>
+
+            <!-- INDICES -->
+            <div class="enigma-hints">
+              <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
+              <button class="hint-btn" data-hint="1">
+                <i class="fas fa-eye"></i> Indice 1 (-2 pts)
+              </button>
+              <div class="hint-content" id="hint-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 50%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 7 sur 15</span>
+            <span>Thème suivant: Décision Critique</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2025 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme conçue par Tristan</p>
+      </footer>
+    </div>
+
+    <script src="../../script.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const cards = document.querySelectorAll(".game-card");
+        const slots = document.querySelectorAll(".drop-zone");
+        const pool = document.getElementById("pool");
+        const submitBtn = document.getElementById("submit-answer");
+        const feedbackArea = document.getElementById("feedback-area");
+        const resetBtn = document.getElementById("reset-btn");
+        let draggedItem = null;
+
+        // ===== DRAG & DROP =====
+        cards.forEach((card) => {
+          card.addEventListener("dragstart", function () {
+            draggedItem = this;
+            setTimeout(() => (this.style.opacity = "0.4"), 0);
+          });
+          card.addEventListener("dragend", function () {
+            setTimeout(() => (this.style.opacity = "1"), 0);
+            draggedItem = null;
+            checkOrder();
+          });
+        });
+
+        [...slots, pool].forEach((zone) => {
+          zone.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            if (zone.classList.contains("drop-zone")) {
+              zone.classList.add("hovered");
+            }
+          });
+          zone.addEventListener("dragleave", function () {
+            zone.classList.remove("hovered");
+          });
+          zone.addEventListener("drop", function () {
+            zone.classList.remove("hovered");
+            if (zone !== pool && zone.querySelector(".game-card")) {
+              const existing = zone.querySelector(".game-card");
+              pool.appendChild(existing);
+            }
+            if (draggedItem) zone.appendChild(draggedItem);
+            checkOrder();
+          });
+        });
+
+        // ===== VÉRIFICATION : tous les slots remplis + ordre correct =====
+        function checkOrder() {
+          const s1 = document
+            .getElementById("slot-1")
+            .querySelector(".game-card");
+          const s2 = document
+            .getElementById("slot-2")
+            .querySelector(".game-card");
+          const s3 = document
+            .getElementById("slot-3")
+            .querySelector(".game-card");
+          const s4 = document
+            .getElementById("slot-4")
+            .querySelector(".game-card");
+
+          cards.forEach((c) => c.classList.remove("revealed"));
+
+          const allFilled = s1 && s2 && s3 && s4;
+
+          // Activer le bouton seulement si tous les slots sont remplis
+          submitBtn.disabled = !allFilled;
+
+          if (allFilled) {
+            const correctOrder =
+              s1.dataset.type === "1" &&
+              s2.dataset.type === "2" &&
+              s3.dataset.type === "3" &&
+              s4.dataset.type === "4";
+
+            if (correctOrder) {
+              s1.classList.add("revealed");
+              s2.classList.add("revealed");
+              s3.classList.add("revealed");
+              s4.classList.add("revealed");
+            }
+          }
+        }
+
+        // ===== RESET =====
+        resetBtn.addEventListener("click", function () {
+          // Remettre toutes les cartes dans le pool
+          slots.forEach((slot) => {
+            const card = slot.querySelector(".game-card");
+            if (card) pool.appendChild(card);
+          });
+          cards.forEach((c) => c.classList.remove("revealed"));
+          submitBtn.disabled = true;
+          feedbackArea.innerHTML = "";
+        });
+
+        // ===== VALIDATION =====
+        submitBtn.addEventListener("click", function () {
+          const s1 = document
+            .getElementById("slot-1")
+            .querySelector(".game-card");
+          const s2 = document
+            .getElementById("slot-2")
+            .querySelector(".game-card");
+          const s3 = document
+            .getElementById("slot-3")
+            .querySelector(".game-card");
+          const s4 = document
+            .getElementById("slot-4")
+            .querySelector(".game-card");
+
+          const correctOrder =
+            s1 &&
+            s2 &&
+            s3 &&
+            s4 &&
+            s1.dataset.type === "1" &&
+            s2.dataset.type === "2" &&
+            s3.dataset.type === "3" &&
+            s4.dataset.type === "4";
+
+          if (correctOrder) {
+            showFeedback(
+              "✅ SUCCÈS ! Vous avez déjoué le cycle viral. Le mot est : FAKE",
+              "success",
+            );
+            if (window.validateEnigma) {
+              window.validateEnigma(
+                10,
+                10,
+                getRandomNextEnigma(EnigmeDejaFaite),
+              );
+            } else {
+              setTimeout(() => {
+                window.location.href = getRandomNextEnigma(EnigmeDejaFaite);
+              }, 2000);
+            }
+          } else {
+            showFeedback(
+              "❌ Incorrect. Réfléchissez à l'ordre chronologique du cycle viral.",
+              "error",
+            );
+            if (window.validateEnigma) window.validateEnigma(-5, -3);
+          }
+        });
+
+        // ===== INDICES =====
+        const hintButtons = document.querySelectorAll(".hint-btn");
+        const hintContent = document.getElementById("hint-content");
+
+        const hints = {
+          1: "Il faut reconstituer le mot FAKE. Chaque carte placée au bon endroit révèle une lettre.",
+        };
+
+        hintButtons.forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const hintNumber = this.dataset.hint;
+            const hintCost = hintNumber === "1" ? 2 : 5;
+
+            if (
+              confirm(
+                `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
+              )
+            ) {
+              if (typeof addPoints === "function") addPoints(-hintCost);
+              hintContent.innerHTML = `
+                <div class="hint-revealed">
+                  <strong>Indice ${hintNumber} :</strong>
+                  <p>${hints[hintNumber]}</p>
+                </div>
+              `;
+            }
+          });
+        });
+
+        // ===== FEEDBACK =====
+        function showFeedback(message, type) {
+          feedbackArea.innerHTML = `
+            <div class="feedback feedback-${type}">
+              <i class="fas fa-${type === "success" ? "check-circle" : "exclamation-circle"}"></i>
+              ${message}
+            </div>
+          `;
+        }
+
+        if (typeof updateIaBar === "function") updateIaBar();
+        if (typeof updatePoints === "function") updatePoints();
+      });
+    </script>
+    <script>
+      // Boutons Retour / Accueil / Sauter et progression (voir script.js)
+      document.addEventListener("DOMContentLoaded", () => window.initEnigma());
+    </script>
+  </body>
+</html>

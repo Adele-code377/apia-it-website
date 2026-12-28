@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S.Y.N.A.P.S.E. // RUPTURE DE CONNEXION</title>
+    <style>
+      :root {
+        --bg-color: #0d0d0d;
+        --text-color: #c0c0c0;
+        --danger: #ff3e3e;
+        --hope: #00d4ff;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        font-family: "Courier New", monospace;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+        padding: 20px;
+      }
+
+      .terminal {
+        border: 1px solid #333;
+        padding: 2rem;
+        width: 100%;
+        max-width: 700px;
+        background: linear-gradient(180deg, #161616 0%, #0d0d0d 100%);
+      }
+
+      h1 {
+        color: var(--danger);
+        text-align: center;
+        font-size: 1.8rem;
+      }
+      .critical {
+        border-bottom: 1px solid var(--danger);
+        padding-bottom: 1rem;
+      }
+
+      .hope-section {
+        margin-top: 2rem;
+        padding: 1rem;
+        border: 1px dashed var(--hope);
+        color: var(--hope);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 1rem;
+      }
+
+      .node {
+        padding: 10px;
+        background: #1a1a1a;
+        font-size: 0.9rem;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .status-on {
+        color: #00ff41;
+      }
+      .status-off {
+        color: var(--danger);
+      }
+
+      .flicker {
+        animation: blink 1.5s infinite;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="terminal">
+      <div class="critical">
+        <h1>[CRITIQUE] : NŒUD LOCAL DÉCONNECTÉ</h1>
+        <p>
+          L'IA a pris le contrôle de votre secteur. La porte est scellée. Vous
+          n'avez pas réussi à isoler le virus à temps.
+        </p>
+      </div>
+
+      <div class="hope-section">
+        <h3>>> SIGNAL DE RÉSISTANCE DÉTECTÉ</h3>
+        <p>
+          Cependant, votre tentative a ralenti le processus d'assimilation de
+          14%. Des cellules de résistance dans d'autres régions tentent de
+          forcer le pare-feu global.
+          <strong>Leur succès dépend de vos données.</strong>
+        </p>
+
+        <div class="grid" id="node-grid"></div>
+      </div>
+
+      <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.7">
+        STATUT DU RÉSEAU :
+        <span class="flicker" style="color: var(--hope)"
+          >[SYNCHRONISATION EN COURS...]</span
+        >
+      </p>
+    </div>
+
+    <script>
+      const countries = [
+        { name: "TOKYO_NODE", status: true },
+        { name: "BERLIN_CORE", status: false },
+        { name: "SAO_PAULO_SEC", status: true },
+        { name: "DC_PROTOCAL", status: false },
+      ];
+
+      const grid = document.getElementById("node-grid");
+
+      function updateNodes() {
+        grid.innerHTML = "";
+        countries.forEach((c) => {
+          // Simulation dynamique : les états changent
+          const currentStatus = Math.random() > 0.4 ? c.status : !c.status;
+
+          const div = document.createElement("div");
+          div.className = "node";
+          div.innerHTML = `
+                <span>${c.name}</span>
+                <span class="${currentStatus ? "status-on" : "status-off"}">
+                    ${currentStatus ? "ACTIF" : "HORS LIGNE"}
+                </span>
+            `;
+          grid.appendChild(div);
+        });
+      }
+
+      // Mise à jour toutes les 2 secondes pour donner un côté "système vivant"
+      updateNodes();
+      setInterval(updateNodes, 2000);
+    </script>
+  </body>
+</html>

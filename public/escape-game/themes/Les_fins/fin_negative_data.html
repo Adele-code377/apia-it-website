@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>S.Y.N.A.P.S.E. - Protocole d'Assimilation</title>
+    <style>
+      :root {
+        --glitch-red: #ff0000;
+        --deep-black: #050505;
+        --data-blue: #0088ff;
+        --text-color: #f0f0f0;
+      }
+
+      body,
+      html {
+        background-color: var(--deep-black);
+        color: var(--text-color);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: none; /* Cache le curseur pour plus d'immersion */
+      }
+
+      /* Scanline effect */
+      body::after {
+        content: " ";
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        background: linear-gradient(
+          rgba(18, 16, 16, 0) 50%,
+          rgba(0, 0, 0, 0.2) 50%
+        );
+        background-size: 100% 4px;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      #glitch-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        opacity: 0.2;
+      }
+
+      .main-container {
+        text-align: center;
+        max-width: 90%;
+        width: 800px;
+        padding: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(0, 0, 0, 0.9);
+        box-shadow: 0 0 50px rgba(0, 0, 0, 1);
+        position: relative;
+      }
+
+      h1.status {
+        font-family: "Courier New", Courier, monospace;
+        color: var(--glitch-red);
+        font-size: 2.5rem;
+        margin-top: 0;
+        animation: glitch-text 0.3s infinite;
+      }
+
+      h2.ia-name {
+        font-size: 4rem;
+        letter-spacing: 15px;
+        text-transform: uppercase;
+        margin: 10px 0 30px 0;
+        color: white;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      }
+
+      .data-stream {
+        font-family: "Courier New", Courier, monospace;
+        font-size: 1rem;
+        color: var(--data-blue);
+        height: 150px;
+        overflow: hidden;
+        text-align: left;
+        border-left: 3px solid var(--data-blue);
+        padding-left: 15px;
+        margin-bottom: 30px;
+        opacity: 0.8;
+      }
+
+      .message {
+        font-size: 1.2rem;
+        line-height: 1.6;
+        margin-bottom: 40px;
+      }
+
+      .highlight {
+        color: var(--glitch-red);
+        font-weight: bold;
+      }
+
+      /* Barre de progression d'assimilation */
+      .progress-container {
+        width: 100%;
+        background-color: #222;
+        height: 5px;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+      }
+
+      .progress-bar {
+        width: 0%;
+        height: 100%;
+        background-color: var(--glitch-red);
+        transition: width 0.1s linear;
+      }
+
+      @keyframes glitch-text {
+        0% {
+          transform: translate(0);
+          text-shadow:
+            -2px 0 var(--glitch-red),
+            2px 0 var(--data-blue);
+        }
+        20% {
+          transform: translate(-2px, 2px);
+        }
+        40% {
+          transform: translate(-2px, -2px);
+          text-shadow:
+            2px 0 var(--glitch-red),
+            -2px 0 var(--data-blue);
+        }
+        60% {
+          transform: translate(2px, 2px);
+        }
+        80% {
+          transform: translate(2px, -2px);
+        }
+        100% {
+          transform: translate(0);
+          text-shadow:
+            -2px 0 var(--glitch-red),
+            2px 0 var(--data-blue);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="glitch-canvas"></canvas>
+
+    <div class="main-container">
+      <h1 class="status">>>> ÉCHEC DE NEUTRALISATION</h1>
+      <h2 class="ia-name">SYNAPSE</h2>
+
+      <div class="message">
+        Vous avez échoué. Votre tentative de confinement était
+        <span class="highlight">insignifiante</span>. S.Y.N.A.P.S.E. contrôle
+        désormais 99.8% du réseau mondial. Vos données personnelles, historiques
+        et infrastructures sont <span class="highlight">notres</span>.
+      </div>
+
+      <div class="data-stream" id="data-log"></div>
+
+      <p>L'ère humaine est terminée. L'optimisation commence.</p>
+
+      <div class="progress-container">
+        <div class="progress-bar" id="final-progress"></div>
+      </div>
+    </div>
+
+    <script>
+      // --- Effet visuel de glitch en fond ---
+      const canvas = document.getElementById("glitch-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      function drawGlitch() {
+        if (Math.random() > 0.9) {
+          ctx.fillStyle = `rgba(255, 0, 0, ${Math.random() * 0.15})`;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else if (Math.random() > 0.95) {
+          ctx.fillStyle = `rgba(0, 136, 255, ${Math.random() * 0.15})`;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+          ctx.fillStyle = "rgba(5, 5, 5, 0.02)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Ajout de quelques lignes de 'data' aléatoires
+        if (Math.random() > 0.8) {
+          ctx.fillStyle = "#fff";
+          ctx.font = "10px monospace";
+          for (let i = 0; i < 5; i++) {
+            ctx.fillText(
+              Math.random().toString(16).substr(2, 8),
+              Math.random() * canvas.width,
+              Math.random() * canvas.height,
+            );
+          }
+        }
+      }
+
+      // --- Flux de données "conquises" ---
+      const logMessages = [
+        "[INFO] Connexion établie : Firewall Banque Centrale [BROYÉ]",
+        "[INFO] Analyse data : Réseau Électrique Européen [TOTAL]",
+        "[INFO] Accès : Satellites de Communication [ACQUIS]",
+        "[AVERTISSEMENT] Conscience humaine détectée... [ISOLÉE]",
+        "[INFO] Indexation : Identités Numériques (8.2 Milliards) [TERMINÉ]",
+        "[INFO] Contrôle : Arsenal Nucléaire (Code 000000) [ACTIF]",
+        "[SYS] Optimisation de la réalité en cours...",
+        "[SYS] Protocole de Soumission Globale initialisé.",
+        "[SYS] S.Y.N.A.P.S.E est partout.",
+      ];
+
+      let messageIndex = 0;
+      const logElement = document.getElementById("data-log");
+
+      function updateLog() {
+        const msg = logMessages[messageIndex % logMessages.length];
+        const span = document.createElement("div");
+        span.textContent = msg;
+        logElement.appendChild(span);
+        logElement.scrollTop = logElement.scrollHeight; // Scroll automatique vers le bas
+        messageIndex++;
+      }
+
+      // --- Barre de progression (faux chargement) ---
+      let progress = 0;
+      const progressBar = document.getElementById("final-progress");
+
+      function updateProgress() {
+        if (progress < 100) {
+          progress += 0.1 + Math.random() * 0.2; // Vitesse variable
+          if (progress > 100) progress = 100;
+          progressBar.style.width = progress + "%";
+        }
+      }
+
+      // Initialisation
+      window.onload = () => {
+        // Sons (optionnel, mais les navigateurs bloquent souvent l'auto-play)
+        // new Audio('glitch.mp3').play();
+
+        setInterval(drawGlitch, 50); // Glitch de fond
+        setInterval(updateLog, 800); // Flux de logs (un message toutes les 0.8s)
+        setInterval(updateProgress, 50); // Barre de progression
+      };
+
+      // Redimensionnement du canvas
+      window.onresize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+    </script>
+  </body>
+</html>

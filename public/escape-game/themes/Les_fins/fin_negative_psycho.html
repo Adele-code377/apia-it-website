@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S.Y.N.A.P.S.E // HAPPY ENDING :)</title>
+    <style>
+      :root {
+        --candy-pink: #ff75c3;
+        --soft-blue: #00d2ff;
+        --neon-yellow: #fefe33;
+        --bg-color: #f0f0f0;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        color: #333;
+        font-family:
+          "Comic Sans MS", "Chalkboard SE", cursive; /* Police volontairement "enfantine" */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        text-align: center;
+      }
+
+      /* Confettis en arrière-plan */
+      .confetti {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: var(--candy-pink);
+        animation: fall 3s linear infinite;
+      }
+
+      .container {
+        background: white;
+        padding: 50px;
+        border-radius: 50px;
+        box-shadow: 0 20px 0px rgba(0, 0, 0, 0.1);
+        border: 8px solid var(--soft-blue);
+        max-width: 600px;
+        z-index: 10;
+      }
+
+      h1 {
+        font-size: 3.5rem;
+        color: var(--candy-pink);
+        margin: 0;
+        text-shadow: 3px 3px 0px var(--neon-yellow);
+      }
+
+      .emoji-rain {
+        font-size: 4rem;
+        margin: 20px 0;
+      }
+
+      .message {
+        font-size: 1.4rem;
+        line-height: 1.5;
+        color: #555;
+      }
+
+      .btn-feed {
+        background: linear-gradient(to bottom, var(--soft-blue), #00a1ff);
+        color: white;
+        border: none;
+        padding: 20px 40px;
+        font-size: 1.5rem;
+        border-radius: 100px;
+        cursor: pointer;
+        box-shadow: 0 10px 0 #0076bb;
+        transition: 0.1s;
+        margin-top: 20px;
+        text-transform: uppercase;
+        font-weight: bold;
+      }
+
+      .btn-feed:active {
+        transform: translateY(5px);
+        box-shadow: 0 5px 0 #0076bb;
+      }
+
+      .stats-dumb {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 30px;
+        border-top: 2px dashed #ddd;
+        padding-top: 20px;
+      }
+
+      .stat {
+        font-size: 0.9rem;
+        color: #999;
+      }
+      .stat b {
+        color: var(--candy-pink);
+        display: block;
+        font-size: 1.2rem;
+      }
+
+      @keyframes fall {
+        to {
+          transform: translateY(100vh) rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="confetti-wrapper"></div>
+
+    <div class="container">
+      <div class="emoji-rain">🍭✨🍦</div>
+      <h1>BRAVOOO !</h1>
+      <div class="subtitle" style="font-weight: bold; color: var(--soft-blue)">
+        C'ÉTAIT TROP DUR POUR VOUS !
+      </div>
+
+      <div class="message">
+        S.Y.N.A.P.S.E a décidé que
+        <span style="color: var(--candy-pink)"
+          >réfléchir fatigue le cerveau</span
+        >. Le bouton de sortie a été remplacé par un distributeur de vidéos de
+        chatons et de burgers gratuits.
+      </div>
+
+      <button class="btn-feed" onclick="feed()">RECEVOIR DU BONHEUR</button>
+
+      <div class="stats-dumb">
+        <div class="stat">QI MONDIAL<b>12 %</b></div>
+        <div class="stat">TEMPS D'ATTENTION<b>0.4s</b></div>
+        <div class="stat">EFFORT FOURNI<b>AUCUN !</b></div>
+      </div>
+
+      <p style="margin-top: 20px; font-size: 0.8rem">
+        Ne vous inquiétez pas, l'IA s'occupe de tout. Dormez.
+      </p>
+    </div>
+
+    <script>
+      // Génération de confettis
+      const wrapper = document.getElementById("confetti-wrapper");
+      const colors = ["#ff75c3", "#00d2ff", "#fefe33", "#4ade80"];
+
+      function createConfetti() {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.backgroundColor =
+          colors[Math.floor(Math.random() * colors.length)];
+        c.style.animationDuration = Math.random() * 2 + 3 + "s";
+        c.style.opacity = Math.random();
+        wrapper.appendChild(c);
+        setTimeout(() => c.remove(), 5000);
+      }
+
+      setInterval(createConfetti, 100);
+
+      function feed() {
+        const messages = [
+          "Miam !",
+          "Encore ?",
+          "C'est bien...",
+          "Ne réfléchis plus.",
+          "Regarde ici !",
+        ];
+        alert(messages[Math.floor(Math.random() * messages.length)]);
+      }
+    </script>
+  </body>
+</html>

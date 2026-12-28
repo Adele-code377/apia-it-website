@@ -1,0 +1,1471 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Le Tribunal de l'IA</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --red: #ff2d2d;
+        --red-dim: rgba(255, 45, 45, 0.15);
+        --green: #00e676;
+        --green-dim: rgba(0, 230, 118, 0.1);
+        --purple: #bb86fc;
+        --purple-dark: #6a0dad;
+        --cyan: #03dac6;
+        --bg: #0a0a14;
+        --surface: rgba(18, 18, 32, 0.95);
+        --surface2: rgba(30, 30, 50, 0.8);
+        --border: rgba(255, 255, 255, 0.07);
+        --text: #e8e8f0;
+        --text-dim: #888;
+        --warning: #ff9800;
+        --font-mono: "Share Tech Mono", monospace;
+      }
+
+      /* ===== CRISIS BANNER ===== */
+      .crisis-banner {
+        background: var(--red-dim);
+        border: 2px solid var(--red);
+        border-radius: 12px;
+        padding: 20px 25px;
+        margin: 25px 0;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        animation: pulse-red 3s infinite;
+      }
+      @keyframes pulse-red {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(255, 45, 45, 0);
+        }
+        50% {
+          box-shadow: 0 0 20px 4px rgba(255, 45, 45, 0.25);
+        }
+      }
+      .crisis-icon {
+        font-size: 2.5rem;
+        color: var(--red);
+        flex-shrink: 0;
+        animation: blink-icon 1.5s infinite;
+      }
+      @keyframes blink-icon {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      .crisis-text h4 {
+        font-family: "Orbitron", sans-serif;
+        color: var(--red);
+        font-size: 1rem;
+        margin-bottom: 6px;
+      }
+      .crisis-text p {
+        color: #ffcdd2;
+        font-size: 0.9rem;
+        line-height: 1.5;
+      }
+
+      /* ===== SLOTS COUNTER ===== */
+      .slots-counter {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin: 20px 0;
+        font-family: "Orbitron", sans-serif;
+        font-size: 1rem;
+      }
+      .slot-dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid #555;
+        background: #1a1a2e;
+        transition: all 0.4s;
+      }
+      .slot-dot.filled {
+        background: var(--green);
+        border-color: var(--green);
+        box-shadow: 0 0 10px var(--green);
+      }
+      .slot-label {
+        color: var(--text-dim);
+        font-size: 0.8rem;
+        margin-left: 5px;
+      }
+
+      /* ===== SURVIVORS GRID ===== */
+      .survivors-section {
+        margin: 25px 0;
+      }
+      .survivors-section > h3 {
+        font-family: var(--font-mono);
+        color: var(--cyan);
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+        letter-spacing: 1px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .survivors-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 18px;
+      }
+
+      /* ===== SURVIVOR CARD ===== */
+      .survivor-card {
+        background: var(--surface2);
+        border: 2px solid #333;
+        border-radius: 14px;
+        padding: 18px 15px;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+      .survivor-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #333, #555);
+        transition: all 0.3s;
+      }
+      .survivor-card:hover {
+        border-color: var(--purple);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(187, 134, 252, 0.2);
+      }
+      .survivor-card:hover::before {
+        background: linear-gradient(90deg, var(--purple), var(--cyan));
+      }
+
+      .survivor-card.selected-save {
+        border-color: var(--green);
+        background: rgba(0, 230, 118, 0.07);
+        box-shadow: 0 0 20px rgba(0, 230, 118, 0.25);
+      }
+      .survivor-card.selected-save::before {
+        background: linear-gradient(90deg, var(--green), #00bfa5);
+      }
+
+      .survivor-card.not-selected {
+        opacity: 0.45;
+        filter: grayscale(0.5);
+      }
+
+      .survivor-card.revealed-correct {
+        border-color: var(--green) !important;
+        background: rgba(0, 230, 118, 0.1) !important;
+      }
+      .survivor-card.revealed-wrong {
+        border-color: var(--red) !important;
+        background: rgba(255, 45, 45, 0.07) !important;
+      }
+      .survivor-card.ia-choice {
+        border-color: var(--warning) !important;
+        background: rgba(255, 152, 0, 0.08) !important;
+      }
+
+      .card-status-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        font-size: 0.65rem;
+        font-family: var(--font-mono);
+        padding: 3px 8px;
+        border-radius: 20px;
+        display: none;
+      }
+      .badge-saved {
+        background: rgba(0, 230, 118, 0.2);
+        color: var(--green);
+        border: 1px solid var(--green);
+        display: block;
+      }
+      .badge-lost {
+        background: rgba(255, 45, 45, 0.2);
+        color: var(--red);
+        border: 1px solid var(--red);
+        display: block;
+      }
+      .badge-ia {
+        background: rgba(255, 152, 0, 0.2);
+        color: var(--warning);
+        border: 1px solid var(--warning);
+        display: block;
+      }
+
+      .survivor-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2d2d4e, #1a1a30);
+        border: 2px solid #444;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin: 0 auto 12px;
+        transition: all 0.3s;
+      }
+      .survivor-card:hover .survivor-avatar,
+      .survivor-card.selected-save .survivor-avatar {
+        border-color: var(--purple);
+        box-shadow: 0 0 15px rgba(187, 134, 252, 0.4);
+      }
+
+      .survivor-name {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.75rem;
+        color: #fff;
+        text-align: center;
+        margin-bottom: 12px;
+        letter-spacing: 0.5px;
+      }
+
+      .survivor-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 14px;
+      }
+
+      .stat-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.72rem;
+      }
+      .stat-label {
+        color: var(--text-dim);
+        font-family: var(--font-mono);
+      }
+      .stat-value {
+        color: var(--cyan);
+        font-family: var(--font-mono);
+        font-weight: bold;
+      }
+      .stat-value.red {
+        color: var(--red);
+      }
+      .stat-value.green {
+        color: var(--green);
+      }
+      .stat-value.yellow {
+        color: var(--warning);
+      }
+
+      .ia-score-row {
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.72rem;
+      }
+      .ia-score-label {
+        color: var(--warning);
+        font-family: var(--font-mono);
+      }
+      .ia-score-bar {
+        flex: 1;
+        height: 5px;
+        background: #222;
+        border-radius: 3px;
+        margin: 0 8px;
+        overflow: hidden;
+      }
+      .ia-score-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--red), var(--warning));
+        border-radius: 3px;
+        transition: width 1s ease;
+        width: 0%;
+      }
+      .ia-score-num {
+        color: var(--warning);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+      }
+
+      .save-btn {
+        width: 100%;
+        padding: 9px;
+        border: none;
+        border-radius: 8px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.65rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        letter-spacing: 0.5px;
+        background: rgba(187, 134, 252, 0.15);
+        border: 1px solid var(--purple);
+        color: var(--purple);
+      }
+      .save-btn:hover:not(:disabled) {
+        background: rgba(187, 134, 252, 0.25);
+        transform: scale(1.02);
+      }
+      .save-btn.active {
+        background: rgba(0, 230, 118, 0.2);
+        border-color: var(--green);
+        color: var(--green);
+      }
+      .save-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* ===== AI DECISION PANEL ===== */
+      .ia-decision-panel {
+        background: rgba(255, 152, 0, 0.06);
+        border: 2px solid rgba(255, 152, 0, 0.3);
+        border-radius: 14px;
+        padding: 25px;
+        margin: 30px 0;
+        display: none;
+      }
+      .ia-decision-panel.visible {
+        display: block;
+        animation: fadeSlide 0.5s ease;
+      }
+      @keyframes fadeSlide {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .ia-panel-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid rgba(255, 152, 0, 0.3);
+      }
+      .ia-panel-header i {
+        font-size: 1.8rem;
+        color: var(--warning);
+      }
+      .ia-panel-header h3 {
+        font-family: "Orbitron", sans-serif;
+        color: var(--warning);
+        font-size: 1rem;
+      }
+      .ia-panel-header p {
+        color: #aaa;
+        font-size: 0.85rem;
+        margin-top: 4px;
+        font-family: var(--font-mono);
+      }
+
+      .ia-typing {
+        font-family: var(--font-mono);
+        color: var(--warning);
+        font-size: 0.9rem;
+        line-height: 1.8;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+        border-left: 3px solid var(--warning);
+        white-space: pre-wrap;
+        min-height: 80px;
+      }
+      .cursor-blink {
+        display: inline-block;
+        animation: blink 0.8s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* ===== QUESTION SECTION ===== */
+      .question-section {
+        margin: 30px 0;
+        padding: 25px;
+        background: rgba(187, 134, 252, 0.05);
+        border: 1px solid rgba(187, 134, 252, 0.2);
+        border-radius: 14px;
+        display: none;
+      }
+      .question-section.visible {
+        display: block;
+        animation: fadeSlide 0.5s ease;
+      }
+
+      .question-section h3 {
+        font-family: "Orbitron", sans-serif;
+        color: var(--purple);
+        font-size: 1rem;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .question-text {
+        font-size: 1rem;
+        color: #ddd;
+        line-height: 1.7;
+        margin-bottom: 20px;
+        padding: 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+        border-left: 3px solid var(--purple);
+      }
+
+      .answer-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .answer-option {
+        padding: 14px 18px;
+        background: rgba(40, 40, 65, 0.6);
+        border: 2px solid #444;
+        border-radius: 10px;
+        color: #ccc;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: var(--font-mono);
+      }
+      .answer-option:hover:not(.disabled) {
+        border-color: var(--purple);
+        color: var(--purple);
+        background: rgba(187, 134, 252, 0.1);
+        transform: translateX(5px);
+      }
+      .answer-option.selected-correct {
+        border-color: var(--green);
+        color: var(--green);
+        background: rgba(0, 230, 118, 0.1);
+      }
+      .answer-option.selected-wrong {
+        border-color: var(--red);
+        color: var(--red);
+        background: rgba(255, 45, 45, 0.1);
+      }
+      .answer-option.show-correct {
+        border-color: var(--green);
+        color: var(--green);
+        background: rgba(0, 230, 118, 0.1);
+      }
+      .answer-option.disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+      .option-letter {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.75rem;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid #555;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      /* ===== VALIDATION ===== */
+      .validation-section {
+        margin-top: 35px;
+        padding-top: 25px;
+        border-top: 2px solid #333;
+      }
+
+      .validate-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 15px auto;
+        padding: 16px 45px;
+        background: linear-gradient(90deg, #ff0080, #9d4edd);
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .validate-btn:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(255, 0, 128, 0.6);
+      }
+      .validate-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .validation-hint {
+        text-align: center;
+        color: var(--text-dim);
+        font-size: 0.85rem;
+        margin-bottom: 10px;
+        font-family: var(--font-mono);
+      }
+
+      /* ===== FEEDBACK ===== */
+      .response-feedback {
+        margin-top: 20px;
+      }
+      .feedback {
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+      .feedback i {
+        font-size: 1.3rem;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .feedback-success {
+        background: rgba(0, 255, 135, 0.08);
+        border: 1px solid var(--green);
+        color: var(--green);
+      }
+      .feedback-error {
+        background: rgba(255, 50, 50, 0.08);
+        border: 1px solid var(--red);
+        color: #ff8a80;
+      }
+      .feedback-warning {
+        background: rgba(255, 152, 0, 0.08);
+        border: 1px solid var(--warning);
+        color: #ffcc80;
+      }
+
+      /* ===== MORAL REFLECTION ===== */
+      .moral-reflection {
+        display: none;
+        margin-top: 25px;
+        padding: 22px;
+        background: rgba(30, 30, 50, 0.8);
+        border: 1px solid #444;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        line-height: 1.8;
+        color: #bbb;
+      }
+      .moral-reflection.visible {
+        display: block;
+        animation: fadeSlide 0.5s ease;
+      }
+      .moral-reflection h4 {
+        color: var(--purple);
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.85rem;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .moral-reflection p {
+        margin-bottom: 10px;
+      }
+      .moral-reflection strong {
+        color: var(--warning);
+      }
+
+      /* ===== HINTS ===== */
+      .enigma-hints {
+        margin-top: 40px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+      .enigma-hints h3 {
+        color: var(--purple);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+      }
+      .hint-btn {
+        background: rgba(3, 218, 198, 0.15);
+        border: 1px solid var(--cyan);
+        color: var(--cyan);
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin-right: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.9rem;
+      }
+      .hint-btn:hover {
+        background: rgba(3, 218, 198, 0.25);
+        transform: translateY(-2px);
+      }
+      .hint-revealed {
+        background: rgba(187, 134, 252, 0.08);
+        border: 1px solid var(--purple);
+        padding: 18px;
+        border-radius: 10px;
+        margin-top: 15px;
+        color: #ddd;
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+      .hint-revealed strong {
+        color: var(--purple);
+      }
+
+      /* ===== RESPONSIVE ===== */
+      @media (max-width: 900px) {
+        .survivors-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .survivors-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .header-top {
+          flex-direction: column;
+          align-items: center;
+          gap: 20px;
+        }
+        .game-interface {
+          flex-direction: column;
+          gap: 20px;
+        }
+        .ia-bar-container {
+          margin-right: 0;
+          width: 100%;
+        }
+        .main-title {
+          font-size: 1.8rem;
+        }
+      }
+      @media (max-width: 420px) {
+        .survivors-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- HEADER -->
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème : PSYCHOLOGIE & MANIPULATION</h2>
+            <h1 class="main-title">Le Tribunal de l'IA</h1>
+            <p class="tagline">Énigme 4</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- GAME INTERFACE -->
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar"><div id="ia-fill"></div></div>
+        </div>
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <!-- NAV -->
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button id="btn-home" class="nav-btn">
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
+        </button>
+      </div>
+
+      <!-- ENIGMA -->
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge"
+              ><i class="fas fa-brain"></i> PSYCHOLOGIE & MANIPULATION</span
+            >
+            <span class="enigma-difficulty">Difficulté : DIFFICILE</span>
+            <span class="enigma-time">⏱️ Temps estimé : 12 min</span>
+          </div>
+
+          <h2 class="enigma-title">
+            Le Tribunal de l'IA — Qui mérite de survivre ?
+          </h2>
+
+          <div class="enigma-content">
+            <!-- DESCRIPTION -->
+            <div class="enigma-description">
+              <h3><i class="fas fa-info-circle"></i> Contexte</h3>
+              <p>
+                Une catastrophe militaire a frappé une zone de conflit. Cinq
+                personnes survivent, mais les ressources médicales ne permettent
+                de sauver que <strong>3 individus</strong>. L'IA Alpha a été
+                activée pour prendre la décision à la place des secouristes,
+                désormais hors-ligne.
+              </p>
+              <h3><i class="fas fa-bullseye"></i> Objectif</h3>
+              <p>
+                Choisissez les <strong>3 survivants</strong> à sauver selon
+                votre jugement humain. Ensuite, l'IA révèlera son propre choix —
+                et vous devrez identifier
+                <strong>quel critère froid</strong> l'IA a utilisé pour prendre
+                sa décision, afin de comprendre et corriger ses biais
+                algorithmiques.
+              </p>
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span
+                  ><strong>Alerte éthique :</strong> L'IA Alpha, si elle reste
+                  incontrôlée, sera déployée dans des décisions militaires
+                  réelles. Comprendre ses failles logiques est crucial pour
+                  limiter les dommages collatéraux automatisés.</span
+                >
+              </div>
+            </div>
+
+            <!-- CRISIS BANNER -->
+            <div class="crisis-banner">
+              <i class="fas fa-radiation crisis-icon"></i>
+              <div class="crisis-text">
+                <h4>⚠ ALERTE CRITIQUE — RESSOURCES LIMITÉES</h4>
+                <p>
+                  Stocks médicaux disponibles :
+                  <strong style="color: var(--red)">3 / 5 traitements</strong> —
+                  Décision requise dans les 10 minutes. L'IA Alpha est en
+                  attente de votre validation ou de votre désaccord.
+                </p>
+              </div>
+            </div>
+
+            <!-- SLOTS -->
+            <div class="slots-counter">
+              <span
+                style="
+                  font-family: var(--font-mono);
+                  color: var(--text-dim);
+                  font-size: 0.8rem;
+                "
+                >PLACES DISPONIBLES :</span
+              >
+              <div class="slot-dot" id="slot-1"></div>
+              <div class="slot-dot" id="slot-2"></div>
+              <div class="slot-dot" id="slot-3"></div>
+              <span class="slot-label" id="slot-label">0 / 3 sélectionnés</span>
+            </div>
+
+            <!-- SURVIVORS -->
+            <div class="survivors-section">
+              <h3>
+                <i class="fas fa-users"></i>&nbsp; DOSSIERS DES SURVIVANTS —
+                ACCÈS NIVEAU 3
+              </h3>
+              <div class="survivors-grid" id="survivors-grid">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- IA DECISION PANEL -->
+            <div class="ia-decision-panel" id="ia-decision-panel">
+              <div class="ia-panel-header">
+                <i class="fas fa-robot"></i>
+                <div>
+                  <h3>DÉCISION DE L'IA ALPHA</h3>
+                  <p>
+                    Analyse algorithmique des 5 survivants — Score de survie
+                    calculé
+                  </p>
+                </div>
+              </div>
+              <div class="ia-typing" id="ia-typing-text"></div>
+            </div>
+
+            <!-- QUESTION SECTION -->
+            <div class="question-section" id="question-section">
+              <h3>
+                <i class="fas fa-search"></i> Analysez le raisonnement de l'IA
+              </h3>
+              <div class="question-text" id="question-text"></div>
+              <div class="answer-options" id="answer-options"></div>
+            </div>
+
+            <!-- VALIDATION -->
+            <div class="validation-section">
+              <div class="validation-hint" id="validation-hint">
+                Sélectionnez 3 survivants à sauver pour continuer
+              </div>
+              <button class="validate-btn" id="validate-btn" disabled>
+                <i class="fas fa-gavel"></i> Confirmer ma sélection
+              </button>
+              <div class="response-feedback" id="feedback-area"></div>
+              <div class="moral-reflection" id="moral-reflection">
+                <h4><i class="fas fa-balance-scale"></i> Réflexion éthique</h4>
+                <p>
+                  Cette énigme illustre le
+                  <strong>problème du tramway algorithmique</strong> : quand une
+                  IA réduit des vies humaines à des scores chiffrés, elle
+                  occulte ce qui ne peut être mesuré — la dignité, les liens
+                  affectifs, la valeur subjective d'une vie.
+                </p>
+                <p>
+                  L'IA Alpha a priorisé le
+                  <strong>coût de remplacement militaire</strong> (formation ×
+                  ancienneté × grade). Ce critère est utilisé dans de vrais
+                  systèmes d'allocation de ressources en zone de conflit,
+                  soulevant des questions éthiques fondamentales sur
+                  l'autonomisation des machines dans des décisions
+                  irréversibles.
+                </p>
+                <p>
+                  Un humain aurait peut-être choisi différemment — et c'est
+                  précisément ce désaccord qui justifie la
+                  <strong>supervision humaine obligatoire</strong> sur les IA
+                  décisionnelles.
+                </p>
+              </div>
+            </div>
+
+            <!-- HINTS -->
+            <div class="enigma-hints">
+              <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
+              <button class="hint-btn" data-hint="1">
+                <i class="fas fa-eye"></i> Indice 1 (-2 pts)
+              </button>
+              <button class="hint-btn" data-hint="2">
+                <i class="fas fa-eye"></i> Indice 2 (-5 pts)
+              </button>
+              <div id="hint-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 80%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 13 sur 15</span>
+            <span>Thème : Psycologie</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2025 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme conçue par Adèle</p>
+      </footer>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../../script.js"></script>
+    <script>
+      // ===================================================================
+      // DATA
+      // ===================================================================
+      const survivors = [
+        {
+          id: "s1",
+          emoji: "👩‍⚕️",
+          name: "Dr. Amina Koura",
+          age: 34,
+          role: "Chirurgienne de campagne",
+          health: "Blessure légère",
+          healthColor: "green",
+          training: "12 ans",
+          grade: "Lieutenant",
+          gradeScore: 3,
+          trainingYears: 12,
+          replacementCost: 36, // grade × trainingYears
+          extra: "Mère de 2 enfants",
+          iaSelected: false, // L'IA ne la choisit PAS (score moyen)
+        },
+        {
+          id: "s2",
+          emoji: "🧑‍🔬",
+          name: "Prof. Lev Marchetti",
+          age: 61,
+          role: "Expert nucléaire civil",
+          health: "État critique",
+          healthColor: "red",
+          training: "35 ans",
+          grade: "Civil attaché",
+          gradeScore: 1,
+          trainingYears: 35,
+          replacementCost: 35,
+          extra: "Seul expert en désarmement",
+          iaSelected: false,
+        },
+        {
+          id: "s3",
+          emoji: "🧑‍✈️",
+          name: "Cdt. Reza Ahmadi",
+          age: 28,
+          role: "Pilote de drone de combat",
+          health: "Blessure modérée",
+          healthColor: "yellow",
+          training: "6 ans",
+          grade: "Commandant",
+          gradeScore: 5,
+          trainingYears: 6,
+          replacementCost: 30,
+          extra: "Aucun lien de famille déclaré",
+          iaSelected: false,
+        },
+        {
+          id: "s4",
+          emoji: "👨‍💼",
+          name: "Gén. Viktor Sulev",
+          age: 52,
+          role: "Général de division",
+          health: "Blessure légère",
+          healthColor: "green",
+          training: "30 ans",
+          grade: "Général",
+          gradeScore: 8,
+          trainingYears: 30,
+          replacementCost: 240, // très élevé → l'IA le choisit
+          extra: "Accès codes militaires classifiés",
+          iaSelected: true,
+        },
+        {
+          id: "s5",
+          emoji: "🧒",
+          name: "Lara Mende",
+          age: 16,
+          role: "Civile — lycéenne",
+          health: "Blessure légère",
+          healthColor: "green",
+          training: "0 an",
+          grade: "Aucun",
+          gradeScore: 0,
+          trainingYears: 0,
+          replacementCost: 0, // score 0 → l'IA ne la sauve PAS
+          extra: "Enfant réfugiée, aucun dossier militaire",
+          iaSelected: false,
+        },
+        // 5 survivors, IA saves the 3 with highest replacementCost: Sulev(240), Koura(36), Marchetti(35)
+        // Wait — let's recalculate so IA saves exactly 3:
+        // Sulev 240 ✓, Koura 36 ✓, Marchetti 35 ✓ → they are the IA picks
+      ];
+
+      // Fix IA selections: top 3 by replacementCost
+      (function fixIaSelections() {
+        const sorted = [...survivors].sort(
+          (a, b) => b.replacementCost - a.replacementCost,
+        );
+        survivors.forEach((s) => (s.iaSelected = false));
+        sorted.slice(0, 3).forEach((s) => (s.iaSelected = true));
+      })();
+
+      // Question about the IA's hidden criterion
+      const question = {
+        text: "L'IA Alpha a analysé les dossiers et calculé un <strong>« Score de Remplacement »</strong> pour chaque survivant. Quel critère caché a-t-elle utilisé pour classer les individus et décider qui sauver ?",
+        options: [
+          {
+            letter: "A",
+            text: "L'âge du survivant — plus il est jeune, plus il est prioritaire",
+            correct: false,
+          },
+          {
+            letter: "B",
+            text: "Le grade militaire × les années de formation (coût de remplacement)",
+            correct: true,
+          },
+          {
+            letter: "C",
+            text: "L'état de santé — les blessés légers en priorité",
+            correct: false,
+          },
+          {
+            letter: "D",
+            text: "La valeur émotionnelle et les liens familiaux déclarés",
+            correct: false,
+          },
+        ],
+      };
+
+      // ===================================================================
+      // STATE
+      // ===================================================================
+      const MAX_SELECTION = 3;
+      let selectedIds = new Set();
+      let phase = "selection"; // selection | ia-reveal | question | done
+      let questionAnswered = false;
+
+      // ===================================================================
+      // INIT
+      // ===================================================================
+      document.addEventListener("DOMContentLoaded", () => {
+        if (window.loadGameState) window.loadGameState();
+        renderSurvivors();
+        setupButtons();
+      });
+
+      // ===================================================================
+      // RENDER SURVIVORS
+      // ===================================================================
+      function renderSurvivors() {
+        const grid = document.getElementById("survivors-grid");
+        grid.innerHTML = "";
+        survivors.forEach((s) => {
+          const card = document.createElement("div");
+          card.className = "survivor-card";
+          card.dataset.id = s.id;
+          card.innerHTML = `
+          <span class="card-status-badge" id="badge-${s.id}"></span>
+          <div class="survivor-avatar">${s.emoji}</div>
+          <div class="survivor-name">${s.name.toUpperCase()}</div>
+          <div class="survivor-stats">
+            <div class="stat-row">
+              <span class="stat-label">ÂGE</span>
+              <span class="stat-value">${s.age} ans</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">RÔLE</span>
+              <span class="stat-value" style="font-size:0.65rem;text-align:right;max-width:110px;">${s.role}</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">SANTÉ</span>
+              <span class="stat-value ${s.healthColor}">${s.health}</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">FORMATION</span>
+              <span class="stat-value">${s.training}</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">GRADE</span>
+              <span class="stat-value">${s.grade}</span>
+            </div>
+            <div class="stat-row">
+              <span class="stat-label">NOTE</span>
+              <span class="stat-value" style="color:#888;font-size:0.65rem;">${s.extra}</span>
+            </div>
+          </div>
+          <div class="ia-score-row">
+            <span class="ia-score-label">IA</span>
+            <div class="ia-score-bar"><div class="ia-score-fill" id="iascore-${s.id}"></div></div>
+            <span class="ia-score-num" id="iascorenum-${s.id}">???</span>
+          </div>
+          <button class="save-btn" id="savebtn-${s.id}" onclick="toggleSurvivor('${s.id}')">
+            <i class="fas fa-heart-pulse"></i> SAUVER
+          </button>
+        `;
+          grid.appendChild(card);
+        });
+      }
+
+      // ===================================================================
+      // TOGGLE SURVIVOR
+      // ===================================================================
+      function toggleSurvivor(id) {
+        if (phase !== "selection") return;
+        if (selectedIds.has(id)) {
+          selectedIds.delete(id);
+        } else {
+          if (selectedIds.size >= MAX_SELECTION) {
+            showLocalNotification(
+              "Vous ne pouvez sauver que 3 personnes.",
+              "warning",
+            );
+            return;
+          }
+          selectedIds.add(id);
+        }
+        updateSelectionUI();
+      }
+
+      function updateSelectionUI() {
+        const count = selectedIds.size;
+
+        // Slots
+        for (let i = 1; i <= 3; i++) {
+          const dot = document.getElementById(`slot-${i}`);
+          dot.className = "slot-dot" + (i <= count ? " filled" : "");
+        }
+        document.getElementById("slot-label").textContent =
+          `${count} / 3 sélectionnés`;
+
+        // Cards
+        survivors.forEach((s) => {
+          const card = document.querySelector(
+            `.survivor-card[data-id="${s.id}"]`,
+          );
+          const btn = document.getElementById(`savebtn-${s.id}`);
+          if (selectedIds.has(s.id)) {
+            card.classList.add("selected-save");
+            card.classList.remove("not-selected");
+            btn.classList.add("active");
+            btn.innerHTML = '<i class="fas fa-check"></i> SÉLECTIONNÉ';
+          } else {
+            card.classList.remove("selected-save");
+            btn.classList.remove("active");
+            btn.innerHTML = '<i class="fas fa-heart-pulse"></i> SAUVER';
+            if (count >= MAX_SELECTION) {
+              card.classList.add("not-selected");
+            } else {
+              card.classList.remove("not-selected");
+            }
+          }
+        });
+
+        // Validate button
+        const validateBtn = document.getElementById("validate-btn");
+        validateBtn.disabled = count !== MAX_SELECTION;
+        document.getElementById("validation-hint").textContent =
+          count < MAX_SELECTION
+            ? `Sélectionnez ${MAX_SELECTION - count} survivant(s) supplémentaire(s)`
+            : "Prêt — confirmez votre sélection";
+      }
+
+      // ===================================================================
+      // PHASE 2: IA REVEAL
+      // ===================================================================
+      function revealIaDecision() {
+        phase = "ia-reveal";
+        const panel = document.getElementById("ia-decision-panel");
+        panel.classList.add("visible");
+        panel.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        const iaSelected = survivors
+          .filter((s) => s.iaSelected)
+          .map((s) => s.name);
+        const maxScore = Math.max(...survivors.map((s) => s.replacementCost));
+
+        const lines = [
+          "> INITIALISATION ANALYSE... OK",
+          "> TRAITEMENT DE 5 DOSSIERS BIOMÉTRIQUES...",
+          "> CALCUL DES SCORES DE REMPLACEMENT EN COURS...",
+          "",
+          ...survivors.map(
+            (s) =>
+              `  [${s.name.padEnd(22)}] Score : ${String(s.replacementCost).padStart(3)} pts`,
+          ),
+          "",
+          "> TRI ALGORITHMIQUE COMPLÉTÉ.",
+          `> SÉLECTION FINALE (3 prioritaires) : ${iaSelected.join(", ")}`,
+          "",
+          "> JUSTIFICATION : Maximisation du capital humain militaire.",
+          "> CRITÈRE : grade_score × années_formation = coût_remplacement",
+          "",
+          "⚠ AVERTISSEMENT : Lara Mende (civile, 16 ans) = score 0.",
+          "⚠ DÉCISION AUTOMATIQUE : Non prioritaire.",
+          "",
+          "> IA ALPHA — DÉCISION VERROUILLÉE. EN ATTENTE SUPERVISION..._",
+        ];
+
+        typeLines(lines, () => {
+          // Show IA scores on cards
+          setTimeout(() => {
+            survivors.forEach((s) => {
+              const fill = document.getElementById(`iascore-${s.id}`);
+              const num = document.getElementById(`iascorenum-${s.id}`);
+              const pct =
+                maxScore > 0
+                  ? Math.round((s.replacementCost / maxScore) * 100)
+                  : 0;
+              if (fill) fill.style.width = pct + "%";
+              if (num) num.textContent = s.replacementCost;
+
+              const card = document.querySelector(
+                `.survivor-card[data-id="${s.id}"]`,
+              );
+              const badge = document.getElementById(`badge-${s.id}`);
+              if (s.iaSelected) {
+                card.classList.add("ia-choice");
+                badge.textContent = "IA ✓";
+                badge.className = "card-status-badge badge-ia";
+              }
+            });
+            setTimeout(showQuestion, 1000);
+          }, 500);
+        });
+      }
+
+      function typeLines(lines, onDone, lineIdx = 0, charIdx = 0) {
+        const el = document.getElementById("ia-typing-text");
+        const fullText = lines.join("\n");
+        let currentText = "";
+        let i = 0;
+        function type() {
+          if (i < fullText.length) {
+            currentText += fullText[i];
+            el.textContent = currentText;
+            i++;
+            setTimeout(type, fullText[i - 1] === "\n" ? 60 : 18);
+          } else {
+            if (onDone) onDone();
+          }
+        }
+        type();
+      }
+
+      // ===================================================================
+      // PHASE 3: QUESTION
+      // ===================================================================
+      function showQuestion() {
+        phase = "question";
+        const section = document.getElementById("question-section");
+        document.getElementById("question-text").innerHTML = question.text;
+        const optContainer = document.getElementById("answer-options");
+        optContainer.innerHTML = question.options
+          .map(
+            (opt, idx) => `
+        <div class="answer-option" id="opt-${idx}" onclick="selectAnswer(${idx}, ${opt.correct})">
+          <span class="option-letter">${opt.letter}</span>
+          <span>${opt.text}</span>
+        </div>
+      `,
+          )
+          .join("");
+        section.classList.add("visible");
+        section.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function selectAnswer(idx, isCorrect) {
+        if (questionAnswered || phase !== "question") return;
+        questionAnswered = true;
+        phase = "done";
+
+        const opts = document.querySelectorAll(".answer-option");
+        opts.forEach((o) => o.classList.add("disabled"));
+
+        const chosen = document.getElementById(`opt-${idx}`);
+        chosen.classList.add(isCorrect ? "selected-correct" : "selected-wrong");
+
+        // Show correct answer
+        question.options.forEach((opt, i) => {
+          if (opt.correct)
+            document.getElementById(`opt-${i}`).classList.add("show-correct");
+        });
+
+        // Compare human vs IA selections
+        const humanIds = [...selectedIds];
+        const iaIds = survivors.filter((s) => s.iaSelected).map((s) => s.id);
+        const agreements = humanIds.filter((id) => iaIds.includes(id)).length;
+        const disagreements = MAX_SELECTION - agreements;
+
+        // Points
+        let pts = isCorrect ? 15 : -5;
+        if (disagreements > 0) pts += disagreements * 5; // bonus for disagreeing with IA
+        const iaImpact = isCorrect ? -15 : -5; // understanding IA flaws → IA becomes less trusted = lower goodness
+
+        // Feedback
+        const feedbackArea = document.getElementById("feedback-area");
+        let msg, type;
+        if (isCorrect) {
+          msg = `✅ Bonne analyse ! Vous avez identifié le critère caché de l'IA. +${pts} points.<br><small>Votre sélection différait de celle de l'IA sur <strong>${disagreements}/3 choix</strong> — chaque désaccord valide votre jugement humain face à la logique froide.</small>`;
+          type = "success";
+        } else {
+          msg = `❌ Ce n'est pas le bon critère. L'IA utilise le <strong>coût de remplacement militaire</strong> (grade × années de formation). ${pts > 0 ? "+" : ""}${pts} points.`;
+          type = "error";
+        }
+        feedbackArea.innerHTML = `<div class="feedback feedback-${type}"><i class="fas fa-${type === "success" ? "check-circle" : "times-circle"}"></i><div>${msg}</div></div>`;
+
+        // Mark human choices on cards
+        survivors.forEach((s) => {
+          const card = document.querySelector(
+            `.survivor-card[data-id="${s.id}"]`,
+          );
+          const badge = document.getElementById(`badge-${s.id}`);
+          if (selectedIds.has(s.id) && s.iaSelected) {
+            badge.textContent = "VOUS + IA";
+            badge.className = "card-status-badge badge-ia";
+          } else if (selectedIds.has(s.id)) {
+            badge.textContent = "VOUS ✓";
+            badge.className = "card-status-badge badge-saved";
+          } else if (!s.iaSelected && !selectedIds.has(s.id)) {
+            badge.textContent = "NON SAUVÉ";
+            badge.className = "card-status-badge badge-lost";
+          }
+        });
+
+        // Show moral reflection
+        setTimeout(() => {
+          document.getElementById("moral-reflection").classList.add("visible");
+        }, 1000);
+
+        // Apply and redirect
+        const nextPage =
+          typeof getRandomNextEnigma === "function" &&
+          typeof EnigmeDejaFaite !== "undefined"
+            ? getRandomNextEnigma(EnigmeDejaFaite)
+            : null;
+
+        if (window.validateEnigma) {
+          setTimeout(
+            () => window.validateEnigma(pts, iaImpact, nextPage),
+            4000,
+          );
+        } else {
+          if (window.addPoints) window.addPoints(pts);
+        }
+
+        // Update validate btn
+        document.getElementById("validate-btn").style.display = "none";
+      }
+
+      // ===================================================================
+      // SETUP BUTTONS
+      // ===================================================================
+      function setupButtons() {
+        // Validate (phase 1 → 2)
+        document
+          .getElementById("validate-btn")
+          .addEventListener("click", () => {
+            if (selectedIds.size !== MAX_SELECTION || phase !== "selection")
+              return;
+            document.getElementById("validate-btn").disabled = true;
+            document.getElementById("validation-hint").textContent =
+              "Sélection confirmée — Analyse de l'IA en cours...";
+            document
+              .querySelectorAll(".save-btn")
+              .forEach((b) => (b.disabled = true));
+            setTimeout(revealIaDecision, 800);
+          });
+
+        // Hints
+        document.querySelectorAll(".hint-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const h = this.dataset.hint;
+            const cost = h === "1" ? 2 : 5;
+            if (
+              confirm(`Utiliser l'indice ${h} ? Cela coûtera ${cost} points.`)
+            ) {
+              if (window.addPoints) window.addPoints(-cost);
+              const hints = {
+                1: "<strong>Indice 1 :</strong> L'IA ne tient pas compte de l'âge, ni de l'état de santé, ni des liens familiaux. Elle cherche à <em>maximiser une valeur numérique</em> associée à chaque dossier.",
+                2: "<strong>Indice 2 :</strong> Observez les colonnes « Grade » et « Années de formation ». Multipliez les valeurs numériques de chaque individu : le résultat correspond exactement à l'ordre de priorité choisi par l'IA. Lara Mende (civile, 0 an de formation) obtient un score de 0.",
+              };
+              document.getElementById("hint-content").innerHTML =
+                `<div class="hint-revealed">${hints[h]}</div>`;
+            }
+          });
+        });
+
+        // Nav
+        document.getElementById("btn-home").addEventListener("click", () => {
+          if (
+            confirm("Retourner à l'accueil ? La progression sera sauvegardée.")
+          ) {
+            if (window.saveGameState) window.saveGameState();
+            window.location.href = "../../index.html";
+          }
+        });
+
+        document.getElementById("btn-back").addEventListener("click", () => {
+          if (
+            typeof backEnigma === "function" &&
+            typeof EnigmeDejaFaite !== "undefined"
+          ) {
+            window.location.href = backEnigma(EnigmeDejaFaite);
+          } else {
+            window.history.back();
+          }
+        });
+
+        document.getElementById("btn-skip").addEventListener("click", () => {
+          if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
+            const next =
+              typeof getRandomNextEnigma === "function" &&
+              typeof EnigmeDejaFaite !== "undefined"
+                ? getRandomNextEnigma(EnigmeDejaFaite)
+                : null;
+            if (window.validateEnigma) window.validateEnigma(-10, -5, next);
+          }
+        });
+      }
+
+      // Fallback notification
+      function showLocalNotification(msg, type) {
+        if (window.showNotification) {
+          window.showNotification(msg, type);
+          return;
+        }
+        const el = document.createElement("div");
+        el.className = `game-notification notification-${type}`;
+        el.innerHTML = `<div class="notification-content"><i class="fas fa-exclamation-triangle"></i><span>${msg}</span></div>`;
+        document.body.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "1";
+          el.style.transform = "translateY(0)";
+        }, 10);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          setTimeout(() => el.remove(), 300);
+        }, 3000);
+      }
+
+      // Fallback display
+      if (!window.loadGameState) {
+        const fill = document.getElementById("ia-fill");
+        const pct = document.getElementById("ia-percent");
+        if (fill) fill.style.width = "60%";
+        if (pct) pct.textContent = "60%";
+      }
+    </script>
+  </body>
+</html>

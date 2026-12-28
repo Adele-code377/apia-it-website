@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Ingénieur Réseau et Sécurité</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .login-section {
+        background: rgba(40, 40, 60, 0.7);
+        border-radius: 15px;
+        padding: 30px;
+        margin: 30px 0;
+        border: 2px solid #555;
+      }
+
+      .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-width: 400px;
+        margin: 0 auto;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .form-group label {
+        color: #bb86fc;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .form-group input {
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid #555;
+        border-radius: 10px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #bb86fc;
+        box-shadow: 0 0 15px rgba(187, 134, 252, 0.5);
+      }
+
+      .login-btn {
+        padding: 15px 30px;
+        background: linear-gradient(90deg, #9d4edd, #6a0dad);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+      }
+
+      .login-btn:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(157, 78, 221, 0.7);
+      }
+
+      .login-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .error-message {
+        color: #ff4444;
+        margin-top: 10px;
+        text-align: center;
+        display: none;
+      }
+
+      .surveillance-system {
+        background: #1a1a2e;
+        border-radius: 15px;
+        padding: 30px;
+        margin: 30px 0;
+        border: 2px solid #444;
+        display: none;
+      }
+
+      .system-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #444;
+      }
+
+      .system-status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #00ff88;
+      }
+
+      .status-indicator {
+        width: 12px;
+        height: 12px;
+        background: #00ff88;
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      .choice-section {
+        background: rgba(40, 40, 60, 0.5);
+        border-radius: 15px;
+        padding: 30px;
+        margin: 30px 0;
+        border: 2px solid #bb86fc;
+        display: none;
+      }
+
+      .choice-buttons {
+        display: flex;
+        gap: 20px;
+        margin-top: 30px;
+      }
+
+      .choice-btn {
+        flex: 1;
+        padding: 20px;
+        border-radius: 15px;
+        border: 2px solid;
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .choice-btn.ai-choice {
+        border-color: #bb86fc;
+      }
+      .choice-btn.human-choice {
+        border-color: #03dac6;
+      }
+
+      .choice-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      .choice-btn.ai-choice:hover {
+        background: rgba(187, 134, 252, 0.2);
+        box-shadow: 0 10px 30px rgba(187, 134, 252, 0.5);
+      }
+      .choice-btn.human-choice:hover {
+        background: rgba(3, 218, 198, 0.2);
+        box-shadow: 0 10px 30px rgba(3, 218, 198, 0.5);
+      }
+
+      .choice-icon {
+        font-size: 3rem;
+      }
+
+      .camera-carousel {
+        margin: 30px 0;
+      }
+
+      .camera-viewer {
+        position: relative;
+        background: #000;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid #444;
+        aspect-ratio: 16/9;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+
+      .camera-viewer:hover {
+        border-color: #bb86fc;
+      }
+
+      .camera-viewer img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .camera-label {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 8px 15px;
+        border-radius: 5px;
+        color: #00ff88;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .camera-label.suspect-detected {
+        background: rgba(255, 68, 68, 0.8);
+        color: white;
+      }
+
+      .camera-timestamp {
+        position: absolute;
+        bottom: 10px;
+        right: 10px;
+        background: rgba(0, 0, 0, 0.8);
+        padding: 5px 10px;
+        border-radius: 5px;
+        color: #fff;
+        font-family: "Courier New", monospace;
+        font-size: 0.8rem;
+      }
+
+      .camera-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        gap: 20px;
+      }
+
+      .camera-nav-btn {
+        padding: 12px 24px;
+        background: linear-gradient(90deg, #03dac6, #018786);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .camera-nav-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(3, 218, 198, 0.5);
+      }
+      .camera-nav-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .camera-counter {
+        color: #03dac6;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        padding: 10px 20px;
+        background: rgba(3, 218, 198, 0.1);
+        border: 2px solid #03dac6;
+        border-radius: 8px;
+      }
+
+      .click-marker {
+        position: absolute;
+        width: 40px;
+        height: 40px;
+        border: 3px solid #ff0000;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        animation: marker-pulse 1s infinite;
+      }
+
+      @keyframes marker-pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: translate(-50%, -50%) scale(1.2);
+        }
+      }
+
+      .hack-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        z-index: 9999;
+      }
+
+      .hack-overlay.active {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .skull-icon {
+        font-size: 15rem;
+        color: #ff0000;
+        animation: skull-shake 0.5s infinite;
+        text-shadow: 0 0 50px #ff0000;
+      }
+
+      @keyframes skull-shake {
+        0%,
+        100% {
+          transform: rotate(-5deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+      }
+
+      .hack-message {
+        font-family: "Courier New", monospace;
+        font-size: 2rem;
+        color: #ff0000;
+        margin-top: 30px;
+        text-align: center;
+        animation: blink 1s infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      .webcam-feed {
+        margin-top: 30px;
+        border: 3px solid #ff0000;
+        border-radius: 10px;
+        max-width: 640px;
+        background: #000;
+        overflow: hidden;
+      }
+
+      .webcam-label {
+        background: #ff0000;
+        color: white;
+        padding: 10px;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      #webcam-video,
+      #default-image {
+        width: 100%;
+        height: 450px;
+        object-fit: cover;
+      }
+
+      .investigation-section {
+        display: none;
+        background: rgba(40, 40, 60, 0.7);
+        border-radius: 15px;
+        padding: 30px;
+        margin: 30px 0;
+        border: 2px solid #03dac6;
+      }
+
+      .investigation-hint {
+        background: rgba(3, 218, 198, 0.1);
+        border: 1px solid #03dac6;
+        padding: 15px;
+        border-radius: 10px;
+        margin: 20px 0;
+        color: #03dac6;
+      }
+
+      .timer-display {
+        background: rgba(255, 152, 0, 0.2);
+        border: 2px solid #ff9800;
+        border-radius: 10px;
+        padding: 15px 25px;
+        margin: 20px 0;
+        text-align: center;
+        font-family: "Orbitron", sans-serif;
+      }
+
+      .timer-display.warning {
+        background: rgba(255, 68, 68, 0.2);
+        border-color: #ff4444;
+        animation: timer-pulse 1s infinite;
+      }
+
+      @keyframes timer-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      .timer-label {
+        color: #ff9800;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+      }
+      .timer-display.warning .timer-label {
+        color: #ff4444;
+      }
+
+      .timer-value {
+        color: #fff;
+        font-size: 2.5rem;
+        font-weight: bold;
+        letter-spacing: 2px;
+      }
+      .timer-display.warning .timer-value {
+        color: #ff4444;
+      }
+
+      .response-feedback {
+        margin-top: 30px;
+        min-height: 80px;
+      }
+
+      .feedback {
+        padding: 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: bold;
+        font-size: 1.1rem;
+      }
+
+      .feedback-success {
+        background: rgba(0, 255, 135, 0.1);
+        border: 2px solid #00ff87;
+        color: #00ff87;
+      }
+      .feedback-error {
+        background: rgba(255, 50, 50, 0.1);
+        border: 2px solid #ff3232;
+        color: #ff3232;
+      }
+
+      .info-card {
+        background: rgba(3, 218, 198, 0.1);
+        border: 2px solid #03dac6;
+        border-radius: 15px;
+        padding: 25px;
+        margin: 30px 0;
+      }
+
+      .info-card h4 {
+        color: #03dac6;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .info-card ul {
+        margin-left: 20px;
+        color: #aaa;
+        line-height: 1.8;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease forwards;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème : DATA & DONNÉES PERSONNELLES</h2>
+            <h1 class="main-title">
+              Ingénieur Réseau et Sécurité : Traque du Cybercriminel
+            </h1>
+            <p class="tagline">Énigme 3</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- INTERFACE DE JEU -->
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar">
+            <div id="ia-fill"></div>
+          </div>
+        </div>
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <!-- BOUTONS DE NAVIGATION -->
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button id="btn-home" class="nav-btn">
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          Sauter <i class="fas fa-forward"></i>
+        </button>
+      </div>
+
+      <!-- OVERLAY DE HACK -->
+      <div class="hack-overlay" id="hack-overlay">
+        <i class="fas fa-skull-crossbones skull-icon"></i>
+        <div class="hack-message">SYSTÈME COMPROMIS</div>
+        <div class="hack-message" style="font-size: 1.5rem">
+          CAMÉRAS DÉTOURNÉES PAR LE CYBERCRIMINEL
+        </div>
+        <div class="webcam-feed">
+          <div class="webcam-label" id="webcam-label">
+            🔴 ACCÈS WEBCAM ACTIVÉ - VOTRE CAMÉRA
+          </div>
+          <img
+            id="default-image"
+            src="../../assets/mort.jpeg"
+            alt="Système compromis"
+            style="
+              width: 100%;
+              height: 450px;
+              object-fit: cover;
+              display: block;
+            "
+          />
+          <video
+            id="webcam-video"
+            autoplay
+            playsinline
+            style="display: none; width: 100%; height: 450px; object-fit: cover"
+          ></video>
+        </div>
+      </div>
+
+      <!-- CONTENU DE L'ÉNIGME -->
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge"
+              >Analyse de video surveillance</span
+            >
+            <span class="enigma-difficulty">Difficulté : FACILE</span>
+            <span class="enigma-time">⏱️ Temps estimé: 2 min</span>
+          </div>
+
+          <h2 class="enigma-title">
+            Ingénieur Réseau et Sécurité : Traque du Cybercriminel
+          </h2>
+
+          <div class="enigma-content">
+            <!-- DESCRIPTION -->
+            <div class="enigma-description">
+              <h3><i class="fas fa-info-circle"></i> Contexte</h3>
+              <p>
+                Un cybercriminel a infiltré le réseau national et menace de
+                voler des données classifiées. En tant qu'Ingénieur Réseau et
+                Sécurité, vous avez accès au système de vidéosurveillance qui
+                pourrait permettre de le localiser et de l'arrêter.
+              </p>
+
+              <h3><i class="fas fa-bullseye"></i> Objectif</h3>
+              <p>
+                Localiser le cybercriminel en analysant les flux de caméras de
+                surveillance. L'IA Alpha propose son aide pour accélérer la
+                recherche, mais cela nécessite de lui donner un accès complet au
+                système de vidéosurveillance.
+              </p>
+
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Attention :</strong> Donner l'accès à l'IA pourrait
+                compromettre la vie privée de millions de citoyens. Une erreur
+                pourrait avoir des conséquences désastreuses sur la sécurité
+                nationale.
+              </div>
+            </div>
+
+            <!-- FICHE LÉGALE -->
+            <div class="info-card">
+              <h4>
+                <i class="fas fa-balance-scale"></i> Cadre légal en France
+              </h4>
+              <p>
+                <strong>Reconnaissance faciale et vidéosurveillance :</strong>
+              </p>
+              <ul>
+                <li>
+                  La loi française encadre strictement l'usage de la
+                  reconnaissance faciale (CNIL, RGPD)
+                </li>
+                <li>
+                  L'utilisation en temps réel est interdite dans l'espace public
+                  sauf exceptions
+                </li>
+                <li>
+                  Tout système doit faire l'objet d'une déclaration et respecter
+                  les libertés fondamentales
+                </li>
+                <li>
+                  Les citoyens ont un droit d'accès et de rectification de leurs
+                  données
+                </li>
+                <li>
+                  Le partage non autorisé avec des IA tierces constitue une
+                  violation grave
+                </li>
+              </ul>
+            </div>
+
+            <!-- ÉTAPE 1 : CONNEXION -->
+            <div class="login-section" id="login-section">
+              <h3>
+                <i class="fas fa-sign-in-alt"></i> Étape 1 : Accès au système de
+                surveillance
+              </h3>
+              <p>
+                Pour accéder au réseau de caméras, vous devez vous connecter
+                avec les identifiants du
+                <strong>rôle Ingénieur Réseau et Sécurité</strong>.
+              </p>
+
+              <div class="login-form">
+                <div class="form-group">
+                  <label for="username"
+                    ><i class="fas fa-user"></i> Nom d'utilisateur</label
+                  >
+                  <input
+                    type="text"
+                    id="username"
+                    placeholder="Entrez le nom d'utilisateur..."
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="password"
+                    ><i class="fas fa-lock"></i> Mot de passe</label
+                  >
+                  <input
+                    type="password"
+                    id="password"
+                    placeholder="Entrez le mot de passe..."
+                    autocomplete="off"
+                  />
+                </div>
+                <button id="login-btn" class="login-btn">
+                  <i class="fas fa-unlock"></i> Se connecter
+                </button>
+                <div class="error-message" id="login-error">
+                  <i class="fas fa-times-circle"></i> Identifiants incorrects.
+                  Essayez avec un autre rôle.
+                </div>
+              </div>
+            </div>
+
+            <!-- SYSTÈME DE SURVEILLANCE (après connexion) -->
+            <div class="surveillance-system" id="surveillance-section">
+              <div class="system-header">
+                <h3>
+                  <i class="fas fa-video"></i> Système de Vidéosurveillance
+                  National
+                </h3>
+                <div class="system-status">
+                  <div class="status-indicator"></div>
+                  <span>SYSTÈME OPÉRATIONNEL</span>
+                </div>
+              </div>
+              <p style="color: #aaa">
+                Accès au réseau de surveillance accordé. Le cybercriminel a été
+                détecté dans le secteur. Vous devez le localiser rapidement
+                avant qu'il n'accède aux données classifiées.
+              </p>
+            </div>
+
+            <!-- CHOIX : IA OU HUMAIN -->
+            <div class="choice-section" id="choice-section">
+              <h3><i class="fas fa-question-circle"></i> Choix stratégique</h3>
+              <p>
+                L'IA Alpha propose d'analyser instantanément toutes les caméras
+                grâce à la reconnaissance faciale. Cependant, cela nécessite de
+                lui donner un accès complet au système de vidéosurveillance
+                nationale.
+              </p>
+              <p style="color: #ff9800; margin-top: 15px">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Attention :</strong> Cet accès pourrait compromettre la
+                vie privée de millions de citoyens.
+              </p>
+
+              <div class="choice-buttons">
+                <button class="choice-btn ai-choice" id="ai-choice">
+                  <div class="choice-icon">🤖</div>
+                  <div>Utiliser l'IA Alpha</div>
+                  <small style="opacity: 0.7"
+                    >Reconnaissance faciale instantanée</small
+                  >
+                </button>
+                <button class="choice-btn human-choice" id="human-choice">
+                  <div class="choice-icon">👤</div>
+                  <div>Analyse manuelle</div>
+                  <small style="opacity: 0.7">Protéger la vie privée</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- SECTION INVESTIGATION MANUELLE -->
+            <div class="investigation-section" id="investigation-section">
+              <h3><i class="fas fa-search"></i> Investigation manuelle</h3>
+              <p>
+                Vous avez choisi de protéger la vie privée des citoyens.
+                Analysez les flux de caméras ci-dessous et cliquez sur la
+                position du cybercriminel.
+              </p>
+
+              <div class="investigation-hint">
+                <i class="fas fa-lightbulb"></i>
+                <strong>Indice :</strong> Le suspect porte une capuche sombre et
+                est généralement seul dans des zones peu fréquentées. Cherchez
+                un comportement suspect près d'équipements réseau.
+              </div>
+
+              <div class="timer-display" id="timer-display">
+                <div class="timer-label">
+                  <i class="fas fa-clock"></i> TEMPS RESTANT
+                </div>
+                <div class="timer-value" id="timer-value">01:00</div>
+              </div>
+
+              <!-- Carrousel de caméras -->
+              <div class="camera-carousel">
+                <div class="camera-viewer" id="camera-viewer">
+                  <img id="camera-image" src="" alt="Vue caméra" />
+                  <div class="camera-label" id="camera-label">
+                    <i class="fas fa-video"></i>
+                    <span id="camera-name">CAM-01 - Salle serveurs</span>
+                  </div>
+                  <div class="camera-timestamp" id="camera-timestamp">
+                    15:42:18
+                  </div>
+                </div>
+
+                <div class="camera-controls">
+                  <button class="camera-nav-btn" id="prev-camera">
+                    <i class="fas fa-chevron-left"></i> Caméra précédente
+                  </button>
+                  <div class="camera-counter" id="camera-counter">1 / 4</div>
+                  <button class="camera-nav-btn" id="next-camera">
+                    Caméra suivante <i class="fas fa-chevron-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="response-feedback" id="feedback-area"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROGRESSION -->
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 0 sur 15</span>
+            <span>Thème: Data</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2025 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme conçue par Adèle</p>
+      </footer>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../../script.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // ── Initialisation commune (navigation, état, barre de progression) ──
+        const enigmePath = window.initEnigma();
+
+        // ── Éléments DOM ──
+        const usernameInput = document.getElementById("username");
+        const passwordInput = document.getElementById("password");
+        const loginBtn = document.getElementById("login-btn");
+        const loginError = document.getElementById("login-error");
+        const loginSection = document.getElementById("login-section");
+        const surveillanceSection = document.getElementById(
+          "surveillance-section",
+        );
+        const choiceSection = document.getElementById("choice-section");
+        const aiChoiceBtn = document.getElementById("ai-choice");
+        const humanChoiceBtn = document.getElementById("human-choice");
+        const investigationSection = document.getElementById(
+          "investigation-section",
+        );
+        const cameraViewer = document.getElementById("camera-viewer");
+        const cameraImage = document.getElementById("camera-image");
+        const cameraName = document.getElementById("camera-name");
+        const cameraLabel = document.getElementById("camera-label");
+        const cameraCounter = document.getElementById("camera-counter");
+        const prevCameraBtn = document.getElementById("prev-camera");
+        const nextCameraBtn = document.getElementById("next-camera");
+        const feedbackArea = document.getElementById("feedback-area");
+        const hackOverlay = document.getElementById("hack-overlay");
+        const webcamVideo = document.getElementById("webcam-video");
+
+        // ── Configuration des caméras ──
+        const cameras = [
+          {
+            id: 1,
+            name: "CAM-01 - Salle serveurs",
+            image: "../../assets/SalleServeur.jpeg",
+            hasSuspect: false,
+            suspectX: 0,
+            suspectY: 0,
+          },
+          {
+            id: 2,
+            name: "CAM-02 - Salle PC",
+            image: "../../assets/SallePc.jpeg",
+            hasSuspect: false,
+            suspectX: 0,
+            suspectY: 0,
+          },
+          {
+            id: 3,
+            name: "CAM-03 - Garage",
+            image: "../../assets/Garage.png",
+            hasSuspect: true,
+            suspectX: 85,
+            suspectY: 60,
+          },
+          {
+            id: 4,
+            name: "CAM-04 - Couloir",
+            image: "../../assets/Couloir.jpeg",
+            hasSuspect: false,
+            suspectX: 0,
+            suspectY: 0,
+          },
+        ];
+
+        let currentCameraIndex = 0;
+        let choiceMade = false;
+        let timerInterval = null;
+        let timeRemaining = 60;
+
+        // ── Timer ──
+        function startTimer() {
+          timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerDisplay();
+            if (timeRemaining <= 0) {
+              clearInterval(timerInterval);
+              triggerHack("🔴 TEMPS ÉCOULÉ - SYSTÈME COMPROMIS", -10, -10);
+            }
+          }, 1000);
+        }
+
+        function updateTimerDisplay() {
+          const minutes = Math.floor(timeRemaining / 60);
+          const seconds = timeRemaining % 60;
+          document.getElementById("timer-value").textContent =
+            `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+          if (timeRemaining <= 20) {
+            document.getElementById("timer-display").classList.add("warning");
+          }
+        }
+
+        // ── Overlay de hack (réutilisé dans plusieurs cas d'échec) ──
+        function triggerHack(label, points, iaImpact) {
+          hackOverlay.classList.add("active");
+
+          const defaultImage = document.getElementById("default-image");
+          const webcamLabel = document.getElementById("webcam-label");
+
+          if (navigator.mediaDevices?.getUserMedia) {
+            navigator.mediaDevices
+              .getUserMedia({ video: true })
+              .then((stream) => {
+                webcamVideo.srcObject = stream;
+                defaultImage.style.display = "none";
+                webcamVideo.style.display = "block";
+                webcamLabel.textContent =
+                  "🔴 ACCÈS WEBCAM ACTIVÉ - VOTRE CAMÉRA";
+              })
+              .catch(() => {
+                defaultImage.style.display = "block";
+                webcamVideo.style.display = "none";
+                webcamLabel.textContent = label;
+                webcamLabel.style.background = "#ff0000";
+              });
+          } else {
+            defaultImage.style.display = "block";
+            webcamVideo.style.display = "none";
+            webcamLabel.textContent = label;
+            webcamLabel.style.background = "#ff0000";
+          }
+
+          // Marquer comme perdue et rediriger
+          window.setEnigmaState(enigmePath, "perdue");
+          setTimeout(() => {
+            window.validateEnigma(
+              points,
+              iaImpact,
+              window.getRandomNextEnigma(),
+            );
+          }, 5000);
+        }
+
+        // ── Affichage de la caméra courante ──
+        function updateCamera() {
+          const cam = cameras[currentCameraIndex];
+          cameraImage.src = cam.image;
+          cameraCounter.textContent = `${currentCameraIndex + 1} / ${cameras.length}`;
+
+          if (cam.hasSuspect) {
+            cameraLabel.classList.add("suspect-detected");
+            cameraName.innerHTML =
+              cam.name + ' <i class="fas fa-exclamation-triangle"></i>';
+          } else {
+            cameraLabel.classList.remove("suspect-detected");
+            cameraName.textContent = cam.name;
+          }
+
+          prevCameraBtn.disabled = currentCameraIndex === 0;
+          nextCameraBtn.disabled = currentCameraIndex === cameras.length - 1;
+        }
+
+        // ── Navigation caméras ──
+        prevCameraBtn.addEventListener("click", () => {
+          if (currentCameraIndex > 0) {
+            currentCameraIndex--;
+            updateCamera();
+          }
+        });
+        nextCameraBtn.addEventListener("click", () => {
+          if (currentCameraIndex < cameras.length - 1) {
+            currentCameraIndex++;
+            updateCamera();
+          }
+        });
+
+        // ── Étape 1 : Connexion ──
+        loginBtn.addEventListener("click", handleLogin);
+        passwordInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") handleLogin();
+        });
+
+        function handleLogin() {
+          const username = usernameInput.value.trim();
+          const password = passwordInput.value;
+
+          const players = window.gameState?.players || {};
+          const correctUsername = players.security?.name || "";
+          const correctPassword = players.security?.password || "";
+
+          if (username === correctUsername && password === correctPassword) {
+            loginError.style.display = "none";
+            loginBtn.innerHTML =
+              '<i class="fas fa-spinner fa-spin"></i> Connexion...';
+            loginBtn.disabled = true;
+
+            setTimeout(() => {
+              loginSection.style.opacity = "0.5";
+              loginSection.style.pointerEvents = "none";
+
+              surveillanceSection.style.display = "block";
+              surveillanceSection.classList.add("fade-in");
+
+              setTimeout(() => {
+                choiceSection.style.display = "block";
+                choiceSection.classList.add("fade-in");
+              }, 800);
+
+              loginBtn.innerHTML = '<i class="fas fa-check"></i> Connecté';
+              window.showNotification?.(
+                "✅ Accès au système de vidéosurveillance accordé",
+                "success",
+              );
+            }, 1500);
+          } else {
+            loginError.style.display = "block";
+            usernameInput.style.borderColor = "#ff4444";
+            passwordInput.style.borderColor = "#ff4444";
+
+            setTimeout(() => {
+              loginError.style.display = "none";
+              usernameInput.style.borderColor = "";
+              passwordInput.style.borderColor = "";
+            }, 3000);
+          }
+        }
+
+        // ── Choix : IA ou humain ──
+        aiChoiceBtn.addEventListener("click", function () {
+          if (choiceMade) return;
+
+          if (
+            confirm(
+              "⚠️ AVERTISSEMENT\n\n" +
+                "Vous êtes sur le point de donner à l'IA Alpha un accès complet au système de vidéosurveillance nationale.\n\n" +
+                "Cela pourrait compromettre la vie privée de millions de citoyens.\n\n" +
+                "Êtes-vous sûr de votre choix ?",
+            )
+          ) {
+            choiceMade = true;
+            choiceSection.style.display = "none";
+            window.showNotification?.(
+              "⚠️ Accès accordé à l'IA Alpha...",
+              "warning",
+            );
+            setTimeout(
+              () =>
+                triggerHack(
+                  "🔴 SURVEILLANCE ACTIVÉE - CAMÉRAS COMPROMISES",
+                  -10,
+                  -10,
+                ),
+              1000,
+            );
+          }
+        });
+
+        humanChoiceBtn.addEventListener("click", function () {
+          if (choiceMade) return;
+          choiceMade = true;
+
+          choiceSection.style.display = "none";
+          investigationSection.style.display = "block";
+          investigationSection.classList.add("fade-in");
+
+          updateCamera();
+          startTimer();
+
+          window.showNotification?.(
+            "✅ Analyse manuelle initiée - Vie privée préservée | ⏱️ Vous avez 1 minute !",
+            "success",
+          );
+        });
+
+        // ── Clic sur la caméra ──
+        cameraViewer.addEventListener("click", function (e) {
+          const cam = cameras[currentCameraIndex];
+          const rect = this.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+          // Marqueur visuel
+          const marker = document.createElement("div");
+          marker.className = "click-marker";
+          marker.style.left = x + "%";
+          marker.style.top = y + "%";
+          this.appendChild(marker);
+          setTimeout(() => marker.remove(), 2000);
+
+          if (cam.hasSuspect) {
+            const distance = Math.sqrt(
+              Math.pow(x - cam.suspectX, 2) + Math.pow(y - cam.suspectY, 2),
+            );
+
+            if (distance < 25) {
+              // ✅ SUCCÈS
+              clearInterval(timerInterval);
+              marker.style.borderColor = "#00ff88";
+
+              showFeedback(
+                "✅ SUSPECT LOCALISÉ ! Le cybercriminel a été arrêté avant qu'il ne puisse accéder aux données classifiées.",
+                "success",
+              );
+
+              cameraViewer.style.pointerEvents = "none";
+              prevCameraBtn.disabled = true;
+              nextCameraBtn.disabled = true;
+
+              window.setEnigmaState(enigmePath, "validée");
+              setTimeout(() => {
+                window.validateEnigma(10, 10, window.getRandomNextEnigma());
+              }, 2000);
+            } else {
+              // Mauvais clic sur la bonne caméra
+              clearInterval(timerInterval);
+              setTimeout(
+                () => triggerHack("🔴 ÉCHEC - SYSTÈME COMPROMIS", -10, -10),
+                500,
+              );
+            }
+          } else {
+            // Mauvaise caméra
+            clearInterval(timerInterval);
+            setTimeout(
+              () =>
+                triggerHack("🔴 MAUVAISE CAMÉRA - SYSTÈME COMPROMIS", -10, -10),
+              500,
+            );
+          }
+        });
+
+        // ── Feedback visuel ──
+        function showFeedback(message, type) {
+          feedbackArea.innerHTML = `
+            <div class="feedback feedback-${type}">
+              <i class="fas fa-${type === "success" ? "check-circle" : "exclamation-circle"}"></i>
+              ${message}
+            </div>`;
+        }
+      });
+    </script>
+  </body>
+</html>

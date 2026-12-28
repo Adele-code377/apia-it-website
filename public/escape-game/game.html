@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Escape Game en cours</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Styles spécifiques à game.html */
+      .role-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .role-modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: #1a1a2e;
+        padding: 30px;
+        border-radius: 15px;
+        border: 2px solid #6a0dad;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 0 40px rgba(106, 13, 173, 0.5);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .modal-header i {
+        font-size: 2rem;
+        color: #bb86fc;
+      }
+
+      .modal-header h3 {
+        color: white;
+        margin: 0;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        color: #aaa;
+        margin-bottom: 8px;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid #555;
+        border-radius: 8px;
+        color: white;
+        font-size: 1rem;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #bb86fc;
+      }
+
+      .form-group input.valid {
+        border-color: #00c853;
+      }
+
+      .form-group input.invalid {
+        border-color: #ff4444;
+      }
+
+      .password-strength {
+        height: 5px;
+        background: #333;
+        border-radius: 3px;
+        margin-top: 5px;
+        overflow: hidden;
+      }
+
+      .password-strength-fill {
+        height: 100%;
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      .password-rules {
+        margin-top: 10px;
+        font-size: 0.9rem;
+        color: #888;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+      }
+
+      .role-status {
+        display: inline-block;
+        padding: 5px 10px;
+        background: #333;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        margin-left: 10px;
+      }
+
+      .role-status.configured {
+        background: #00c853;
+        color: white;
+      }
+
+      .role-status.pending {
+        background: #ff9800;
+        color: white;
+      }
+
+      /* ===== LAUNCH OVERLAY ===== */
+      #launch-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.92);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+      }
+
+      #launch-overlay.active {
+        display: flex;
+      }
+
+      .launch-box {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border: 2px solid #bb86fc;
+        border-radius: 20px;
+        padding: 50px 40px;
+        max-width: 480px;
+        width: 90%;
+        box-shadow:
+          0 0 60px rgba(187, 134, 252, 0.4),
+          0 0 120px rgba(106, 13, 173, 0.2);
+        animation: launchPulse 2s ease-in-out infinite;
+      }
+
+      @keyframes launchPulse {
+        0%,
+        100% {
+          box-shadow:
+            0 0 60px rgba(187, 134, 252, 0.4),
+            0 0 120px rgba(106, 13, 173, 0.2);
+        }
+        50% {
+          box-shadow:
+            0 0 80px rgba(187, 134, 252, 0.7),
+            0 0 160px rgba(106, 13, 173, 0.4);
+        }
+      }
+
+      .launch-icon {
+        font-size: 3.5rem;
+        margin-bottom: 20px;
+        animation: rocketBounce 1s ease-in-out infinite alternate;
+      }
+
+      @keyframes rocketBounce {
+        from {
+          transform: translateY(0px);
+        }
+        to {
+          transform: translateY(-8px);
+        }
+      }
+
+      .launch-title {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.5rem;
+        color: #bb86fc;
+        margin: 0 0 10px 0;
+        letter-spacing: 2px;
+      }
+
+      .launch-subtitle {
+        color: #aaa;
+        font-size: 1rem;
+        margin: 0 0 30px 0;
+        line-height: 1.5;
+      }
+
+      .launch-progress-bar {
+        width: 100%;
+        height: 6px;
+        background: #333;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-bottom: 15px;
+      }
+
+      .launch-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #6a0dad, #bb86fc);
+        border-radius: 3px;
+        width: 0%;
+        transition: width 0.4s ease;
+      }
+
+      .launch-status {
+        color: #bb86fc;
+        font-size: 0.9rem;
+        font-family: "Orbitron", sans-serif;
+        letter-spacing: 1px;
+        min-height: 1.2em;
+      }
+
+      .country-btn img {
+        height: 30px;
+        filter: drop-shadow(0 0 15px #000000);
+        display: block;
+      }
+
+      .country-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Escape Game en cours</h2>
+            <h1 class="main-title">ALPHA & LE DESTIN DU MONDE</h1>
+            <p class="tagline">
+              Vos choix façonnent l'IA. L'IA façonne le monde.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <!-- INTERFACE DE JEU -->
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar">
+            <div id="ia-fill"></div>
+          </div>
+        </div>
+
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button id="btn-home" class="nav-btn">
+          <i class="fas fa-home"></i> Accueil
+        </button>
+      </div>
+
+      <main>
+        <div class="enigma-container">
+          <h2 class="enigma-title">Sélectionnez votre pays et vos rôles</h2>
+          <div class="enigma-content">
+            <p>
+              Bienvenue dans le comité stratégique national. Votre mission :
+              protéger les données classifiées "secret d'État" et guider l'IA
+              Alpha vers un avenir bienveillant.
+            </p>
+
+            <!-- PROGRESSION DE CONFIGURATION -->
+            <div class="setup-progress">
+              <div class="progress-step" id="step1">
+                <div class="step-number">1</div>
+                <div class="step-text">
+                  <span class="step-title">Pays sélectionné</span>
+                  <span class="step-status" id="country-status"
+                    >En attente...</span
+                  >
+                </div>
+              </div>
+
+              <div class="progress-step" id="step2">
+                <div class="step-number">2</div>
+                <div class="step-text">
+                  <span class="step-title">Rôles configurés</span>
+                  <span class="step-status" id="roles-status">0/3 rôles</span>
+                </div>
+              </div>
+
+              <div class="progress-step" id="step3">
+                <div class="step-number">3</div>
+                <div class="step-text">
+                  <span class="step-title">Mission prête</span>
+                  <span class="step-status">Configuration requise</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="country-selection">
+              <h3>1. Choisissez votre pays :</h3>
+              <div class="country-options">
+                <button class="country-btn" data-country="eros">
+                  <img src="assets/drapeau/eros.jpeg" alt="drapeau" />
+                  Eros
+                </button>
+                <button class="country-btn" data-country="swift">
+                  <img src="assets/drapeau/swift.jpeg" alt="drapeau" />
+                  Swift
+                </button>
+                <button class="country-btn" data-country="arturi">
+                  <img src="assets/drapeau/arturi.jpeg" alt="drapeau" />
+                  Arturi
+                </button>
+                <button class="country-btn" data-country="wano">
+                  <img src="assets/drapeau/wano.jpeg" alt="drapeau" />
+                  Wano
+                </button>
+              </div>
+            </div>
+
+            <div class="roles-selection">
+              <h3>
+                2. Configurez les rôles :
+                <small>(Cliquez sur un rôle pour l'attribuer)</small>
+              </h3>
+              <div class="role-cards">
+                <div class="role-card" data-role="bigdata" id="role-bigdata">
+                  <i class="fas fa-chart-line"></i>
+                  <h4>Analyste Big Data</h4>
+                  <p>Analyse massive de données stratégiques</p>
+                  <span class="role-status pending">À configurer</span>
+                </div>
+                <div
+                  class="role-card"
+                  data-role="fullstack"
+                  id="role-fullstack"
+                >
+                  <i class="fas fa-code"></i>
+                  <h4>Ingénieur Full Stack</h4>
+                  <p>Accès aux systèmes et code source</p>
+                  <span class="role-status pending">À configurer</span>
+                </div>
+                <div class="role-card" data-role="security" id="role-security">
+                  <i class="fas fa-shield-alt"></i>
+                  <h4>Ingénieur Sécurité</h4>
+                  <p>Contrôle des flux et surveillance</p>
+                  <span class="role-status pending">À configurer</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="start-mission-btn">
+              <button id="start-escape" class="btn-primary" disabled>
+                <i class="fas fa-rocket"></i> DÉBUTER LA MISSION
+              </button>
+              <p class="mission-hint">
+                <i class="fas fa-exclamation-circle"></i>
+                Tous les rôles doivent être configurés avant de lancer la
+                mission
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2024 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>
+          Escape game conçu pour sensibiliser aux enjeux de l'IA dans la
+          société.
+        </p>
+      </footer>
+    </div>
+
+    <!-- MODAL POUR CONFIGURATION DES RÔLES -->
+    <div class="role-modal" id="role-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <i id="modal-icon"></i>
+          <h3 id="modal-title">Configurer le rôle</h3>
+        </div>
+
+        <div class="form-group">
+          <label for="player-name"
+            ><i class="fas fa-user"></i> Nom du joueur</label
+          >
+          <input
+            type="text"
+            id="player-name"
+            placeholder="Entrez le nom du joueur..."
+            maxlength="20"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="player-password"
+            ><i class="fas fa-lock"></i> Mot de passe personnel</label
+          >
+          <input
+            type="password"
+            id="player-password"
+            placeholder="Créez un mot de passe sécurisé..."
+          />
+          <div class="password-strength">
+            <div
+              class="password-strength-fill"
+              id="password-strength-fill"
+            ></div>
+          </div>
+          <div class="password-rules" id="password-rules">
+            • Minimum 12 caractères • 1 majuscule • 1 chiffre • 1 caractère
+            spécial
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password"
+            ><i class="fas fa-lock"></i> Confirmer le mot de passe</label
+          >
+          <input
+            type="password"
+            id="confirm-password"
+            placeholder="Retapez le mot de passe..."
+          />
+          <div
+            id="password-match"
+            style="color: #ff4444; font-size: 0.9rem; margin-top: 5px"
+          ></div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="cancel-config" class="btn-secondary">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+          <button id="save-config" class="btn-primary" disabled>
+            <i class="fas fa-save"></i> Enregistrer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OVERLAY DE LANCEMENT (remplace toutes les alert()) -->
+    <div id="launch-overlay">
+      <div class="launch-box">
+        <div class="launch-icon">🚀</div>
+        <h2 class="launch-title">ALPHA S'ÉVEILLE</h2>
+        <p class="launch-subtitle">
+          Vos informations ont été enregistrées.<br />
+          L'IA Alpha initialise votre mission…
+        </p>
+        <div class="launch-progress-bar">
+          <div class="launch-progress-fill" id="launch-progress-fill"></div>
+        </div>
+        <div class="launch-status" id="launch-status">Connexion sécurisée…</div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+      // ===== CONFIGURATION SPÉCIFIQUE À GAME.HTML =====
+      document.addEventListener("DOMContentLoaded", function () {
+        // S'assurer que l'état du jeu est chargé
+        if (window.loadGameState) {
+          window.loadGameState();
+        }
+
+        // Variables locales
+        let selectedCountry = null;
+        let currentRole = null;
+        let allPasswords = new Set();
+
+        // Récupérer les éléments
+        const startBtn = document.getElementById("start-escape");
+        const countryBtns = document.querySelectorAll(".country-btn");
+        const roleCards = document.querySelectorAll(".role-card");
+        const roleModal = document.getElementById("role-modal");
+        const cancelBtn = document.getElementById("cancel-config");
+        const saveBtn = document.getElementById("save-config");
+
+        const playerNameInput = document.getElementById("player-name");
+        const playerPasswordInput = document.getElementById("player-password");
+        const confirmPasswordInput =
+          document.getElementById("confirm-password");
+
+        // ===== EFFETS DE VALIDATION EN TEMPS RÉEL =====
+        function addRealTimeValidation() {
+          const inputs = [
+            playerNameInput,
+            playerPasswordInput,
+            confirmPasswordInput,
+          ];
+
+          inputs.forEach((input) => {
+            if (!input) return;
+
+            input.addEventListener("input", function () {
+              const value = this.value.trim();
+
+              if (this === playerNameInput) {
+                if (value.length >= 2) {
+                  this.classList.add("valid");
+                  this.classList.remove("invalid");
+                } else if (value.length > 0) {
+                  this.classList.add("invalid");
+                  this.classList.remove("valid");
+                } else {
+                  this.classList.remove("valid", "invalid");
+                }
+              }
+
+              if (
+                this === playerPasswordInput ||
+                this === confirmPasswordInput
+              ) {
+                const password = playerPasswordInput.value;
+                const confirm = confirmPasswordInput.value;
+
+                if (password && confirm) {
+                  if (password === confirm && password.length >= 12) {
+                    playerPasswordInput.classList.add("valid");
+                    confirmPasswordInput.classList.add("valid");
+                    playerPasswordInput.classList.remove("invalid");
+                    confirmPasswordInput.classList.remove("invalid");
+                  } else {
+                    playerPasswordInput.classList.add("invalid");
+                    confirmPasswordInput.classList.add("invalid");
+                    playerPasswordInput.classList.remove("valid");
+                    confirmPasswordInput.classList.remove("valid");
+                  }
+                } else {
+                  playerPasswordInput.classList.remove("valid", "invalid");
+                  confirmPasswordInput.classList.remove("valid", "invalid");
+                }
+              }
+            });
+
+            input.addEventListener("focus", function () {
+              this.style.boxShadow = "0 0 0 2px rgba(187, 134, 252, 0.5)";
+            });
+
+            input.addEventListener("blur", function () {
+              this.style.boxShadow = "";
+            });
+          });
+        }
+
+        addRealTimeValidation();
+
+        // Initialiser les mots de passe déjà utilisés
+        if (window.gameState && window.gameState.players) {
+          Object.values(window.gameState.players).forEach((player) => {
+            if (player.password) {
+              allPasswords.add(player.password);
+            }
+          });
+        }
+
+        // Initialiser l'interface
+        updateProgress();
+        updateStartButton();
+        restoreSelections();
+
+        // ===== SÉLECTION DU PAYS =====
+        countryBtns.forEach((btn) => {
+          btn.addEventListener("click", function () {
+            countryBtns.forEach((b) => b.classList.remove("selected"));
+            this.classList.add("selected");
+            selectedCountry = this.dataset.country;
+
+            if (!window.gameState) {
+              window.gameState = {};
+            }
+            window.gameState.teamCountry = selectedCountry;
+
+            if (window.saveGameState) {
+              window.saveGameState();
+            }
+
+            console.log("✅ Pays sélectionné et sauvegardé:", selectedCountry);
+
+            if (window.showNotification) {
+              window.showNotification(
+                `Pays sélectionné: ${selectedCountry.toUpperCase()}`,
+                "success",
+              );
+            }
+
+            updateProgress();
+            updateStartButton();
+          });
+        });
+
+        // ===== SÉLECTION DES RÔLES =====
+        roleCards.forEach((card) => {
+          card.addEventListener("click", function () {
+            const role = this.dataset.role;
+            currentRole = role;
+
+            if (
+              window.gameState &&
+              window.gameState.players &&
+              window.gameState.players[role] &&
+              window.gameState.players[role].configured
+            ) {
+              if (
+                confirm(
+                  `Ce rôle est déjà configuré pour ${window.gameState.players[role].name}. Voulez-vous le reconfigurer ?`,
+                )
+              ) {
+                if (window.gameState.players[role].password) {
+                  allPasswords.delete(window.gameState.players[role].password);
+                }
+                openRoleModal(role);
+              }
+            } else {
+              openRoleModal(role);
+            }
+          });
+        });
+
+        // ===== RESTAURER LES SÉLECTIONS =====
+        function restoreSelections() {
+          if (window.gameState && window.gameState.teamCountry) {
+            selectedCountry = window.gameState.teamCountry;
+            countryBtns.forEach((btn) => {
+              if (btn.dataset.country === selectedCountry) {
+                btn.classList.add("selected");
+              }
+            });
+          }
+
+          if (window.gameState && window.gameState.players) {
+            Object.entries(window.gameState.players).forEach(([role, data]) => {
+              if (data.configured && data.name) {
+                updateRoleCard(role, data.name);
+              }
+            });
+          }
+
+          updateProgress();
+          updateStartButton();
+        }
+
+        // ===== OUVERTURE DU MODAL =====
+        function openRoleModal(role) {
+          const modal = document.getElementById("role-modal");
+          const modalIcon = document.getElementById("modal-icon");
+          const modalTitle = document.getElementById("modal-title");
+
+          const icons = {
+            bigdata: "fas fa-chart-line",
+            fullstack: "fas fa-code",
+            security: "fas fa-shield-alt",
+          };
+
+          const titles = {
+            bigdata: "Analyste Big Data",
+            fullstack: "Ingénieur Full Stack",
+            security: "Ingénieur Sécurité",
+          };
+
+          modalIcon.className = icons[role];
+          modalTitle.textContent = `Configurer ${titles[role]}`;
+
+          if (
+            window.gameState &&
+            window.gameState.players &&
+            window.gameState.players[role]
+          ) {
+            playerNameInput.value = window.gameState.players[role].name || "";
+          } else {
+            playerNameInput.value = "";
+          }
+
+          playerPasswordInput.value = "";
+          confirmPasswordInput.value = "";
+
+          document.getElementById("password-match").textContent = "";
+          saveBtn.disabled = true;
+
+          modal.classList.add("active");
+          playerNameInput.focus();
+        }
+
+        // ===== FERMETURE DU MODAL =====
+        cancelBtn.addEventListener("click", function () {
+          closeRoleModal();
+        });
+
+        function closeRoleModal() {
+          roleModal.classList.remove("active");
+          currentRole = null;
+        }
+
+        // ===== VALIDATION EN TEMPS RÉEL =====
+        playerNameInput.addEventListener("input", validateForm);
+        playerPasswordInput.addEventListener("input", function () {
+          validateForm();
+          updatePasswordStrength(this.value);
+        });
+        confirmPasswordInput.addEventListener("input", validateForm);
+
+        // ===== FORCE DU MOT DE PASSE =====
+        function updatePasswordStrength(password) {
+          const strengthBar = document.getElementById("password-strength-fill");
+          if (!strengthBar) return;
+
+          let strength = 0;
+          if (password.length >= 12) strength += 25;
+          if (/[A-Z]/.test(password)) strength += 25;
+          if (/[0-9]/.test(password)) strength += 25;
+          if (/[!@#$%^&*]/.test(password)) strength += 25;
+
+          strengthBar.style.width = strength + "%";
+          strengthBar.style.background =
+            strength < 50 ? "#ff4444" : strength < 75 ? "#ff9800" : "#00c853";
+        }
+
+        // ===== VALIDATION DU FORMULAIRE =====
+        function validateForm() {
+          const name = playerNameInput.value.trim();
+          const password = playerPasswordInput.value;
+          const confirm = confirmPasswordInput.value;
+          const matchElement = document.getElementById("password-match");
+
+          let isValid = true;
+          let errorMessage = "";
+
+          if (name.length < 2) {
+            isValid = false;
+            errorMessage = "Le nom doit contenir au moins 2 caractères";
+          }
+
+          if (password.length < 12) {
+            isValid = false;
+            errorMessage = "Le mot de passe doit faire au moins 12 caractères";
+          } else if (!/[A-Z]/.test(password)) {
+            isValid = false;
+            errorMessage = "Le mot de passe doit contenir une majuscule";
+          } else if (!/[0-9]/.test(password)) {
+            isValid = false;
+            errorMessage = "Le mot de passe doit contenir un chiffre";
+          } else if (!/[!@#$%^&*]/.test(password)) {
+            isValid = false;
+            errorMessage = "Le mot de passe doit contenir un caractère spécial";
+          }
+
+          if (password !== confirm) {
+            isValid = false;
+            errorMessage = "Les mots de passe ne correspondent pas";
+          }
+
+          if (allPasswords.has(password)) {
+            isValid = false;
+            errorMessage = "Ce mot de passe est déjà utilisé par un autre rôle";
+          }
+
+          if (matchElement) {
+            matchElement.textContent = errorMessage;
+            matchElement.style.color = isValid ? "#00c853" : "#ff4444";
+          }
+
+          if (saveBtn) {
+            saveBtn.disabled = !isValid;
+          }
+
+          return isValid;
+        }
+
+        // ===== ENREGISTREMENT DE LA CONFIGURATION =====
+        saveBtn.addEventListener("click", function () {
+          if (!validateForm() || !currentRole) return;
+
+          const name = playerNameInput.value.trim();
+          const password = playerPasswordInput.value;
+
+          if (!window.gameState) window.gameState = {};
+          if (!window.gameState.players) window.gameState.players = {};
+
+          window.gameState.players[currentRole] = {
+            name: name,
+            password: password,
+            configured: true,
+          };
+
+          allPasswords.add(password);
+
+          if (window.saveGameState) window.saveGameState();
+
+          updateRoleCard(currentRole, name);
+          updateProgress();
+          updateStartButton();
+
+          closeRoleModal();
+
+          if (window.showNotification) {
+            window.showNotification(
+              `Rôle ${currentRole} configuré pour ${name}`,
+              "success",
+            );
+          }
+        });
+
+        // ===== MISE À JOUR DE LA CARTE DE RÔLE =====
+        function updateRoleCard(role, playerName) {
+          const card = document.getElementById(`role-${role}`);
+          if (!card) return;
+
+          const status = card.querySelector(".role-status");
+
+          card.classList.add("selected");
+          if (status) {
+            status.textContent = playerName;
+            status.className = "role-status configured";
+          }
+
+          card.title = `Configuré pour ${playerName}`;
+        }
+
+        // ===== MISE À JOUR DE LA PROGRESSION =====
+        function updateProgress() {
+          const countryStatus = document.getElementById("country-status");
+          const rolesStatus = document.getElementById("roles-status");
+          const step1 = document.getElementById("step1");
+          const step2 = document.getElementById("step2");
+          const step3 = document.getElementById("step3");
+
+          if (!countryStatus || !rolesStatus || !step1 || !step2 || !step3)
+            return;
+
+          if (selectedCountry) {
+            countryStatus.textContent = `✓ ${selectedCountry.toUpperCase()}`;
+            step1.classList.add("completed");
+          } else {
+            countryStatus.textContent = "En attente...";
+            step1.classList.remove("completed");
+          }
+
+          let configuredRoles = 0;
+          if (window.gameState && window.gameState.players) {
+            configuredRoles = Object.values(window.gameState.players).filter(
+              (p) => p.configured,
+            ).length;
+          }
+
+          rolesStatus.textContent = `${configuredRoles}/3 rôles`;
+
+          if (configuredRoles === 3) {
+            step2.classList.add("completed");
+          } else {
+            step2.classList.remove("completed");
+          }
+
+          if (selectedCountry && configuredRoles === 3) {
+            step3.classList.add("completed");
+            const statusSpan = step3.querySelector(".step-status");
+            if (statusSpan) statusSpan.textContent = "✓ Prêt au lancement";
+          } else {
+            step3.classList.remove("completed");
+            const statusSpan = step3.querySelector(".step-status");
+            if (statusSpan) statusSpan.textContent = "Configuration requise";
+          }
+        }
+
+        // ===== MISE À JOUR DU BOUTON DE DÉMARRAGE =====
+        function updateStartButton() {
+          if (!startBtn) return;
+
+          let configuredRoles = 0;
+          if (window.gameState && window.gameState.players) {
+            configuredRoles = Object.values(window.gameState.players).filter(
+              (p) => p.configured,
+            ).length;
+          }
+
+          if (selectedCountry && configuredRoles === 3) {
+            startBtn.disabled = false;
+            startBtn.classList.add("ready");
+            startBtn.innerHTML =
+              '<i class="fas fa-rocket"></i> DÉBUTER LA MISSION';
+          } else {
+            startBtn.disabled = true;
+            startBtn.classList.remove("ready");
+            startBtn.innerHTML =
+              '<i class="fas fa-lock"></i> CONFIGURATION REQUISE';
+          }
+        }
+
+        // ===== LANCEMENT DE LA MISSION — UNE SEULE NOTIFICATION =====
+        startBtn.addEventListener("click", function () {
+          if (this.disabled) return;
+
+          let configuredRoles = 0;
+          if (window.gameState && window.gameState.players) {
+            configuredRoles = Object.values(window.gameState.players).filter(
+              (p) => p.configured,
+            ).length;
+          }
+
+          if (!selectedCountry || configuredRoles < 3) return;
+
+          // Démarrer la mission dans l'état global
+          if (window.startGameMission) {
+            window.startGameMission();
+          }
+
+          // Afficher l'overlay de lancement
+          const overlay = document.getElementById("launch-overlay");
+          const progressFill = document.getElementById("launch-progress-fill");
+          const statusText = document.getElementById("launch-status");
+          overlay.classList.add("active");
+
+          // Séquence animée en une seule fenêtre
+          const steps = [
+            { text: "Initialisation du protocole Alpha…", progress: 25 },
+            { text: "Chargement des données classifiées…", progress: 50 },
+            { text: "Connexion sécurisée établie…", progress: 75 },
+            { text: "✅ Mission approuvée. Bonne chance !", progress: 100 },
+          ];
+
+          let i = 0;
+          function nextStep() {
+            if (i < steps.length) {
+              statusText.textContent = steps[i].text;
+              progressFill.style.width = steps[i].progress + "%";
+              i++;
+              setTimeout(nextStep, 900);
+            } else {
+              // Redirection après la dernière étape
+              setTimeout(() => {
+                window.location.href = getRandomNextEnigma(EnigmeDejaFaite);
+              }, 600);
+            }
+          }
+
+          setTimeout(nextStep, 400);
+        });
+
+        // ===== NAVIGATION =====
+        const homeBtn = document.getElementById("btn-home");
+        const backBtn = document.getElementById("btn-back");
+
+        if (homeBtn) {
+          homeBtn.addEventListener("click", function () {
+            if (
+              confirm(
+                "Retourner à l'accueil ? La progression actuelle sera sauvegardée.",
+              )
+            ) {
+              if (window.saveGameState) window.saveGameState();
+              window.location.href = "index.html";
+            }
+          });
+        }
+
+        if (backBtn) {
+          backBtn.addEventListener("click", function () {
+            if (confirm("Retourner à la page précédente ?")) {
+              window.history.back();
+            }
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
