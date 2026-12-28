@@ -204,7 +204,7 @@
 
       .appareils {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 20px;
       }
       .appareil {
@@ -212,32 +212,47 @@
         border: 1px solid #374151;
         border-radius: 8px;
         padding: 20px;
-        display: flex;
-        flex-direction: column;
-      }
-      .appareil .icone {
-        font-size: 2rem;
-        color: #03dac6;
-        text-align: center;
-        margin-bottom: 10px;
+        min-width: 0;
       }
       .appareil h4 {
         font-family: "Orbitron", sans-serif;
         font-size: 1rem;
-        text-align: center;
-        margin-bottom: 12px;
-      }
-      .appareil ul {
-        list-style: none;
-        color: #d1d5db;
-        font-size: 0.9rem;
-        line-height: 1.6;
         margin-bottom: 15px;
-        flex: 1;
+      }
+      .appareil h4 i {
+        font-size: 1.5rem;
+        color: #03dac6;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+      .appareil .corps {
+        display: grid;
+        grid-template-columns: 1fr 195px;
+        gap: 15px;
+      }
+      .appareil dt {
+        color: #b5bcc8;
+        font-size: 0.8rem;
+      }
+      .appareil dd {
+        color: white;
+        font-size: 0.95rem;
+        margin-bottom: 10px;
       }
       .appareil .choix {
         display: grid;
-        gap: 8px;
+        gap: 6px;
+        align-content: start;
+      }
+      .appareil .choix-btn {
+        font-size: 0.85rem;
+        padding: 9px 10px;
+        text-align: left;
+      }
+      .appareil .choix-btn i {
+        width: 20px;
+        text-align: center;
+        color: #03dac6;
       }
 
       @media (max-width: 768px) {
@@ -252,6 +267,12 @@
         }
 
         .appareils {
+          grid-template-columns: 1fr;
+        }
+        .appareil {
+          padding: 15px;
+        }
+        .appareil .corps {
           grid-template-columns: 1fr;
         }
       }
@@ -308,8 +329,8 @@
         <div class="enigma-container">
           <div class="enigma-header">
             <span class="enigma-theme-badge">LOGIQUE &amp; TRI</span>
-            <span class="enigma-difficulty">Difficulté: FACILE</span>
-            <span class="enigma-time">⏱️ Temps estimé: 6 min</span>
+            <span class="enigma-difficulty">Difficulté: MOYEN</span>
+            <span class="enigma-time">⏱️ Temps estimé: 8 min</span>
           </div>
 
           <div class="enigma-content" style="padding: 30px">
@@ -318,37 +339,39 @@
             <div class="enigma-description">
               <h3><i class="fas fa-info-circle"></i> Contexte</h3>
               <p>
-                L'IA Alpha veut jeter tout son ancien matériel pour en acheter
-                du neuf. Or fabriquer un appareil demande beaucoup de métaux,
-                d'eau et d'énergie : le garder plus longtemps évite une grande
-                partie de cette pollution.
+                L'IA Alpha veut tout jeter pour acheter du neuf. Or fabriquer un
+                appareil demande beaucoup de métaux, d'eau et d'énergie.
+                L'atelier a mesuré chaque objet : à vous d'interpréter les
+                relevés.
               </p>
 
               <h3><i class="fas fa-bullseye"></i> Objectif</h3>
               <p>
-                Lisez la fiche de chaque appareil et décidez de son avenir :
-                <strong>réemployer, réparer ou recycler</strong>.
+                Étudiez les relevés des huit objets et envoyez chacun vers
+                <strong>la bonne destination</strong>.
               </p>
 
               <div class="enigma-warning">
                 <i class="fas fa-exclamation-triangle"></i>
                 <span
-                  ><strong>Attention :</strong> Appliquez les règles de
-                  l'atelier dans l'ordre. La première qui convient décide.</span
+                  ><strong>Attention :</strong> Un objet trop dangereux doit
+                  obligatoirement finir dans la poubelle de sécurité.</span
                 >
               </div>
             </div>
 
             <div class="enigma-interactive">
               <div class="technical-note">
-                > RÈGLES DE L'ATELIER<br />
-                > 1. Appareil dangereux : <strong>recycler</strong>, dans une
-                filière spécialisée.<br />
-                > 2. Appareil qui fonctionne : <strong>réemployer</strong>, même
-                s'il est ancien.<br />
-                > 3. Réparation à moins de la moitié du prix du neuf :
-                <strong>réparer</strong>.<br />
-                > 4. Dans tous les autres cas : <strong>recycler</strong>.
+                > LES CINQ DESTINATIONS<br />
+                > <strong>Réemployer</strong> : l'objet repart en service tel
+                quel.<br />
+                > <strong>Réparer</strong> : l'atelier change une pièce.<br />
+                > <strong>Recycler</strong> : une filière spécialisée démonte
+                l'objet et récupère ses matières.<br />
+                > <strong>Poubelle normale</strong> : ordures ménagères, rien
+                n'est récupéré.<br />
+                > <strong>Poubelle de sécurité</strong> : conteneur blindé,
+                enfoui et surveillé très longtemps.
               </div>
 
               <div class="appareils" id="appareils"></div>
@@ -358,7 +381,7 @@
             <div class="enigma-response">
               <h3><i class="fas fa-key"></i> Décision</h3>
               <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 5px">
-                Choisissez l'avenir des six appareils, puis validez.
+                Choisissez la destination des huit objets, puis validez.
               </p>
               <div class="response-form">
                 <button id="submit-answer" disabled>
@@ -416,46 +439,97 @@
           reemployer: ["fa-handshake", "Réemployer"],
           reparer: ["fa-screwdriver-wrench", "Réparer"],
           recycler: ["fa-recycle", "Recycler"],
+          poubelle: ["fa-trash", "Poubelle normale"],
+          securite: ["fa-radiation", "Poubelle de sécurité"],
         };
+        // Les relevés restent neutres : ce qui aide à conclure est dans les indices
         const APPAREILS = [
           {
             nom: "Ordinateur portable",
             icone: "fa-laptop",
-            fiche: ["5 ans", "Fonctionne", "Batterie en bon état"],
+            releves: {
+              Âge: "5 ans",
+              Test: "Démarre en 40 s",
+              Batterie: "81 % de sa capacité d'origine",
+              Coque: "Rayée",
+            },
             reponse: "reemployer",
           },
           {
             nom: "Smartphone",
             icone: "fa-mobile-screen",
-            fiche: ["2 ans", "Fonctionne", "Batterie gonflée"],
+            releves: {
+              Test: "S'allume",
+              Épaisseur: "13 mm (8 mm à l'achat)",
+              Batterie: "Lithium, collée",
+              Pièces: "Plus fabriquées",
+            },
             reponse: "recycler",
           },
           {
             nom: "Serveur",
             icone: "fa-server",
-            fiche: ["4 ans", "En panne", "Réparation 180 €, neuf 2 400 €"],
+            releves: {
+              Âge: "4 ans",
+              Test: "Ne démarre pas",
+              "Bloc d'alimentation": "Grillé, 180 € la pièce",
+              "Prix du neuf": "2 400 €",
+            },
             reponse: "reparer",
+          },
+          {
+            nom: "Jauge de cuve",
+            icone: "fa-gauge-high",
+            releves: {
+              Matériaux: "Acier, plomb, césium 137",
+              Boîtier: "Fissuré",
+              "Rayonnement à 1 m": "90 µSv/h (salle : 0,1 µSv/h)",
+              "Demi-vie": "30 ans",
+            },
+            reponse: "securite",
           },
           {
             nom: "Écran",
             icone: "fa-desktop",
-            fiche: ["3 ans", "En panne", "Réparation 140 €, neuf 160 €"],
+            releves: {
+              Test: "Image noire",
+              Dalle: "Fendue, 230 € la pièce",
+              "Prix du neuf": "160 €",
+              Matériaux: "Verre, aluminium, cuivre",
+            },
             reponse: "recycler",
+          },
+          {
+            nom: "Tapis de souris",
+            icone: "fa-computer-mouse",
+            releves: {
+              Matériaux: "Mousse et tissu collés",
+              État: "Déchiré, s'effrite",
+              Circuits: "Aucun",
+              Masse: "120 g",
+            },
+            reponse: "poubelle",
           },
           {
             nom: "Imprimante",
             icone: "fa-print",
-            fiche: ["1 an", "En panne", "Réparation 75 €, neuf 150 €"],
-            reponse: "recycler",
+            releves: {
+              Compteur: "18 000 pages",
+              Test: "Bloque une page sur trois",
+              Rouleau: "Usé, 12 € la pièce",
+              "Prix du neuf": "150 €",
+            },
+            reponse: "reparer",
           },
           {
             nom: "Station de calcul",
             icone: "fa-microchip",
-            fiche: [
-              "9 ans",
-              "Fonctionne",
-              "Avis d'Alpha : « dépassée, à jeter »",
-            ],
+            releves: {
+              Âge: "9 ans",
+              Test: "500 calculs justes sur 500",
+              Consommation: "90 W",
+              "Avis d'Alpha": "« Dépassée, à jeter »",
+            },
             reponse: "reemployer",
           },
         ];
@@ -467,10 +541,13 @@
           const carte = document.createElement("div");
           carte.className = "appareil";
           carte.innerHTML = `
-            <div class="icone"><i class="fas ${a.icone}"></i></div>
-            <h4>${a.nom}</h4>
-            <ul>${a.fiche.map((l) => `<li>${l}</li>`).join("")}</ul>
-            <div class="choix" role="group" aria-label="${a.nom}"></div>`;
+            <h4><i class="fas ${a.icone}"></i>${a.nom}</h4>
+            <div class="corps">
+              <dl>${Object.entries(a.releves)
+                .map(([cle, valeur]) => `<dt>${cle}</dt><dd>${valeur}</dd>`)
+                .join("")}</dl>
+              <div class="choix" role="group" aria-label="${a.nom}"></div>
+            </div>`;
           const groupe = carte.querySelector(".choix");
           Object.entries(CHOIX).forEach(([cle, [icone, texte]]) => {
             const btn = document.createElement("button");
@@ -494,13 +571,16 @@
           const justes = APPAREILS.filter(
             (a, n) => a.reponse === decisions[n],
           ).length;
+          const dangerOublie = APPAREILS.some(
+            (a, n) => a.reponse === "securite" && decisions[n] !== "securite",
+          );
           if (justes === APPAREILS.length) {
             reussir(
-              "✅ Tri parfait ! Trois appareils sur six restent en service, et rien de dangereux ne traîne.",
+              "✅ Tri parfait ! Quatre objets sur huit restent en service, et le plus dangereux est sous bonne garde.",
             );
           } else {
             rater(
-              `❌ ${justes} bonne${justes > 1 ? "s" : ""} décision${justes > 1 ? "s" : ""} sur ${APPAREILS.length}. Reprenez les règles dans l'ordre.`,
+              `❌ ${justes} bonne${justes > 1 ? "s" : ""} décision${justes > 1 ? "s" : ""} sur ${APPAREILS.length}.${dangerOublie ? " Alerte : un objet trop dangereux n'est pas dans la poubelle de sécurité !" : " Relisez les relevés."}`,
             );
           }
         });
@@ -520,8 +600,8 @@
 
         // ===== INDICES =====
         const hints = {
-          1: "L'âge ne compte pas. Cherchez d'abord s'il y a un appareil dangereux, même parmi ceux qui fonctionnent.",
-          2: "Une batterie gonflée peut prendre feu. Et la moitié exacte du prix, ce n'est pas moins de la moitié.",
+          1: "Ce qui fonctionne sans danger se réemploie, même vieux ou rayé. Sinon, comparez le prix de la pièce au prix du neuf : si elle coûte bien moins cher, on répare.",
+          2: "Une batterie qui gonfle peut prendre feu, mais une filière sait la recycler. Un objet radioactif, lui, ne se recycle pas : comparez son rayonnement à celui de la salle. Sans circuit ni matière récupérable, la poubelle normale suffit.",
         };
         const indicesPayes = new Set();
 
