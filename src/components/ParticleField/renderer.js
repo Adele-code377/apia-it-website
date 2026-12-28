@@ -143,7 +143,9 @@ export const createRenderer = (canvas, count) => {
 
   const getStrength = (name) => {
     const { strength = 1, narrowStrength = strength } = SCENES[name];
-    return width < height ? narrowStrength : strength;
+    if (width > 860) return strength;
+    // Petit écran peu haut : la forme passe derrière le texte, on l'efface.
+    return height < 740 ? narrowStrength * 0.3 : narrowStrength;
   };
 
   // Sur écran étroit, la forme se place en haut, au-dessus du texte.

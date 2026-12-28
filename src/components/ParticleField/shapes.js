@@ -220,7 +220,7 @@ const envelope = (count) =>
 // 3 = dérive plein écran. `x` et `y` : place de la forme sur ordinateur (-1 à 1).
 // `strength` et `narrowStrength` (écran étroit) : opacité quand du texte passe dessus.
 export const SCENES = {
-  wave: { build: wave, motion: 2, x: 0, size: 1, strength: 0.55, color: [74, 22, 196] },
+  wave: { build: wave, motion: 2, x: 0, size: 1, strength: 0.55, narrowStrength: 0.35, color: [74, 22, 196] },
   scatter: { build: scatter, motion: 3, x: 0, size: 1, strength: 0.7, color: [42, 17, 89] },
   network: { build: network, motion: 0, x: 0.54, size: 0.76, color: [88, 24, 201] },
   eye: { build: eye, motion: 0, x: -0.46, size: 0.86, color: [66, 12, 122] },
@@ -229,5 +229,5 @@ export const SCENES = {
   sphere: { build: sphere, motion: 1, x: 0.46, size: 0.86, color: [22, 7, 51] },
   question: { build: question, motion: 0, x: -0.52, size: 0.72, color: [49, 15, 122] },
   rings: { build: rings, motion: 1, x: 0.5, size: 0.86, color: [112, 34, 204] },
-  envelope: { build: envelope, motion: 0, x: 0.56, y: 0.4, size: 0.46, narrowStrength: 0.25, color: [74, 22, 196] },
+  envelope: { build: envelope, motion: 0, x: 0.56, y: 0.4, size: 0.46, narrowStrength: 0, color: [74, 22, 196] },
 };

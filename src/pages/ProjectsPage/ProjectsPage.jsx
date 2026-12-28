@@ -6,11 +6,24 @@ import teaser from "../../assets/images/video/mission-2125.mp4";
 import alphaImage from "../../assets/images/elements/alpha.webp";
 import "./ProjectsPage.css";
 
-const TESTS = [
-  { name: "Logique", text: "Trouver la règle cachée derrière les données." },
-  { name: "Déduction", text: "Relier les indices et écarter les fausses pistes." },
-  { name: "Coopération", text: "Partager ce que chacun sait pour avancer." },
-  { name: "Recherche", text: "Vérifier une information avant de s’en servir." },
+// Les quatre thèmes du jeu (public/escape-game)
+const THEMES = [
+  {
+    name: "Fake news",
+    text: "Démêler le vrai du faux quand l’IA fabrique et diffuse de fausses informations.",
+  },
+  {
+    name: "Données",
+    text: "Protéger des données devenues une arme stratégique.",
+  },
+  {
+    name: "Manipulation",
+    text: "Comprendre comment l’IA influence nos comportements et nos choix.",
+  },
+  {
+    name: "Écologie",
+    text: "Mesurer l’impact invisible de l’IA sur l’environnement.",
+  },
 ];
 
 const sessionLink = `mailto:${ASSOCIATION_INFO.email}?subject=${encodeURIComponent(
@@ -31,6 +44,7 @@ export const ProjectsPage = () => {
           </p>
           <div className="project__play">
             <Button href={GAME_URL}>Jouer à Mission 2125</Button>
+            <p>De 2 à 8 joueurs, 60 à 90 minutes</p>
           </div>
 
           <video
@@ -95,14 +109,18 @@ export const ProjectsPage = () => {
         </div>
       </section>
 
-      <section className="tests">
-        <div className="tests__inner">
-          <h2 className="tests__title">Quatre épreuves pour convaincre ALPHA</h2>
-          <dl className="tests__list">
-            {TESTS.map((test) => (
-              <div key={test.name} className="tests__item">
-                <dt className="tests__name">{test.name}</dt>
-                <dd>{test.text}</dd>
+      <section className="themes">
+        <div className="themes__inner">
+          <h2 className="themes__title">Quatre thèmes pour convaincre ALPHA</h2>
+          <p className="themes__intro">
+            Logique, déduction, coopération et recherche : il faudra tout
+            mobiliser pour avancer.
+          </p>
+          <dl className="themes__list">
+            {THEMES.map((theme) => (
+              <div key={theme.name} className="themes__item">
+                <dt className="themes__name">{theme.name}</dt>
+                <dd>{theme.text}</dd>
               </div>
             ))}
           </dl>

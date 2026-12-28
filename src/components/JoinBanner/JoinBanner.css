@@ -47,13 +47,18 @@
   font-weight: 700;
   line-height: 0.95;
 }
+.join--scene .join__text,
 .join--scene .join__actions {
-  max-width: 34rem;
+  max-width: min(34rem, 42vw);
 }
 
 @media (max-width: 860px) {
   .join__inner {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .join--scene .join__text,
+  .join--scene .join__actions {
+    max-width: 34rem;
   }
   .join--scene .join__inner {
     align-content: end;

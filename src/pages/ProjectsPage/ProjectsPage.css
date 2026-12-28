@@ -6,7 +6,7 @@
 
 .project__inner,
 .story__inner,
-.tests__inner,
+.themes__inner,
 .next__inner {
   max-width: var(--page-width);
   margin: 0 auto;
@@ -33,6 +33,10 @@
 }
 
 .project__play {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
   margin-bottom: clamp(2rem, 5vw, 3.5rem);
   padding-left: 0.5rem;
 }
@@ -72,7 +76,7 @@
 }
 
 .story__title,
-.tests__title,
+.themes__title,
 .next__title {
   font-size: var(--text-title);
 }
@@ -84,22 +88,28 @@
   font-size: 1.1875rem;
 }
 
-.tests {
+.themes {
   background-color: var(--prune);
 }
 
-.tests__title {
+.themes__title {
   max-width: 16ch;
-  margin-bottom: clamp(2rem, 5vw, 4rem);
+  margin-bottom: 1.25rem;
 }
 
-.tests__list {
+.themes__intro {
+  max-width: 48ch;
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+  font-size: 1.1875rem;
+}
+
+.themes__list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2.5rem 4rem;
 }
 
-.tests__name {
+.themes__name {
   margin-bottom: 0.25rem;
   color: var(--orchidee);
   font-family: var(--font-display);
@@ -128,7 +138,7 @@
 
 @media (max-width: 860px) {
   .story__inner,
-  .tests__list,
+  .themes__list,
   .next__inner {
     grid-template-columns: minmax(0, 1fr);
   }
