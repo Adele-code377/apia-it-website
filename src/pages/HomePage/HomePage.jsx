@@ -7,7 +7,7 @@ import { JoinBanner } from "../../components/JoinBanner/JoinBanner";
 import { Quiz } from "../../components/Quiz/Quiz";
 import { useLoopScroll } from "../../hooks/useLoopScroll";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { GAME_URL, MISSIONS } from "../../utils/constants";
+import { MISSIONS } from "../../utils/constants";
 import "./HomePage.css";
 
 export const HomePage = () => {
@@ -53,10 +53,7 @@ export const HomePage = () => {
           game à choix multiples, où chaque réponse change la fin.
         </p>
         <div className="alpha__actions">
-          <Button href={GAME_URL}>Jouer à Mission 2125</Button>
-          <Button to="/projets" variant="outline">
-            Voir la bande-annonce
-          </Button>
+          <Button to="/projets">Découvrir Mission 2125</Button>
         </div>
       </section>
 

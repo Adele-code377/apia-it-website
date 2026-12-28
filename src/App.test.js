@@ -45,13 +45,15 @@ test("le menu mobile s’ouvre et contient toutes les pages", () => {
   expect(within(menu).getAllByRole("link")).toHaveLength(4);
 });
 
-test("le bouton Jouer mène au jeu depuis toutes les pages", () => {
-  ["/", "/association", "/projets", "/contact"].forEach((path) => {
+test("le bouton vers le jeu est seulement sur la page Projets", () => {
+  ["/", "/association", "/contact"].forEach((path) => {
     const { unmount } = openPage(path);
-    expect(screen.getByRole("link", { name: "Jouer" })).toHaveAttribute(
-      "href",
-      "/escape-game/index.html"
-    );
+    expect(screen.queryByRole("link", { name: /jouer/i })).not.toBeInTheDocument();
     unmount();
   });
+  openPage("/projets");
+  expect(screen.getByRole("link", { name: /jouer/i })).toHaveAttribute(
+    "href",
+    "/escape-game/index.html"
+  );
 });

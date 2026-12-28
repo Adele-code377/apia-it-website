@@ -33,15 +33,6 @@
 .navigation__menu {
   display: flex;
   gap: 0.5rem;
-  margin-left: auto;
-}
-
-.navigation__play {
-  margin-left: 1.25rem;
-}
-.navigation__play .button {
-  min-height: 2.75rem;
-  padding: 0.4rem 1.5rem;
 }
 
 .navigation__item {
@@ -82,14 +73,6 @@
 @media (max-width: 860px) {
   .navigation__toggle {
     display: block;
-    order: 1;
-    margin-left: 0.75rem;
-  }
-  .navigation__play {
-    margin-left: auto;
-  }
-  .navigation__play .button {
-    padding: 0.4rem 1.1rem;
   }
   .navigation__menu {
     display: none;
@@ -110,18 +93,5 @@
     padding: 0.9rem 1.25rem;
     font-size: 1.75rem;
     font-weight: 600;
-  }
-}
-
-@media (max-width: 360px) {
-  .navigation__brand {
-    gap: 0.4rem;
-    font-size: 1.125rem;
-  }
-  .navigation__brand img {
-    width: 38px;
-  }
-  .navigation__play .button {
-    padding: 0.4rem 0.8rem;
   }
 }
