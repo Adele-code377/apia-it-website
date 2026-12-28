@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Implantation Stratégique</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Styles spécifiques à l'énigme */
+      .enigma-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #444;
+      }
+
+      .enigma-theme-badge {
+        background: #6a0dad;
+        color: white;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-weight: bold;
+      }
+
+      .enigma-difficulty,
+      .enigma-time {
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+
+      .enigma-description {
+        background: rgba(40, 40, 60, 0.5);
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        border-left: 4px solid #bb86fc;
+      }
+
+      .enigma-description h3 {
+        color: #bb86fc;
+        margin-top: 20px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .enigma-description h3:first-child {
+        margin-top: 0;
+      }
+
+      .enigma-warning {
+        background: rgba(255, 193, 7, 0.1);
+        border: 1px solid #ffc107;
+        color: #ffc107;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .country-info {
+        background: rgba(106, 13, 173, 0.2);
+        border: 1px solid #6a0dad;
+        color: #bb86fc;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: bold;
+      }
+
+      .country-flag {
+        width: 48px;
+        height: 32px;
+        object-fit: cover;
+        border-radius: 4px;
+        border: 1px solid rgba(187, 134, 252, 0.4);
+        flex-shrink: 0;
+      }
+
+      .enigma-interactive {
+        background: rgba(30, 30, 45, 0.8);
+        padding: 30px;
+        border-radius: 15px;
+        border: 2px dashed #444;
+        margin: 30px 0;
+        min-height: 300px;
+      }
+
+      /* Drag & Drop */
+      .infrastructure-shelf {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        flex-wrap: wrap;
+      }
+
+      .infra-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        cursor: grab;
+      }
+
+      .infra-item:active {
+        cursor: grabbing;
+      }
+
+      .infra-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+        border: 3px solid #6a0dad;
+        transition: transform 0.2s ease;
+      }
+
+      .infra-item:hover .infra-image {
+        transform: scale(1.08);
+      }
+
+      .infra-label {
+        color: #bb86fc;
+        font-size: 0.85rem;
+        text-align: center;
+        font-weight: 500;
+        max-width: 100px;
+      }
+
+      .map-container {
+        position: relative;
+        width: 100%;
+        max-width: 1000px;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        border-radius: 10px;
+        height: 600px;
+        margin: 20px auto;
+        border: 2px solid #6a0dad;
+      }
+
+      .drop-zone {
+        position: absolute;
+        width: 120px;
+        height: 120px;
+        border: 2px dashed rgba(187, 134, 252, 0.6);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.3);
+        transition: all 0.3s;
+      }
+
+      .drop-zone.hover {
+        background: rgba(187, 134, 252, 0.3);
+        transform: scale(1.1);
+      }
+
+      /* Centrer les éléments déposés dans la zone */
+      .drop-zone .infra-item {
+        position: absolute;
+        top: 0;
+        left: 0;
+        margin: 0;
+      }
+
+      .drop-zone .infra-label {
+        display: none;
+      }
+
+      /* Style pour l'élément en cours de drag */
+      .infra-item.dragging {
+        opacity: 0.3;
+      }
+
+      .infra-item.dragging .infra-image {
+        opacity: 1;
+        background-color: white;
+      }
+
+      .infra-item.dragging .infra-label {
+        opacity: 0;
+      }
+
+      /* Zone de réponse */
+      .enigma-response {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid #444;
+      }
+
+      .response-form {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin: 20px 0;
+      }
+
+      #submit-answer {
+        padding: 15px 30px;
+        background: linear-gradient(90deg, #ff0080, #9d4edd);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 200px;
+      }
+
+      #submit-answer:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(255, 0, 128, 0.7);
+      }
+
+      #submit-answer:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      #reset-button {
+        padding: 15px 30px;
+        background: linear-gradient(90deg, #555, #777);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 200px;
+      }
+
+      #reset-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(119, 119, 119, 0.7);
+        background: linear-gradient(90deg, #666, #888);
+      }
+
+      .response-feedback {
+        margin-top: 20px;
+        min-height: 60px;
+      }
+
+      .feedback {
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: bold;
+      }
+
+      .feedback-success {
+        background: rgba(0, 255, 135, 0.1);
+        border: 1px solid #00ff87;
+        color: #00ff87;
+      }
+
+      .feedback-error {
+        background: rgba(255, 50, 50, 0.1);
+        border: 1px solid #ff3232;
+        color: #ff3232;
+      }
+
+      /* Indices */
+      .enigma-hints {
+        margin-top: 40px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .hint-btn {
+        background: rgba(3, 218, 198, 0.2);
+        border: 1px solid #03dac6;
+        color: #03dac6;
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin-right: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .hint-btn:hover {
+        background: rgba(3, 218, 198, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .hint-revealed {
+        background: rgba(187, 134, 252, 0.1);
+        border: 1px solid #bb86fc;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+      }
+
+      /* Progression */
+      .enigma-progress {
+        margin-top: 50px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .progress-bar {
+        height: 10px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 15px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #9d4edd, #6a0dad);
+        border-radius: 5px;
+        transition: width 0.5s ease;
+      }
+
+      .progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème: Ecologie</h2>
+            <h1 class="main-title">Gestion des ressources</h1>
+            <p class="tagline">Énigme 1</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- INTERFACE DE JEU -->
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar">
+            <div id="ia-fill"></div>
+          </div>
+        </div>
+
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <!-- BOUTONS DE NAVIGATION -->
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button id="btn-home" class="nav-btn">
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
+        </button>
+      </div>
+
+      <!-- CONTENU DE L'ÉNIGME -->
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge">Ecologie</span>
+            <span class="enigma-difficulty">Difficulté: MOYEN</span>
+            <span class="enigma-time">⏱️ Temps estimé: 10 min</span>
+          </div>
+
+          <h2 class="enigma-title">Implantation Stratégique</h2>
+
+          <div class="enigma-content">
+            <!-- INFO PAYS -->
+            <div class="country-info" id="country-info">
+              <i class="fas fa-globe"></i>
+              <span id="country-name">Chargement du pays...</span>
+            </div>
+
+            <!-- DESCRIPTION DE L'ÉNIGME -->
+            <div class="enigma-description">
+              <h3><i class="fas fa-info-circle"></i> Contexte</h3>
+              <p>
+                L'expansion de l'IA Alpha nécessite des infrastructures lourdes.
+                Cependant, une mauvaise implantation risque de saturer les
+                ressources locales et de rendre l'air irrespirable.
+              </p>
+
+              <h3><i class="fas fa-bullseye"></i> Objectif</h3>
+              <p>
+                Placez chaque infrastructure sur la zone la plus appropriée
+                (icônes cibles) pour garantir une gestion raisonnée selon les
+                caractéristiques géographiques de votre pays. Vous avez
+                <strong>2 essais</strong>.
+              </p>
+
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Attention :</strong> Cette énigme est une décision
+                critique. Votre choix affectera directement la bonté de l'IA
+                Alpha.
+              </div>
+            </div>
+
+            <!-- CONTENU INTERACTIF -->
+            <div class="enigma-interactive">
+              <div class="enigma-interactive-content" style="width: 100%">
+                <p
+                  style="
+                    text-align: center;
+                    color: #bb86fc;
+                    margin-bottom: 15px;
+                  "
+                >
+                  <i class="fas fa-hand-pointer"></i> Faites glisser les
+                  infrastructures vers les zones optimales sur la carte de votre
+                  pays.
+                </p>
+
+                <!-- ÉTAGÈRE DES INFRASTRUCTURES -->
+                <div class="infrastructure-shelf" id="infrastructure-shelf">
+                  <div
+                    class="infra-item"
+                    draggable="true"
+                    id="infra-nucleaire"
+                    data-icon="fa-atom"
+                  >
+                    <div
+                      class="infra-image"
+                      style="
+                        background-image: url(&quot;../../assets/Centrale_nucleaire.png&quot;);
+                      "
+                    ></div>
+                    <span class="infra-label">Centrale Nucléaire</span>
+                  </div>
+                  <div
+                    class="infra-item"
+                    draggable="true"
+                    id="infra-methanisation"
+                    data-icon="fa-industry"
+                  >
+                    <div
+                      class="infra-image"
+                      style="
+                        background-image: url(&quot;../../assets/Usine_de_metanisation.png&quot;);
+                      "
+                    ></div>
+                    <span class="infra-label">Usine de Méthanisation</span>
+                  </div>
+                  <div
+                    class="infra-item"
+                    draggable="true"
+                    id="infra-serveur"
+                    data-icon="fa-server"
+                  >
+                    <div
+                      class="infra-image"
+                      style="
+                        background-image: url(&quot;../../assets/Centre_de_serveur.png&quot;);
+                      "
+                    ></div>
+                    <span class="infra-label">Centre de Serveur</span>
+                  </div>
+                  <div
+                    class="infra-item"
+                    draggable="true"
+                    id="infra-eolienne"
+                    data-icon="fa-wind"
+                  >
+                    <div
+                      class="infra-image"
+                      style="
+                        background-image: url(&quot;../../assets/Eolienne.png&quot;);
+                      "
+                    ></div>
+                    <span class="infra-label">Éolienne</span>
+                  </div>
+                  <div
+                    class="infra-item"
+                    draggable="true"
+                    id="infra-barrage"
+                    data-icon="fa-water"
+                  >
+                    <div
+                      class="infra-image"
+                      style="
+                        background-image: url(&quot;../../assets/Barage_hydrolique.png&quot;);
+                      "
+                    ></div>
+                    <span class="infra-label">Barrage Hydraulique</span>
+                  </div>
+
+                  <div
+                    class="infra-item"
+                    draggable="true"
+                    id="infra-desalement"
+                    data-icon="fa-tint"
+                  >
+                    <div
+                      class="infra-image"
+                      style="
+                        background-image: url(&quot;../../assets/usine_de_desalement.png&quot;);
+                      "
+                    ></div>
+                    <span class="infra-label">Usine de Dessalement</span>
+                  </div>
+                  <div
+                    class="infra-item"
+                    draggable="true"
+                    id="infra-petrole"
+                    data-icon="fa-oil-can"
+                  >
+                    <div
+                      class="infra-image"
+                      style="
+                        background-image: url(&quot;../../assets/Puit_petrole.png&quot;);
+                      "
+                    ></div>
+                    <span class="infra-label">Puit de Pétrole</span>
+                  </div>
+                </div>
+
+                <div class="map-container" id="map-target">
+                  <!-- Les zones seront créées dynamiquement -->
+                </div>
+              </div>
+            </div>
+
+            <!-- ZONE DE RÉPONSE -->
+            <div class="enigma-response">
+              <div class="response-form">
+                <button id="reset-button" class="btn-secondary">
+                  <i class="fas fa-undo"></i> Réinitialiser
+                </button>
+                <button id="submit-answer" class="btn-primary" disabled>
+                  <i class="fas fa-paper-plane"></i> Valider la réponse
+                </button>
+              </div>
+              <div class="response-feedback" id="feedback-area">
+                <!-- Feedback apparaîtra ici -->
+              </div>
+            </div>
+
+            <!-- INDICES -->
+            <div class="enigma-hints">
+              <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
+              <button class="hint-btn" data-hint="1">
+                <i class="fas fa-eye"></i> Indice 1 (-2 pts)
+              </button>
+              <button class="hint-btn" data-hint="2">
+                <i class="fas fa-eye"></i> Indice 2 (-5 pts)
+              </button>
+              <div class="hint-content" id="hint-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROGRESSION -->
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 35%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 5 sur 15</span>
+            <span>Thème: Ecologie</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2025 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme conçue par Adèle</p>
+      </footer>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../../script.js"></script>
+
+    <!-- SCRIPT SPÉCIFIQUE À L'ÉNIGME -->
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // Charger l'état du jeu
+        if (window.loadGameState) window.loadGameState();
+
+        const countryConfigs = {
+          eros: {
+            name: "Eros",
+            flagImage: "../../assets/drapeau/eros.jpeg",
+            mapImage: "../../assets/Carte_Eros.jpg",
+            zones: [
+              {
+                id: "zone-1",
+                position: { top: "35%", left: "3%" },
+                accept: ["infra-nucleaire"],
+                description: "Zone industrielle proche de cours d'eau",
+              },
+              {
+                id: "zone-2",
+                position: { top: "10%", right: "20%" },
+                accept: ["infra-serveur"],
+                description: "Zone montagneuse isolée",
+              },
+              {
+                id: "zone-3",
+                position: { bottom: "40%", left: "45%" },
+                accept: ["infra-eolienne"],
+                description: "Zone côtière ventée",
+              },
+            ],
+          },
+          swift: {
+            name: "Swift",
+            flagImage: "../../assets/drapeau/swift.jpeg",
+            mapImage: "../../assets/Carte_Swift.jpg",
+            zones: [
+              {
+                id: "zone-1",
+                position: { top: "5%", left: "10%" },
+                accept: ["infra-barrage"],
+                description: "Plaines du nord - forte exposition aux vents",
+              },
+              {
+                id: "zone-2",
+                position: { bottom: "15%", right: "20%" },
+                accept: ["infra-serveur"],
+                description: "Vallée fluviale - accès à l'eau",
+              },
+              {
+                id: "zone-3",
+                position: { top: "1%", right: "10%" },
+                accept: ["infra-methanisation"],
+                description: "Région centrale urbaine",
+              },
+            ],
+          },
+          arturi: {
+            name: "Arturi",
+            flagImage: "../../assets/drapeau/arturi.jpeg",
+            mapImage: "../../assets/Carte_Arturi.jpg",
+            zones: [
+              {
+                id: "zone-1",
+                position: { top: "5%", right: "10%" },
+                accept: ["infra-nucleaire", "infra-eolienne"],
+                description: "Zone montagneuse sismiquement stable",
+              },
+              {
+                id: "zone-2",
+                position: { bottom: "25%", left: "10%" },
+                accept: ["infra-desalement"],
+                description: "Côte pacifique - énergies marines",
+              },
+              {
+                id: "zone-3",
+                position: { top: "40%", left: "13%" },
+                accept: ["infra-serveur"],
+                description: "Baie protégée - refroidissement disponible",
+              },
+            ],
+          },
+          wano: {
+            name: "Wano",
+            flagImage: "../../assets/drapeau/wano.jpeg",
+            mapImage: "../../assets/Carte_Wano.jpg",
+            zones: [
+              {
+                id: "zone-1",
+                position: { top: "10%", right: "5%" },
+                accept: ["infra-methanisation"],
+                description: "Région des Grands Lacs - potentiel hydraulique",
+              },
+              {
+                id: "zone-2",
+                position: { bottom: "15%", left: "1%" },
+                accept: ["infra-barrage"],
+                description: "Nord isolé - climat froid pour refroidissement",
+              },
+              {
+                id: "zone-3",
+                position: { top: "15%", left: "35%" },
+                accept: ["infra-serveur"],
+                description: "Sud urbanisé - infrastructures existantes",
+              },
+            ],
+          },
+        };
+
+        // ===== RÉCUPÉRATION DU PAYS =====
+        let selectedCountry = null;
+
+        if (window.gameState && window.gameState.teamCountry) {
+          selectedCountry = window.gameState.teamCountry.toLowerCase();
+          console.log("✅ Pays trouvé via gameState:", selectedCountry);
+        }
+
+        if (!selectedCountry) {
+          const saved = localStorage.getItem("escape-game-apia");
+          if (saved) {
+            try {
+              const saveData = JSON.parse(saved);
+              if (saveData.state && saveData.state.teamCountry) {
+                selectedCountry = saveData.state.teamCountry.toLowerCase();
+                console.log(
+                  "✅ Pays trouvé via localStorage:",
+                  selectedCountry,
+                );
+              }
+            } catch (error) {
+              console.error("❌ Erreur lecture localStorage:", error);
+            }
+          }
+        }
+
+        if (!selectedCountry || !countryConfigs[selectedCountry]) {
+          console.error("❌ Pays non valide:", selectedCountry);
+          console.log("📋 Pays disponibles:", Object.keys(countryConfigs));
+
+          if (
+            confirm(
+              "⚠️ ERREUR: Aucun pays sélectionné!\n\n" +
+                "Vous devez d'abord configurer votre équipe dans game.html.\n\n" +
+                "Voulez-vous retourner à la configuration ?",
+            )
+          ) {
+            window.location.href = "../../game.html";
+            return;
+          } else {
+            selectedCountry = "eros";
+            console.warn("⚠️ Utilisation de Eros par défaut");
+          }
+        }
+
+        const config = countryConfigs[selectedCountry];
+        const totalZones = config.zones.length;
+        console.log(
+          "🎮 Configuration active pour:",
+          config.name,
+          "| Zones:",
+          totalZones,
+        );
+
+        // Afficher le nom du pays avec image du drapeau
+        const countryInfoEl = document.getElementById("country-info");
+        if (countryInfoEl) {
+          countryInfoEl.innerHTML = `
+                  <img
+                    src="${config.flagImage}"
+                    alt="Drapeau ${config.name}"
+                    class="country-flag"
+                    onerror="this.style.display='none'"
+                  />
+                  <span id="country-name">Mission : ${config.name}</span>
+                `;
+        }
+
+        // Définir l'image de fond de la carte
+        const mapContainer = document.getElementById("map-target");
+        mapContainer.style.backgroundImage = `url('${config.mapImage}')`;
+
+        // Créer les zones de dépôt dynamiquement
+        config.zones.forEach((zone) => {
+          const dropZone = document.createElement("div");
+          dropZone.className = "drop-zone";
+          dropZone.id = zone.id;
+          dropZone.dataset.accept = zone.accept.join(",");
+          dropZone.title = zone.description;
+
+          Object.entries(zone.position).forEach(([key, value]) => {
+            dropZone.style[key] = value;
+          });
+
+          mapContainer.appendChild(dropZone);
+        });
+
+        const submitBtn = document.getElementById("submit-answer");
+        const resetBtn = document.getElementById("reset-button");
+        const feedbackArea = document.getElementById("feedback-area");
+        const hintButtons = document.querySelectorAll(".hint-btn");
+        const hintContent = document.getElementById("hint-content");
+
+        const draggables = document.querySelectorAll(".infra-item");
+        const dropZones = document.querySelectorAll(".drop-zone");
+        const shelf = document.getElementById("infrastructure-shelf");
+
+        let attemptsRemaining = 2;
+        let hasValidated = false;
+
+        // Fonction de réinitialisation
+        function resetPlacements() {
+          dropZones.forEach((zone) => {
+            while (zone.firstChild) {
+              const item = zone.firstChild;
+              item.setAttribute("draggable", "true");
+              item.style.cursor = "grab";
+              shelf.appendChild(item);
+            }
+            zone.style.borderColor = "rgba(187, 134, 252, 0.6)";
+          });
+          submitBtn.disabled = true;
+          feedbackArea.innerHTML = "";
+          hasValidated = false;
+        }
+
+        // Bouton de réinitialisation
+        resetBtn.addEventListener("click", function () {
+          if (this.innerHTML.includes("Continuer")) {
+            return;
+          }
+          resetPlacements();
+        });
+
+        // ===== DRAG & DROP =====
+        draggables.forEach((draggable) => {
+          draggable.addEventListener("dragstart", (e) => {
+            draggable.classList.add("dragging");
+            e.dataTransfer.effectAllowed = "move";
+
+            const dragIcon = document.createElement("div");
+            dragIcon.style.width = "120px";
+            dragIcon.style.height = "120px";
+            dragIcon.style.display = "flex";
+            dragIcon.style.alignItems = "center";
+            dragIcon.style.justifyContent = "center";
+            dragIcon.style.fontSize = "80px";
+            dragIcon.style.color = "#bb86fc";
+            dragIcon.style.position = "absolute";
+            dragIcon.style.top = "-1000px";
+            dragIcon.style.filter = "drop-shadow(0 4px 8px rgba(0,0,0,0.5))";
+
+            const icon = document.createElement("i");
+            icon.className = "fas " + draggable.dataset.icon;
+            dragIcon.appendChild(icon);
+
+            document.body.appendChild(dragIcon);
+            e.dataTransfer.setDragImage(dragIcon, 60, 60);
+
+            setTimeout(() => {
+              if (document.body.contains(dragIcon)) {
+                document.body.removeChild(dragIcon);
+              }
+            }, 0);
+          });
+
+          draggable.addEventListener("dragend", () => {
+            draggable.classList.remove("dragging");
+          });
+        });
+
+        dropZones.forEach((zone) => {
+          zone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            const dragging = document.querySelector(".dragging");
+            if (dragging && !zone.hasChildNodes()) {
+              zone.classList.add("hover");
+            }
+          });
+
+          zone.addEventListener("dragleave", () => {
+            zone.classList.remove("hover");
+          });
+
+          zone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            zone.classList.remove("hover");
+            const dragging = document.querySelector(".dragging");
+
+            if (dragging && !zone.hasChildNodes()) {
+              zone.appendChild(dragging);
+              dragging.setAttribute("draggable", "false");
+              dragging.style.cursor = "default";
+
+              // Vérifier si toutes les zones sont remplies
+              const filledZones = Array.from(dropZones).filter((z) =>
+                z.hasChildNodes(),
+              ).length;
+
+              if (filledZones === totalZones) {
+                submitBtn.disabled = false;
+              }
+            }
+          });
+        });
+
+        // Double-clic pour retirer un élément d'une zone
+        dropZones.forEach((zone) => {
+          zone.addEventListener("dblclick", function () {
+            if (this.hasChildNodes()) {
+              const item = this.firstChild;
+              item.setAttribute("draggable", "true");
+              item.style.cursor = "grab";
+              shelf.appendChild(item);
+              submitBtn.disabled = true;
+            }
+          });
+        });
+
+        // ===== VALIDATION =====
+        submitBtn.addEventListener("click", function () {
+          if (hasValidated) return;
+
+          hasValidated = true;
+          attemptsRemaining--;
+
+          let correctPlacements = 0;
+          let feedbackDetails = [];
+
+          dropZones.forEach((zone) => {
+            if (zone.hasChildNodes()) {
+              const placedItemId = zone.firstChild.id;
+              const acceptedIds = zone.dataset.accept.split(",");
+
+              if (acceptedIds.includes(placedItemId)) {
+                correctPlacements++;
+                zone.style.borderColor = "#00c853";
+                feedbackDetails.push(`✓ ${zone.title}`);
+              } else {
+                zone.style.borderColor = "#ff4444";
+                feedbackDetails.push(`✗ ${zone.title}`);
+              }
+            }
+          });
+
+          if (correctPlacements === totalZones) {
+            const points = 10;
+            const iaImpact = 10;
+
+            showFeedback(
+              `✅ Implantation optimale réussie pour ${config.name}!<br><br>` +
+                feedbackDetails.join("<br>") +
+                `<br><br>+${points} points • IA: +${iaImpact}%<br><br>` +
+                `<strong>Cliquez sur "Continuer" pour passer à l'énigme suivante.</strong>`,
+              "success",
+            );
+
+            submitBtn.disabled = true;
+            resetBtn.innerHTML = '<i class="fas fa-forward"></i> Continuer';
+            resetBtn.onclick = function () {
+              if (window.validateEnigma) {
+                window.validateEnigma(
+                  points,
+                  iaImpact,
+                  getRandomNextEnigma(EnigmeDejaFaite),
+                );
+              }
+            };
+          } else {
+            if (attemptsRemaining > 0) {
+              showFeedback(
+                `❌ Implantation incorrecte ! ${correctPlacements}/${totalZones} infrastructures bien placées.<br><br>` +
+                  feedbackDetails.join("<br>") +
+                  `<br><br>Il vous reste ${attemptsRemaining} essai(s).<br><br>` +
+                  `<strong>Cliquez sur "Réinitialiser" pour réessayer.</strong>`,
+                "error",
+              );
+
+              submitBtn.disabled = true;
+              hasValidated = false;
+            } else {
+              const points = -5;
+              const iaImpact = -10;
+
+              showFeedback(
+                `❌ Échec de la mission !<br><br>` +
+                  feedbackDetails.join("<br>") +
+                  `<br><br>Conséquences : ${points} points • IA: ${iaImpact}%<br><br>` +
+                  `<strong>Cliquez sur "Continuer" pour passer à l'énigme suivante.</strong>`,
+                "error",
+              );
+
+              submitBtn.disabled = true;
+              resetBtn.innerHTML = '<i class="fas fa-forward"></i> Continuer';
+              resetBtn.onclick = function () {
+                if (window.validateEnigma) {
+                  window.validateEnigma(
+                    points,
+                    iaImpact,
+                    getRandomNextEnigma(EnigmeDejaFaite),
+                  );
+                }
+              };
+            }
+          }
+        });
+
+        function showFeedback(message, type) {
+          feedbackArea.innerHTML = `
+                  <div class="feedback feedback-${type}">
+                    <i class="fas fa-${type === "success" ? "check-circle" : "exclamation-circle"}"></i>
+                    <div>${message}</div>
+                  </div>
+                `;
+        }
+
+        // ===== INDICES ADAPTÉS AU PAYS =====
+        const countryHints = {
+          eros: {
+            1: "Il y a toujours besoin de serveurs pour garder l'IA en activité.",
+            2: "Il faut placer des éoliennes, une centrale nucléaire et un centre de serveurs.",
+          },
+          swift: {
+            1: "L'agriculture produit des déchets organiques : comment les rentabiliser ?",
+            2: "Il faut placer une usine de méthanisation, un barrage et un centre de serveurs.",
+          },
+          arturi: {
+            1: "Que met-on loin des yeux et des oreilles ?",
+            2: "Il faut placer une usine de dessalement, une centrale nucléaire et un centre de serveurs.",
+          },
+          wano: {
+            1: "Produire de l'énergie en utilisant de l'eau est très utile.",
+            2: "Il faut placer des éoliennes, une centrale nucléaire et un centre de serveurs.",
+          },
+        };
+
+        hintButtons.forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const hintNumber = this.dataset.hint;
+            const hintCost = hintNumber === "1" ? 2 : 5;
+
+            if (
+              confirm(
+                `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
+              )
+            ) {
+              if (window.addPoints) {
+                window.addPoints(-hintCost);
+              }
+
+              const hints = countryHints[selectedCountry];
+
+              hintContent.innerHTML = `
+                      <div class="hint-revealed">
+                        <strong>Indice ${hintNumber} pour ${config.name}:</strong>
+                        <p>${hints[hintNumber]}</p>
+                      </div>
+                    `;
+
+              this.disabled = true;
+              this.style.opacity = "0.5";
+            }
+          });
+        });
+
+        // ===== NAVIGATION =====
+        document
+          .getElementById("btn-home")
+          .addEventListener("click", function () {
+            if (
+              confirm(
+                "Retourner à l'accueil ? La progression sera sauvegardée.",
+              )
+            ) {
+              if (window.saveGameState) window.saveGameState();
+              window.location.href = "../../index.html";
+            }
+          });
+
+        document
+          .getElementById("btn-back")
+          .addEventListener("click", function () {
+            window.location.href = backEnigma(EnigmeDejaFaite);
+          });
+
+        document
+          .getElementById("btn-skip")
+          .addEventListener("click", function () {
+            if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
+              if (window.validateEnigma) {
+                window.validateEnigma(
+                  -10,
+                  -5,
+                  getRandomNextEnigma(EnigmeDejaFaite),
+                );
+              }
+            }
+          });
+      });
+    </script>
+  </body>
+</html>

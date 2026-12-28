@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Alpha et le destin du monde</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Escape Game Pédagogique</h2>
+            <h1 class="main-title">ALPHA & LE DESTIN DU MONDE</h1>
+            <p class="tagline">
+              Vos choix façonnent l'IA. L'IA façonne le monde.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <main class="home-content">
+        <div class="video-teaser">
+          <h3><i class="fas fa-play-circle"></i> Teaser de l'escape game</h3>
+          <div class="video-container">
+            <video id="teaser-video" controls poster="assets/video-poster.jpg">
+              <source src="assets/teaser-apia.mp4" type="video/mp4" />
+              Votre navigateur ne supporte pas la lecture de vidéos.
+            </video>
+            <div class="video-controls">
+              <button id="play-pause" class="video-btn">
+                <i class="fas fa-play"></i>
+              </button>
+              <button id="mute-unmute" class="video-btn">
+                <i class="fas fa-volume-up"></i>
+              </button>
+              <button id="fullscreen" class="video-btn">
+                <i class="fas fa-expand"></i>
+              </button>
+            </div>
+          </div>
+          <p class="video-description">
+            Découvrez Alpha, l'IA qui peut sauver ou détruire le monde...
+          </p>
+        </div>
+
+        <div class="theme-cards">
+          <div class="card" data-theme="fake-news">
+            <i class="fas fa-newspaper"></i>
+            <h3>Fake News & Désinformation</h3>
+            <p>
+              Comprendre comment l'IA crée et diffuse de fausses informations.
+            </p>
+          </div>
+          <div class="card" data-theme="data">
+            <i class="fas fa-database"></i>
+            <h3>Data & Pouvoir</h3>
+            <p>Les données sont une arme stratégique. Protégez-les.</p>
+          </div>
+          <div class="card" data-theme="psychologie">
+            <i class="fas fa-brain"></i>
+            <h3>Psychologie & Manipulation</h3>
+            <p>Comment l'IA influence nos comportements et nos choix.</p>
+          </div>
+          <div class="card" data-theme="ecologie">
+            <i class="fas fa-leaf"></i>
+            <h3>Écologie & Effondrement</h3>
+            <p>
+              L'impact environnemental invisible de l'intelligence artificielle.
+            </p>
+          </div>
+        </div>
+
+        <div class="start-button">
+          <button id="start-game" class="btn-primary">
+            <i class="fas fa-play"></i> Démarrer l'escape game
+          </button>
+          <p class="start-hint">Durée estimée : 60-90 minutes | 2-8 joueurs</p>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2024 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>
+          Escape game conçu pour sensibiliser aux enjeux de l'IA dans la
+          société.
+        </p>
+      </footer>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

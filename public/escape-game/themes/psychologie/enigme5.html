@@ -1,0 +1,1746 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - L'Humain qui s'efface</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;500&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --blue: #4fc3f7;
+        --blue-dim: rgba(79, 195, 247, 0.1);
+        --blue-dark: #0277bd;
+        --orange: #ff9800;
+        --orange-dim: rgba(255, 152, 0, 0.12);
+        --green: #00e676;
+        --green-dim: rgba(0, 230, 118, 0.1);
+        --red: #ff5252;
+        --purple: #bb86fc;
+        --purple-dark: #6a0dad;
+        --cyan: #03dac6;
+        --bg: #070710;
+        --surface: rgba(12, 12, 24, 0.97);
+        --surface2: rgba(20, 20, 38, 0.85);
+        --text: #e2e2f0;
+        --text-dim: #777;
+        --font-mono: "Share Tech Mono", monospace;
+      }
+
+      /* ===== PHASE STEPPER ===== */
+      .phase-stepper {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin: 30px 0;
+        padding: 0 10px;
+      }
+      .phase-step {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+      }
+      .phase-step::after {
+        content: "";
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        right: -50%;
+        height: 2px;
+        background: #2a2a44;
+        z-index: 0;
+      }
+      .phase-step:last-child::after {
+        display: none;
+      }
+      .step-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #1a1a30;
+        border: 2px solid #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.8rem;
+        color: #555;
+        position: relative;
+        z-index: 1;
+        transition: all 0.4s;
+      }
+      .step-circle.active {
+        border-color: var(--blue);
+        color: var(--blue);
+        background: rgba(79, 195, 247, 0.1);
+        box-shadow: 0 0 15px rgba(79, 195, 247, 0.3);
+      }
+      .step-circle.done {
+        border-color: var(--green);
+        color: var(--green);
+        background: rgba(0, 230, 118, 0.1);
+      }
+      .step-label {
+        font-size: 0.7rem;
+        color: #555;
+        text-align: center;
+        font-family: var(--font-mono);
+        transition: color 0.4s;
+      }
+      .phase-step.active .step-label {
+        color: var(--blue);
+      }
+      .phase-step.done .step-label {
+        color: var(--green);
+      }
+
+      /* ===== PHASE PANELS ===== */
+      .phase-panel {
+        display: none;
+        animation: slideIn 0.5s ease;
+      }
+      .phase-panel.active {
+        display: block;
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .phase-title {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding: 15px 20px;
+        border-radius: 10px;
+      }
+      .phase-title.blue {
+        color: var(--blue);
+        background: rgba(79, 195, 247, 0.07);
+        border: 1px solid rgba(79, 195, 247, 0.2);
+      }
+      .phase-title.orange {
+        color: var(--orange);
+        background: var(--orange-dim);
+        border: 1px solid rgba(255, 152, 0, 0.25);
+      }
+      .phase-title.purple {
+        color: var(--purple);
+        background: rgba(187, 134, 252, 0.07);
+        border: 1px solid rgba(187, 134, 252, 0.2);
+      }
+      .phase-title .phase-num {
+        font-size: 0.7rem;
+        opacity: 0.7;
+      }
+
+      /* ===== PHASE 1 : STUDIES ===== */
+      .studies-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin: 20px 0;
+      }
+
+      .study-card {
+        background: var(--surface2);
+        border: 2px solid #1e1e38;
+        border-radius: 14px;
+        padding: 22px;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .study-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #1e1e38, #333);
+        transition: all 0.3s;
+      }
+      .study-card:hover {
+        border-color: #333;
+        transform: translateX(4px);
+      }
+
+      .study-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 14px;
+      }
+      .study-source {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 0.68rem;
+        font-family: var(--font-mono);
+        letter-spacing: 0.5px;
+        background: rgba(255, 255, 255, 0.05);
+        color: #666;
+        border: 1px solid #2a2a3a;
+        white-space: nowrap;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .study-meta {
+        flex: 1;
+      }
+      .study-title {
+        font-weight: 700;
+        color: #e0e0f0;
+        font-size: 0.97rem;
+        margin-bottom: 4px;
+        line-height: 1.4;
+      }
+      .study-year {
+        font-size: 0.75rem;
+        color: var(--text-dim);
+        font-family: var(--font-mono);
+      }
+
+      .study-body {
+        font-size: 0.88rem;
+        line-height: 1.7;
+        color: #bbb;
+        margin-bottom: 16px;
+      }
+      .study-data {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .data-chip {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid #2a2a3a;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: #888;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .data-chip i {
+        font-size: 0.65rem;
+      }
+      .data-chip.highlight {
+        border-color: var(--blue);
+        color: var(--blue);
+        background: var(--blue-dim);
+      }
+
+      .study-verdict-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .verdict-btn {
+        flex: 1;
+        padding: 10px;
+        border: 2px solid;
+        border-radius: 10px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.7rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .verdict-btn.btn-true {
+        border-color: rgba(0, 230, 118, 0.4);
+        color: var(--green);
+        background: rgba(0, 230, 118, 0.05);
+      }
+      .verdict-btn.btn-true:hover:not(:disabled) {
+        background: rgba(0, 230, 118, 0.15);
+        box-shadow: 0 0 15px rgba(0, 230, 118, 0.2);
+        transform: translateY(-2px);
+      }
+      .verdict-btn.btn-false {
+        border-color: rgba(255, 82, 82, 0.4);
+        color: var(--red);
+        background: rgba(255, 82, 82, 0.05);
+      }
+      .verdict-btn.btn-false:hover:not(:disabled) {
+        background: rgba(255, 82, 82, 0.15);
+        box-shadow: 0 0 15px rgba(255, 82, 82, 0.2);
+        transform: translateY(-2px);
+      }
+      .verdict-btn.active-true {
+        background: rgba(0, 230, 118, 0.2) !important;
+        border-color: var(--green) !important;
+        box-shadow: 0 0 20px rgba(0, 230, 118, 0.3);
+      }
+      .verdict-btn.active-false {
+        background: rgba(255, 82, 82, 0.2) !important;
+        border-color: var(--red) !important;
+        box-shadow: 0 0 20px rgba(255, 82, 82, 0.3);
+      }
+      .verdict-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+      }
+      .verdict-btn.correct-reveal {
+        background: rgba(0, 230, 118, 0.25) !important;
+        border-color: var(--green) !important;
+      }
+      .verdict-btn.wrong-reveal {
+        background: rgba(255, 82, 82, 0.1) !important;
+        border-color: var(--red) !important;
+      }
+
+      .study-explanation {
+        display: none;
+        margin-top: 14px;
+        padding: 12px 15px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 8px;
+        border-left: 3px solid #444;
+        font-size: 0.83rem;
+        color: #999;
+        line-height: 1.6;
+        animation: slideIn 0.3s ease;
+      }
+      .study-explanation.visible {
+        display: block;
+      }
+      .study-explanation.correct {
+        border-left-color: var(--green);
+      }
+      .study-explanation.wrong {
+        border-left-color: var(--red);
+      }
+
+      .study-card.revealed-correct::before {
+        background: linear-gradient(90deg, var(--green), #00bfa5);
+      }
+      .study-card.revealed-wrong::before {
+        background: linear-gradient(90deg, var(--red), #ff1744);
+      }
+
+      .p1-score-bar {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin: 20px 0;
+        padding: 15px 20px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 10px;
+        border: 1px solid #1e1e38;
+      }
+      .p1-score-bar span {
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        color: var(--text-dim);
+      }
+      .p1-progress {
+        flex: 1;
+        height: 8px;
+        background: #1a1a30;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .p1-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--blue), var(--purple));
+        border-radius: 4px;
+        width: 0%;
+        transition: width 0.4s;
+      }
+
+      .p1-validate-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 20px auto 0;
+        padding: 14px 40px;
+        background: linear-gradient(
+          90deg,
+          var(--blue-dark),
+          var(--purple-dark)
+        );
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .p1-validate-btn:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(79, 195, 247, 0.5);
+      }
+      .p1-validate-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      /* ===== PHASE 2 : PSYCHOMOTOR ===== */
+      .challenge-box {
+        background: var(--orange-dim);
+        border: 2px solid rgba(255, 152, 0, 0.4);
+        border-radius: 14px;
+        padding: 25px;
+        margin: 20px 0;
+      }
+      .challenge-box h4 {
+        font-family: "Orbitron", sans-serif;
+        color: var(--orange);
+        font-size: 0.95rem;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .challenge-box p,
+      .challenge-box li {
+        font-size: 0.9rem;
+        line-height: 1.75;
+        color: #ccc;
+      }
+      .challenge-box ul,
+      .challenge-box ol {
+        padding-left: 20px;
+        margin-top: 8px;
+      }
+      .challenge-box li {
+        margin-bottom: 6px;
+      }
+      .challenge-box strong {
+        color: var(--orange);
+      }
+
+      .no-device-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 82, 82, 0.1);
+        border: 1px solid var(--red);
+        color: var(--red);
+        padding: 8px 18px;
+        border-radius: 20px;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        margin: 12px 0;
+      }
+
+      .cipher-display {
+        font-family: var(--font-mono);
+        font-size: 1.6rem;
+        letter-spacing: 8px;
+        color: var(--orange);
+        text-align: center;
+        padding: 25px;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 12px;
+        border: 1px solid rgba(255, 152, 0, 0.3);
+        margin: 20px 0;
+        text-shadow: 0 0 10px rgba(255, 152, 0, 0.5);
+      }
+      .cipher-display .cipher-label {
+        font-size: 0.7rem;
+        color: #555;
+        display: block;
+        margin-bottom: 10px;
+        letter-spacing: 2px;
+      }
+
+      .cipher-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin: 20px 0;
+      }
+      .cipher-cell {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid #2a2a3a;
+        border-radius: 8px;
+        padding: 12px 8px;
+        text-align: center;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+      .cipher-cell .letter {
+        color: var(--orange);
+        font-size: 1.1rem;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .cipher-cell .number {
+        color: #555;
+        font-size: 0.75rem;
+      }
+
+      .p2-answer-group {
+        display: flex;
+        gap: 12px;
+        margin: 20px 0;
+      }
+      .p2-answer-input {
+        flex: 1;
+        padding: 14px 18px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid #333;
+        border-radius: 10px;
+        color: white;
+        font-family: var(--font-mono);
+        font-size: 1.1rem;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        text-align: center;
+      }
+      .p2-answer-input:focus {
+        outline: none;
+        border-color: var(--orange);
+        box-shadow: 0 0 15px rgba(255, 152, 0, 0.3);
+      }
+      .p2-answer-input::placeholder {
+        letter-spacing: 2px;
+        color: #444;
+        font-size: 0.85rem;
+      }
+      .p2-submit-btn {
+        padding: 14px 28px;
+        background: linear-gradient(90deg, #e65100, var(--orange));
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.9rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        white-space: nowrap;
+      }
+      .p2-submit-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 0 20px rgba(255, 152, 0, 0.5);
+      }
+      .p2-submit-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .p2-feedback {
+        margin-top: 15px;
+        padding: 14px 18px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        display: none;
+      }
+      .p2-feedback.success {
+        background: rgba(0, 230, 118, 0.1);
+        border: 1px solid var(--green);
+        color: var(--green);
+      }
+      .p2-feedback.error {
+        background: rgba(255, 82, 82, 0.1);
+        border: 1px solid var(--red);
+        color: #ff8a80;
+      }
+
+      .attempts-display {
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        color: var(--text-dim);
+        margin-top: 8px;
+        text-align: center;
+      }
+
+      /* ===== PHASE 3 : SYNTHESIS ===== */
+      .synthesis-intro {
+        background: rgba(187, 134, 252, 0.06);
+        border: 1px solid rgba(187, 134, 252, 0.2);
+        border-radius: 12px;
+        padding: 20px;
+        margin: 20px 0;
+        font-size: 0.9rem;
+        line-height: 1.8;
+        color: #ccc;
+      }
+      .synthesis-intro strong {
+        color: var(--purple);
+      }
+
+      .synth-questions {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .synth-question {
+        background: var(--surface2);
+        border: 1px solid #1e1e38;
+        border-radius: 12px;
+        padding: 20px;
+        transition: border-color 0.3s;
+      }
+      .synth-question.answered {
+        border-color: rgba(0, 230, 118, 0.3);
+      }
+
+      .synth-q-text {
+        font-size: 0.92rem;
+        color: #ddd;
+        line-height: 1.6;
+        margin-bottom: 14px;
+      }
+      .synth-q-num {
+        font-family: var(--font-mono);
+        color: var(--blue);
+        font-size: 0.75rem;
+        margin-bottom: 6px;
+      }
+
+      .synth-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .synth-opt {
+        padding: 11px 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1.5px solid #2a2a3a;
+        border-radius: 8px;
+        color: #aaa;
+        font-size: 0.86rem;
+        cursor: pointer;
+        transition: all 0.25s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .synth-opt:hover:not(.disabled) {
+        border-color: var(--purple);
+        color: var(--purple);
+        background: rgba(187, 134, 252, 0.07);
+        padding-left: 22px;
+      }
+      .synth-opt.selected-correct {
+        border-color: var(--green);
+        color: var(--green);
+        background: var(--green-dim);
+      }
+      .synth-opt.selected-wrong {
+        border-color: var(--red);
+        color: var(--red);
+        background: rgba(255, 82, 82, 0.08);
+      }
+      .synth-opt.show-correct {
+        border-color: var(--green);
+        color: var(--green);
+        background: var(--green-dim);
+      }
+      .synth-opt.disabled {
+        cursor: not-allowed;
+      }
+      .synth-opt-letter {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.65rem;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 1px solid #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .p3-validate-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 25px auto 0;
+        padding: 16px 45px;
+        background: linear-gradient(90deg, #ff0080, #9d4edd);
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .p3-validate-btn:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(255, 0, 128, 0.6);
+      }
+      .p3-validate-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      /* ===== FINAL FEEDBACK ===== */
+      .final-feedback {
+        display: none;
+        margin-top: 25px;
+        padding: 25px;
+        border-radius: 14px;
+        animation: slideIn 0.5s ease;
+      }
+      .final-feedback.visible {
+        display: block;
+      }
+      .final-feedback.success {
+        background: rgba(0, 230, 118, 0.07);
+        border: 2px solid var(--green);
+      }
+      .final-feedback.error {
+        background: rgba(255, 82, 82, 0.07);
+        border: 2px solid var(--red);
+      }
+      .final-feedback h4 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1rem;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .final-feedback.success h4 {
+        color: var(--green);
+      }
+      .final-feedback.error h4 {
+        color: var(--red);
+      }
+      .final-feedback p {
+        font-size: 0.88rem;
+        line-height: 1.75;
+        color: #bbb;
+        margin-bottom: 8px;
+      }
+      .final-feedback strong {
+        color: var(--purple);
+      }
+      .score-summary {
+        display: flex;
+        gap: 20px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+      .score-item {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid #2a2a3a;
+        border-radius: 10px;
+        padding: 12px 18px;
+        text-align: center;
+        flex: 1;
+        min-width: 100px;
+      }
+      .score-item .val {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.4rem;
+        color: var(--blue);
+      }
+      .score-item .lbl {
+        font-size: 0.7rem;
+        color: var(--text-dim);
+        font-family: var(--font-mono);
+        margin-top: 4px;
+      }
+
+      /* ===== HINTS ===== */
+      .enigma-hints {
+        margin-top: 40px;
+        padding: 20px;
+        background: rgba(20, 20, 38, 0.6);
+        border-radius: 10px;
+        border: 1px solid #1e1e38;
+      }
+      .enigma-hints h3 {
+        color: var(--purple);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.95rem;
+      }
+      .hint-btn {
+        background: rgba(3, 218, 198, 0.1);
+        border: 1px solid var(--cyan);
+        color: var(--cyan);
+        padding: 9px 18px;
+        border-radius: 8px;
+        margin-right: 12px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.85rem;
+      }
+      .hint-btn:hover {
+        background: rgba(3, 218, 198, 0.2);
+        transform: translateY(-2px);
+      }
+      .hint-revealed {
+        background: rgba(187, 134, 252, 0.07);
+        border: 1px solid var(--purple);
+        padding: 18px;
+        border-radius: 10px;
+        margin-top: 15px;
+        color: #ccc;
+        font-size: 0.88rem;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 768px) {
+        .header-top {
+          flex-direction: column;
+          align-items: center;
+          gap: 20px;
+        }
+        .game-interface {
+          flex-direction: column;
+          gap: 20px;
+        }
+        .ia-bar-container {
+          margin-right: 0;
+          width: 100%;
+        }
+        .main-title {
+          font-size: 1.8rem;
+        }
+        .cipher-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .p2-answer-group {
+          flex-direction: column;
+        }
+        .phase-stepper {
+          gap: 5px;
+        }
+        .step-label {
+          font-size: 0.6rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- HEADER -->
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème : PSYCHOLOGIE COGNITIVE & PROGRÈS</h2>
+            <h1 class="main-title">L'Humain qui s'efface</h1>
+            <p class="tagline">Énigme 3</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- GAME INTERFACE -->
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span><span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar"><div id="ia-fill"></div></div>
+        </div>
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <!-- NAV -->
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button id="btn-home" class="nav-btn">
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
+        </button>
+      </div>
+
+      <!-- ENIGMA -->
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge"
+              ><i class="fas fa-brain"></i> PSYCHOLOGIE COGNITIVE</span
+            >
+            <span class="enigma-difficulty">Difficulté : DIFFICILE</span>
+            <span class="enigma-time">⏱️ Temps estimé : 15 min</span>
+          </div>
+
+          <h2 class="enigma-title">
+            L'Humain qui s'efface — Cognition & Dépendance
+          </h2>
+
+          <div class="enigma-content">
+            <div class="enigma-description">
+              <h3><i class="fas fa-info-circle"></i> Contexte</h3>
+              <p>
+                L'IA Alpha évolue : elle commence à simuler des émotions, à
+                rédiger des messages personnalisés, à consoler, à flatter.
+                Pendant ce temps, les humains délèguent de plus en plus leur
+                réflexion, leur mémoire, leur communication à des machines.
+                <strong>L'IA s'humanise. L'humain se déshumanise.</strong>
+              </p>
+              <h3><i class="fas fa-bullseye"></i> Objectif — 3 étapes</h3>
+              <p>
+                <strong>Étape 1 :</strong> Évaluez la vraisemblance d'études sur
+                la cognition et les avancées technologiques — vraie ou fake
+                study ?<br />
+                <strong>Étape 2 :</strong> Résolvez un défi psychomoteur
+                <em>sans aucun support numérique</em> en collaboration avec
+                votre équipe.<br />
+                <strong>Étape 3 :</strong> Synthétisez et répondez à des
+                questions sur le phénomène d'aliénation intellectuelle.
+              </p>
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span
+                  ><strong>Règle spéciale :</strong> L'étape 2 interdit tout
+                  outil numérique (téléphone, ordinateur, montre connectée).
+                  Votre cerveau et votre équipe sont les seuls outils
+                  autorisés.</span
+                >
+              </div>
+            </div>
+
+            <!-- PHASE STEPPER -->
+            <div class="phase-stepper">
+              <div class="phase-step active" id="step-1">
+                <div class="step-circle active" id="circle-1">
+                  <i class="fas fa-microscope"></i>
+                </div>
+                <div class="step-label">Études</div>
+              </div>
+              <div class="phase-step" id="step-2">
+                <div class="step-circle" id="circle-2">
+                  <i class="fas fa-puzzle-piece"></i>
+                </div>
+                <div class="step-label">Défi équipe</div>
+              </div>
+              <div class="phase-step" id="step-3">
+                <div class="step-circle" id="circle-3">
+                  <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="step-label">Synthèse</div>
+              </div>
+            </div>
+
+            <!-- ===== PHASE 1 : STUDIES ===== -->
+            <div class="phase-panel active" id="phase-1">
+              <div class="phase-title blue">
+                <i class="fas fa-microscope"></i>
+                <div>
+                  <div>ÉTAPE 1 — Vraie étude ou Fake study ?</div>
+                  <div class="phase-num">
+                    Identifiez les études scientifiques authentiques parmi les
+                    imitations
+                  </div>
+                </div>
+              </div>
+
+              <div class="p1-score-bar">
+                <span id="p1-answered">0</span
+                ><span style="margin-right: 5px">/</span
+                ><span id="p1-total">6</span><span>&nbsp;répondues</span>
+                <div class="p1-progress">
+                  <div class="p1-progress-fill" id="p1-fill"></div>
+                </div>
+                <span id="p1-correct-count" style="color: var(--green)"
+                  >0 ✓</span
+                >
+              </div>
+
+              <div class="studies-grid" id="studies-grid">
+                <!-- Injected by JS -->
+              </div>
+
+              <button
+                class="p1-validate-btn"
+                id="p1-validate"
+                disabled
+                style="display: flex; margin: 20px auto 0"
+              >
+                <i class="fas fa-arrow-right"></i> Passer à l'étape 2
+              </button>
+            </div>
+
+            <!-- ===== PHASE 2 : PSYCHOMOTOR CHALLENGE ===== -->
+            <div class="phase-panel" id="phase-2">
+              <div class="phase-title orange">
+                <i class="fas fa-users"></i>
+                <div>
+                  <div>ÉTAPE 2 — Défi psychomoteur collaboratif</div>
+                  <div class="phase-num">
+                    Aucun outil numérique autorisé — Cerveau et équipe
+                    uniquement
+                  </div>
+                </div>
+              </div>
+
+              <div class="no-device-badge">
+                <i class="fas fa-ban"></i> SMARTPHONES INTERDITS &nbsp;|&nbsp;
+                <i class="fas fa-ban"></i> ORDINATEURS INTERDITS
+              </div>
+
+              <div class="challenge-box">
+                <h4>
+                  <i class="fas fa-bolt"></i> Mission : Déchiffrer le Code de
+                  l'Oubli
+                </h4>
+                <p>
+                  L'IA Alpha a verrouillé un accès critique avec un code. Elle a
+                  encodé ce code en utilisant une méthode que seul un esprit
+                  humain non-assisté peut retrouver facilement... si tant est
+                  qu'il n'ait pas tout délégué à une machine.
+                </p>
+                <br />
+                <p>
+                  <strong>Méthode de chiffrement :</strong> Chaque lettre du
+                  code a été remplacée par sa position dans l'alphabet (<strong
+                    >A=1, B=2, C=3... Z=26</strong
+                  >). Le message chiffré est :
+                </p>
+              </div>
+
+              <div class="cipher-display">
+                <span class="cipher-label">— MESSAGE CHIFFRÉ —</span>
+                <span id="cipher-encoded"
+                  >9 &nbsp; 14 &nbsp; 5 &nbsp; 18 &nbsp; 20 &nbsp; 5</span
+                >
+              </div>
+
+              <div class="challenge-box" style="margin-top: 0">
+                <h4>
+                  <i class="fas fa-users-cog"></i> Règles du défi collaboratif
+                </h4>
+                <ol>
+                  <li>
+                    Un membre de l'équipe <strong>énonce les chiffres</strong> à
+                    voix haute, un par un.
+                  </li>
+                  <li>
+                    Les autres membres
+                    <strong>reconvertissent mentalement</strong> chaque chiffre
+                    en lettre.
+                  </li>
+                  <li>
+                    Un troisième membre <strong>note les lettres</strong> sur
+                    papier (papier et stylo autorisés).
+                  </li>
+                  <li>
+                    L'équipe valide ensemble le mot trouvé avant de le saisir.
+                  </li>
+                </ol>
+                <br />
+                <p>
+                  <strong>Tableau de référence</strong> (vous pouvez le
+                  consulter mais pas utiliser votre téléphone pour calculer) :
+                </p>
+              </div>
+
+              <!-- Alphabet cipher table -->
+              <div class="cipher-grid" id="cipher-table"></div>
+
+              <div class="p2-answer-group">
+                <input
+                  type="text"
+                  class="p2-answer-input"
+                  id="p2-input"
+                  placeholder="ENTREZ LE MOT DÉCHIFFRÉ"
+                  maxlength="10"
+                />
+                <button class="p2-submit-btn" id="p2-submit">
+                  <i class="fas fa-key"></i> Valider
+                </button>
+              </div>
+              <div class="attempts-display" id="p2-attempts">
+                Tentatives restantes : <strong id="p2-tries">3</strong>
+              </div>
+              <div class="p2-feedback" id="p2-feedback"></div>
+            </div>
+
+            <!-- ===== PHASE 3 : SYNTHESIS ===== -->
+            <div class="phase-panel" id="phase-3">
+              <div class="phase-title purple">
+                <i class="fas fa-graduation-cap"></i>
+                <div>
+                  <div>ÉTAPE 3 — Synthèse critique</div>
+                  <div class="phase-num">
+                    Reliez les études au phénomène d'aliénation intellectuelle
+                  </div>
+                </div>
+              </div>
+
+              <div class="synthesis-intro">
+                Vous avez analysé des études, déchiffré un code sans
+                technologie. Maintenant, <strong>synthétisez</strong> : reliez
+                ces connaissances au grand paradoxe de notre époque — l'IA qui
+                s'humanise pendant que l'humain intellectuellement s'efface.
+              </div>
+
+              <div class="synth-questions" id="synth-questions">
+                <!-- Injected by JS -->
+              </div>
+
+              <button class="p3-validate-btn" id="p3-validate" disabled>
+                <i class="fas fa-paper-plane"></i> Valider mes réponses finales
+              </button>
+
+              <div class="final-feedback" id="final-feedback"></div>
+            </div>
+
+            <!-- HINTS -->
+            <div class="enigma-hints">
+              <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
+              <button class="hint-btn" data-hint="1">
+                <i class="fas fa-eye"></i> Indice 1 (-2 pts)
+              </button>
+              <button class="hint-btn" data-hint="2">
+                <i class="fas fa-eye"></i> Indice 2 (-5 pts)
+              </button>
+              <div id="hint-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 25%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 14 sur 15</span>
+            <span>Thème : Psycologie</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2025 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme conçue par Adèle</p>
+      </footer>
+    </div>
+
+    <script src="../../script.js"></script>
+    <script>
+      // =====================================================================
+      // DATA — STUDIES
+      // answer: true = vraie étude (réelle ou très plausible), false = fake study
+      // =====================================================================
+      const studies = [
+        {
+          id: "st1",
+          real: true,
+          source: "Nature Human Behaviour, 2023",
+          year: "2023",
+          title:
+            "The Google Effect : Externalisation de la mémoire et baisse du rappel libre",
+          body: "Des chercheurs ont montré que la disponibilité permanente d'un moteur de recherche modifie les stratégies mnésiques : les individus mémorisent moins les informations elles-mêmes et retiennent davantage <em>où</em> les trouver. Le taux de rappel libre diminue de 23 % dans les groupes avec accès constant à Internet.",
+          chips: [
+            { icon: "fa-users", label: "n = 1 840 participants" },
+            { icon: "fa-chart-line", label: "↓ 23 % rappel libre" },
+            { icon: "fa-calendar", label: "Étude longitudinale 18 mois" },
+          ],
+          highlightChip: 1,
+          explanation:
+            "✅ Vraie étude. L'effet Google (ou « cognitive offloading ») est un phénomène documenté depuis les travaux de Sparrow et al. (2011) dans Science. Lorsqu'on sait qu'une information est accessible facilement, le cerveau réduit l'effort mémoriel pour la stocker. C'est une adaptation fonctionnelle, mais qui interroge la profondeur de notre rapport à la connaissance.",
+        },
+        {
+          id: "st2",
+          real: false,
+          source: "Journal of Digital Wellness, 2021",
+          year: "2021",
+          title:
+            "L'usage des assistants vocaux augmente l'intelligence fluide de 12 % chez les 18-25 ans",
+          body: "Une étude portant sur 600 étudiants utilisant quotidiennement des assistants vocaux (Alexa, Siri) pendant 6 mois révèle une augmentation significative de leur intelligence fluide, mesurée par le test de matrices progressives de Raven. Les chercheurs attribuent ce gain à la stimulation de la pensée déductive lors des interactions conversationnelles.",
+          chips: [
+            { icon: "fa-users", label: "n = 600 étudiants" },
+            { icon: "fa-chart-line", label: "↑ 12 % intelligence fluide" },
+            { icon: "fa-calendar", label: "6 mois" },
+          ],
+          highlightChip: 1,
+          explanation:
+            "❌ Fake study. Le « Journal of Digital Wellness » n'existe pas comme revue académique reconnue. Surtout, aucune étude sérieuse ne démontre que l'usage passif d'assistants vocaux augmente l'intelligence fluide. Celle-ci est liée à la résolution active de problèmes nouveaux, non à la délégation de tâches cognitives.",
+        },
+        {
+          id: "st3",
+          real: true,
+          source: "OCDE — Rapport PISA, 2022",
+          year: "2022",
+          title:
+            "Corrélation négative entre temps d'écran et performance en lecture critique dans 40 pays",
+          body: "L'analyse PISA 2022 couvrant 40 pays établit une corrélation négative significative (r = -0.34) entre le temps d'écran quotidien et les scores en lecture critique et en résolution de problèmes complexes, particulièrement marquée au-delà de 4 heures par jour.",
+          chips: [
+            { icon: "fa-globe", label: "40 pays" },
+            { icon: "fa-chart-line", label: "r = -0.34" },
+            { icon: "fa-graduation-cap", label: "+600 000 élèves de 15 ans" },
+          ],
+          highlightChip: 0,
+          explanation:
+            "✅ Vraie étude. Le rapport PISA 2022 de l'OCDE a effectivement identifié une corrélation négative entre l'usage excessif d'écrans et les performances cognitives scolaires. Cette corrélation ne prouve pas de causalité directe — d'autres facteurs (milieu social, qualité du sommeil) jouent un rôle — mais le signal statistique est robuste.",
+        },
+        {
+          id: "st4",
+          real: false,
+          source: "MIT Digital Intelligence Lab, 2024",
+          year: "2024",
+          title:
+            "Utiliser ChatGPT pour rédiger des emails améliore durablement le style d'écriture personnel",
+          body: "Une expérience randomisée sur 12 semaines montre que les participants utilisant ChatGPT pour rédiger leurs emails professionnels améliorent, par transfert d'apprentissage, leur propre style d'écriture lors de tests sans assistance, avec un gain de clarté mesuré de 18 % par des juges indépendants.",
+          chips: [
+            { icon: "fa-users", label: "n = 312 participants" },
+            { icon: "fa-chart-line", label: "↑ 18 % clarté rédactionnelle" },
+            { icon: "fa-calendar", label: "12 semaines — RCT" },
+          ],
+          highlightChip: 1,
+          explanation:
+            "❌ Fake study. Aucune étude du MIT n'établit ce résultat en 2024. Au contraire, la recherche en cognition suggère que déléguer l'écriture à une IA réduit la pratique active de la reformulation et peut affaiblir, sur le long terme, les capacités rédactionnelles propres (phénomène de « désapprentissage par délégation »). L'inverse de ce que prétend l'étude fictive.",
+        },
+        {
+          id: "st5",
+          real: true,
+          source: "Psychological Science, 2019",
+          year: "2019",
+          title:
+            "Le multitasking numérique chronique est associé à une réduction de la capacité d'attention soutenue",
+          body: "Une méta-analyse de 38 études (n total = 12 400) montre que les individus pratiquant régulièrement le multitasking sur médias numériques (SMS + streaming + travail simultanés) présentent des capacités d'attention soutenue significativement plus basses, avec un effet de taille moyen de d = -0.47.",
+          chips: [
+            { icon: "fa-books", label: "38 études — méta-analyse" },
+            { icon: "fa-users", label: "n = 12 400" },
+            { icon: "fa-chart-line", label: "d = -0.47 attention soutenue" },
+          ],
+          highlightChip: 2,
+          explanation:
+            "✅ Vraie étude. La recherche sur le multitasking médiatique (Ophir, Nass & Wagner, 2009 ; méta-analyses ultérieures) converge : les multitaskers chroniques sont paradoxalement moins efficaces dans les tâches nécessitant une attention focalisée. Leur cerveau a optimisé la détection de nouveauté au détriment de la concentration profonde.",
+        },
+        {
+          id: "st6",
+          real: false,
+          source: "Harvard Cognitive Futures Institute, 2023",
+          year: "2023",
+          title:
+            "Le QI moyen mondial augmente de 3 points tous les 10 ans grâce à l'IA générative",
+          body: "Prolongeant l'Effet Flynn, des chercheurs de Harvard identifient un « Flynn Effect 2.0 » : depuis l'émergence des LLMs grand public en 2022, le QI moyen des utilisateurs réguliers d'IA générative augmenterait à raison de 3 points par décennie, grâce à la stimulation cognitive par la co-création homme-machine.",
+          chips: [
+            { icon: "fa-globe", label: "15 pays — étude transnationale" },
+            { icon: "fa-chart-line", label: "↑ 3 pts QI / 10 ans" },
+            { icon: "fa-robot", label: "LLMs depuis 2022" },
+          ],
+          highlightChip: 1,
+          explanation:
+            "❌ Fake study. L'Effet Flynn (hausse du QI au XXe siècle) est réel, mais il a stagné voire s'est inversé dans plusieurs pays depuis les années 2000 (Flynn Reverse). Aucun « Harvard Cognitive Futures Institute » reconnu n'existe, et aucune étude sérieuse ne démontre d'augmentation causale du QI par l'usage d'IA générative — la corrélation est beaucoup trop récente pour être mesurable.",
+        },
+      ];
+
+      // =====================================================================
+      // DATA — SYNTHESIS QUESTIONS
+      // =====================================================================
+      const synthQuestions = [
+        {
+          id: "q1",
+          text: "Parmi les études que vous venez d'analyser, quel phénomène cognitif illustre le mieux le concept de « décharge cognitive » (cognitive offloading) lié aux technologies ?",
+          options: [
+            {
+              letter: "A",
+              text: "L'augmentation de l'intelligence fluide grâce aux assistants vocaux",
+              correct: false,
+            },
+            {
+              letter: "B",
+              text: "La mémorisation de l'emplacement d'une information plutôt que l'information elle-même",
+              correct: true,
+            },
+            {
+              letter: "C",
+              text: "L'amélioration du style rédactionnel par l'usage de ChatGPT",
+              correct: false,
+            },
+            {
+              letter: "D",
+              text: "L'effet Flynn 2.0 généré par les LLMs",
+              correct: false,
+            },
+          ],
+        },
+        {
+          id: "q2",
+          text: "Le défi de l'étape 2 vous a imposé de déchiffrer un code sans technologie. Quelle capacité cognitive cette contrainte mobilisait-elle en priorité ?",
+          options: [
+            {
+              letter: "A",
+              text: "La mémoire déclarative sémantique (connaissance de l'alphabet)",
+              correct: false,
+            },
+            {
+              letter: "B",
+              text: "La vitesse de traitement et la mémoire de travail mobilisées collectivement",
+              correct: true,
+            },
+            { letter: "C", text: "La créativité divergente", correct: false },
+            {
+              letter: "D",
+              text: "L'intelligence émotionnelle interpersonnelle",
+              correct: false,
+            },
+          ],
+        },
+        {
+          id: "q3",
+          text: "L'énigme titre illustre que « l'IA s'humanise pendant que l'humain se déshumanise ». Quelle notion psychologique décrit le mieux ce second processus ?",
+          options: [
+            {
+              letter: "A",
+              text: "L'effet Pygmalion — l'IA performe mieux car on l'attend plus capable",
+              correct: false,
+            },
+            {
+              letter: "B",
+              text: "L'aliénation cognitive — la délégation croissante de fonctions mentales à des machines",
+              correct: true,
+            },
+            {
+              letter: "C",
+              text: "Le biais de confirmation — on ne retient que ce que l'IA confirme",
+              correct: false,
+            },
+            {
+              letter: "D",
+              text: "L'effet Dunning-Kruger — on surestime ses compétences grâce à l'IA",
+              correct: false,
+            },
+          ],
+        },
+      ];
+
+      // =====================================================================
+      // STATE
+      // =====================================================================
+      let p1Answers = {}; // studyId -> "true"|"false"
+      let p1Revealed = {}; // studyId -> bool
+      let p1Score = 0;
+      let p1Done = false;
+
+      const CIPHER_ANSWER = "INERTE"; // 9=I 14=N 5=E 18=R 20=T 5=E
+      let p2Tries = 3;
+      let p2Done = false;
+
+      let p3Answers = {}; // qId -> letterIndex
+      let p3Done = false;
+      let totalPoints = 0;
+      let totalIa = 0;
+
+      // =====================================================================
+      // INIT
+      // =====================================================================
+      document.addEventListener("DOMContentLoaded", () => {
+        if (window.loadGameState) window.loadGameState();
+        renderStudies();
+        renderCipherTable();
+        renderSynthQuestions();
+        setupButtons();
+      });
+
+      // =====================================================================
+      // PHASE 1 — STUDIES
+      // =====================================================================
+      function renderStudies() {
+        const grid = document.getElementById("studies-grid");
+        document.getElementById("p1-total").textContent = studies.length;
+        studies.forEach((s) => {
+          const card = document.createElement("div");
+          card.className = "study-card";
+          card.id = `card-${s.id}`;
+
+          const chipsHtml = s.chips
+            .map(
+              (c, i) =>
+                `<div class="data-chip ${i === s.highlightChip ? "highlight" : ""}">
+            <i class="fas ${c.icon}"></i>${c.label}
+          </div>`,
+            )
+            .join("");
+
+          card.innerHTML = `
+          <div class="study-header">
+            <span class="study-source">${s.source}</span>
+            <div class="study-meta">
+              <div class="study-title">${s.title}</div>
+              <div class="study-year">${s.year}</div>
+            </div>
+          </div>
+          <div class="study-body">${s.body}</div>
+          <div class="study-data">${chipsHtml}</div>
+          <div class="study-verdict-row">
+            <button class="verdict-btn btn-true" id="vtrue-${s.id}" onclick="judgeStudy('${s.id}', true)">
+              <i class="fas fa-check-circle"></i> VRAIE ÉTUDE
+            </button>
+            <button class="verdict-btn btn-false" id="vfalse-${s.id}" onclick="judgeStudy('${s.id}', false)">
+              <i class="fas fa-times-circle"></i> FAKE STUDY
+            </button>
+          </div>
+          <div class="study-explanation" id="expl-${s.id}"></div>
+        `;
+          grid.appendChild(card);
+        });
+      }
+
+      function judgeStudy(id, userSaysReal) {
+        if (p1Revealed[id]) return;
+        p1Revealed[id] = true;
+        p1Answers[id] = userSaysReal;
+
+        const study = studies.find((s) => s.id === id);
+        const isCorrect = userSaysReal === study.real;
+        if (isCorrect) p1Score++;
+
+        const card = document.getElementById(`card-${id}`);
+        const expl = document.getElementById(`expl-${id}`);
+        const btnTrue = document.getElementById(`vtrue-${id}`);
+        const btnFalse = document.getElementById(`vfalse-${id}`);
+
+        btnTrue.disabled = true;
+        btnFalse.disabled = true;
+
+        // Visual feedback
+        if (userSaysReal) {
+          btnTrue.classList.add(isCorrect ? "active-true" : "wrong-reveal");
+        } else {
+          btnFalse.classList.add(isCorrect ? "active-false" : "wrong-reveal");
+        }
+        if (!isCorrect) {
+          // Show correct
+          if (study.real) btnTrue.classList.add("correct-reveal");
+          else btnFalse.classList.add("correct-reveal");
+        }
+
+        card.classList.add(isCorrect ? "revealed-correct" : "revealed-wrong");
+        expl.textContent = study.explanation;
+        expl.className = `study-explanation visible ${isCorrect ? "correct" : "wrong"}`;
+
+        updateP1Counter();
+      }
+
+      function updateP1Counter() {
+        const answered = Object.keys(p1Revealed).length;
+        const pct = (answered / studies.length) * 100;
+        document.getElementById("p1-answered").textContent = answered;
+        document.getElementById("p1-correct-count").textContent =
+          p1Score + " ✓";
+        document.getElementById("p1-fill").style.width = pct + "%";
+
+        if (answered >= studies.length) {
+          document.getElementById("p1-validate").disabled = false;
+        }
+      }
+
+      // =====================================================================
+      // PHASE 2 — CIPHER TABLE
+      // =====================================================================
+      function renderCipherTable() {
+        const grid = document.getElementById("cipher-table");
+        for (let i = 1; i <= 26; i++) {
+          const letter = String.fromCharCode(64 + i);
+          const cell = document.createElement("div");
+          cell.className = "cipher-cell";
+          cell.innerHTML = `<span class="letter">${letter}</span><span class="number">${i}</span>`;
+          grid.appendChild(cell);
+        }
+      }
+
+      // =====================================================================
+      // PHASE 3 — SYNTHESIS QUESTIONS
+      // =====================================================================
+      function renderSynthQuestions() {
+        const container = document.getElementById("synth-questions");
+        synthQuestions.forEach((q, qi) => {
+          const div = document.createElement("div");
+          div.className = "synth-question";
+          div.id = `sq-${q.id}`;
+          const optsHtml = q.options
+            .map(
+              (opt, oi) => `
+          <div class="synth-opt" id="sopt-${q.id}-${oi}" onclick="selectSynthOpt('${q.id}', ${oi}, ${opt.correct})">
+            <span class="synth-opt-letter">${opt.letter}</span>
+            <span>${opt.text}</span>
+          </div>
+        `,
+            )
+            .join("");
+          div.innerHTML = `
+          <div class="synth-q-num">QUESTION ${qi + 1} / ${synthQuestions.length}</div>
+          <div class="synth-q-text">${q.text}</div>
+          <div class="synth-options">${optsHtml}</div>
+        `;
+          container.appendChild(div);
+        });
+      }
+
+      function selectSynthOpt(qId, optIdx, isCorrect) {
+        if (p3Answers[qId] !== undefined) return;
+        p3Answers[qId] = { idx: optIdx, correct: isCorrect };
+
+        const q = synthQuestions.find((q) => q.id === qId);
+        q.options.forEach((_, oi) => {
+          document
+            .getElementById(`sopt-${qId}-${oi}`)
+            .classList.add("disabled");
+        });
+
+        const chosen = document.getElementById(`sopt-${qId}-${optIdx}`);
+        chosen.classList.add(isCorrect ? "selected-correct" : "selected-wrong");
+        if (!isCorrect) {
+          const correctIdx = q.options.findIndex((o) => o.correct);
+          document
+            .getElementById(`sopt-${qId}-${correctIdx}`)
+            .classList.add("show-correct");
+        }
+        document.getElementById(`sq-${qId}`).classList.add("answered");
+
+        if (Object.keys(p3Answers).length >= synthQuestions.length) {
+          document.getElementById("p3-validate").disabled = false;
+        }
+      }
+
+      // =====================================================================
+      // SETUP BUTTONS
+      // =====================================================================
+      function setupButtons() {
+        // P1 → P2
+        document.getElementById("p1-validate").addEventListener("click", () => {
+          const pts = p1Score * 2 - (studies.length - p1Score);
+          totalPoints += pts;
+          totalIa += p1Score >= 4 ? 5 : -5;
+          if (window.addPoints) window.addPoints(pts);
+          advanceToPhase(2);
+        });
+
+        // P2 submit
+        document.getElementById("p2-submit").addEventListener("click", checkP2);
+        document
+          .getElementById("p2-input")
+          .addEventListener("keypress", (e) => {
+            if (e.key === "Enter") checkP2();
+          });
+
+        // P3 validate
+        document
+          .getElementById("p3-validate")
+          .addEventListener("click", finishEnigma);
+
+        // Hints
+        document.querySelectorAll(".hint-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const h = this.dataset.hint;
+            const cost = h === "1" ? 2 : 5;
+            if (
+              confirm(`Utiliser l'indice ${h} ? Cela coûtera ${cost} points.`)
+            ) {
+              if (window.addPoints) window.addPoints(-cost);
+              const hints = {
+                1: "<strong>Indice 1 (Étape 1) :</strong> Méfiez-vous des sources inexistantes ou trop récentes pour avoir été évaluées par les pairs. Les études qui prétendent que la technologie augmente le QI ou les compétences de manière passive sont généralement trop belles pour être vraies. La recherche sérieuse est toujours plus nuancée.",
+                2: "<strong>Indice 2 (Étape 2) :</strong> Pour déchiffrer le code, rappel : 9=I, 14=N, 5=E, 18=R, 20=T, 5=E. Cherchez le mot formé par ces six lettres — il décrit parfaitement l'état cognitif d'un humain ayant tout délégué à une machine.",
+              };
+              document.getElementById("hint-content").innerHTML =
+                `<div class="hint-revealed">${hints[h]}</div>`;
+            }
+          });
+        });
+
+        // Nav
+        document.getElementById("btn-home").addEventListener("click", () => {
+          if (
+            confirm("Retourner à l'accueil ? La progression sera sauvegardée.")
+          ) {
+            if (window.saveGameState) window.saveGameState();
+            window.location.href = "../../index.html";
+          }
+        });
+        document.getElementById("btn-back").addEventListener("click", () => {
+          if (
+            typeof backEnigma === "function" &&
+            typeof EnigmeDejaFaite !== "undefined"
+          ) {
+            window.location.href = backEnigma(EnigmeDejaFaite);
+          } else {
+            window.history.back();
+          }
+        });
+        document.getElementById("btn-skip").addEventListener("click", () => {
+          if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
+            const next =
+              typeof getRandomNextEnigma === "function" &&
+              typeof EnigmeDejaFaite !== "undefined"
+                ? getRandomNextEnigma(EnigmeDejaFaite)
+                : null;
+            if (window.validateEnigma) window.validateEnigma(-10, -5, next);
+          }
+        });
+      }
+
+      // =====================================================================
+      // P2 CHECK
+      // =====================================================================
+      function checkP2() {
+        if (p2Done) return;
+        const val = document
+          .getElementById("p2-input")
+          .value.trim()
+          .toUpperCase()
+          .replace(/\s/g, "");
+        const fb = document.getElementById("p2-feedback");
+        fb.style.display = "block";
+
+        if (val === CIPHER_ANSWER) {
+          p2Done = true;
+          fb.className = "p2-feedback success";
+          fb.innerHTML = `<i class="fas fa-check-circle"></i> <strong>Excellent !</strong> Le mot est bien « ${CIPHER_ANSWER} » — Inerte. Un humain qui délègue toute cognition à une machine devient... inerte. +10 points`;
+          totalPoints += 10;
+          totalIa += 5;
+          if (window.addPoints) window.addPoints(10);
+          document.getElementById("p2-submit").disabled = true;
+          document.getElementById("p2-input").disabled = true;
+          setTimeout(() => advanceToPhase(3), 2000);
+        } else {
+          p2Tries--;
+          document.getElementById("p2-tries").textContent = p2Tries;
+          if (p2Tries <= 0) {
+            p2Done = true;
+            fb.className = "p2-feedback error";
+            fb.innerHTML = `<i class="fas fa-times-circle"></i> Plus de tentatives. La réponse était <strong>${CIPHER_ANSWER}</strong> (Inerte). -5 points.`;
+            totalPoints -= 5;
+            if (window.addPoints) window.addPoints(-5);
+            document.getElementById("p2-submit").disabled = true;
+            setTimeout(() => advanceToPhase(3), 2500);
+          } else {
+            fb.className = "p2-feedback error";
+            fb.innerHTML = `<i class="fas fa-times-circle"></i> Mauvaise réponse. Vérifiez votre déchiffrement lettre par lettre. Il vous reste <strong>${p2Tries}</strong> tentative(s).`;
+          }
+        }
+      }
+
+      // =====================================================================
+      // PHASE NAVIGATION
+      // =====================================================================
+      function advanceToPhase(num) {
+        // Deactivate current
+        document
+          .querySelectorAll(".phase-panel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".phase-step")
+          .forEach((s) => s.classList.remove("active"));
+
+        // Mark previous as done
+        for (let i = 1; i < num; i++) {
+          document.getElementById(`circle-${i}`).classList.remove("active");
+          document.getElementById(`circle-${i}`).classList.add("done");
+          document.getElementById(`step-${i}`).classList.add("done");
+        }
+
+        // Activate new
+        document.getElementById(`phase-${num}`).classList.add("active");
+        document.getElementById(`circle-${num}`).classList.add("active");
+        document.getElementById(`step-${num}`).classList.add("active");
+
+        // Scroll to top of enigma
+        document
+          .querySelector(".enigma-container")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      // =====================================================================
+      // FINISH ENIGMA
+      // =====================================================================
+      function finishEnigma() {
+        if (p3Done) return;
+        p3Done = true;
+        document.getElementById("p3-validate").disabled = true;
+
+        const p3Correct = Object.values(p3Answers).filter(
+          (a) => a.correct,
+        ).length;
+        const p3Pts = p3Correct * 5 - (synthQuestions.length - p3Correct) * 2;
+        totalPoints += p3Pts;
+        totalIa += p3Correct >= 2 ? 10 : -5;
+
+        const isGood = totalPoints >= 15;
+        const fb = document.getElementById("final-feedback");
+        fb.className = `final-feedback visible ${isGood ? "success" : "error"}`;
+        fb.innerHTML = `
+        <h4><i class="fas fa-${isGood ? "trophy" : "exclamation-circle"}"></i>
+          ${isGood ? "Mission accomplie !" : "Résultat mitigé"}
+        </h4>
+        <p>Vous avez traversé les 3 étapes de cette énigme sur l'aliénation cognitive. Le message central : <strong>chaque capacité que vous déléguez passivement à une machine est une capacité que vous cessez d'exercer</strong>. Le vrai risque de l'IA n'est pas qu'elle pense à notre place — c'est que nous <em>acceptions</em> qu'elle le fasse.</p>
+        <p>Le mot « <strong>INERTE</strong> » que vous deviez déchiffrer n'était pas un hasard : il décrit l'état cognitif auquel mène l'aliénation technologique complète.</p>
+        <div class="score-summary">
+          <div class="score-item"><div class="val">${p1Score}/6</div><div class="lbl">Études correctes</div></div>
+          <div class="score-item"><div class="val">${p2Done && CIPHER_ANSWER ? (p2Tries > 0 ? "✓" : "✗") : "✗"}</div><div class="lbl">Code déchiffré</div></div>
+          <div class="score-item"><div class="val">${p3Correct}/3</div><div class="lbl">Synthèse correcte</div></div>
+          <div class="score-item"><div class="val" style="color:var(--green)">${totalPoints > 0 ? "+" : ""}${totalPoints}</div><div class="lbl">Points totaux</div></div>
+        </div>
+      `;
+
+        const nextPage =
+          typeof getRandomNextEnigma === "function" &&
+          typeof EnigmeDejaFaite !== "undefined"
+            ? getRandomNextEnigma(EnigmeDejaFaite)
+            : null;
+
+        if (window.validateEnigma) {
+          setTimeout(
+            () => window.validateEnigma(totalPoints, totalIa, nextPage),
+            4000,
+          );
+        }
+      }
+
+      // Fallback display
+      if (!window.loadGameState) {
+        const fill = document.getElementById("ia-fill");
+        const pct = document.getElementById("ia-percent");
+        if (fill) fill.style.width = "60%";
+        if (pct) pct.textContent = "60%";
+      }
+    </script>
+  </body>
+</html>

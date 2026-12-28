@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT – Fin Intermédiaire</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --purple: #7b2fff;
+        --cyan: #00e5ff;
+        --amber: #ffb300;
+        --red: #ff3d3d;
+        --green: #00e676;
+        --bg: #07070f;
+        --surface: #0d0d1e;
+        --border: rgba(123, 47, 255, 0.3);
+        --text: #d0d0e8;
+        --dim: #666688;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Rajdhani", sans-serif;
+        font-weight: 400;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* ─── Scanlines overlay ─── */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(0, 0, 0, 0.07) 2px,
+          rgba(0, 0, 0, 0.07) 4px
+        );
+        pointer-events: none;
+        z-index: 999;
+      }
+
+      /* ─── Animated background grid ─── */
+      .bg-grid {
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(123, 47, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(123, 47, 255, 0.06) 1px, transparent 1px);
+        background-size: 60px 60px;
+        animation: gridMove 20s linear infinite;
+        z-index: 0;
+      }
+      @keyframes gridMove {
+        0% {
+          background-position: 0 0;
+        }
+        100% {
+          background-position: 60px 60px;
+        }
+      }
+
+      /* ─── Glowing orbs ─── */
+      .orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        opacity: 0.15;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .orb-1 {
+        width: 500px;
+        height: 500px;
+        background: var(--purple);
+        top: -150px;
+        left: -100px;
+        animation: drift1 12s ease-in-out infinite alternate;
+      }
+      .orb-2 {
+        width: 400px;
+        height: 400px;
+        background: var(--cyan);
+        bottom: -100px;
+        right: -80px;
+        animation: drift2 15s ease-in-out infinite alternate;
+      }
+      .orb-3 {
+        width: 300px;
+        height: 300px;
+        background: var(--amber);
+        top: 40%;
+        left: 50%;
+        animation: drift3 18s ease-in-out infinite alternate;
+      }
+      @keyframes drift1 {
+        to {
+          transform: translate(60px, 80px);
+        }
+      }
+      @keyframes drift2 {
+        to {
+          transform: translate(-50px, -60px);
+        }
+      }
+      @keyframes drift3 {
+        to {
+          transform: translate(-80px, 50px);
+        }
+      }
+
+      /* ─── Main layout ─── */
+      .wrapper {
+        position: relative;
+        z-index: 1;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 50px 24px 80px;
+      }
+
+      /* ─── Header ─── */
+      .top-bar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 50px;
+        opacity: 0;
+        animation: fadeDown 0.8s 0.2s forwards;
+      }
+      .top-bar .logo-text {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.85rem;
+        color: var(--dim);
+        letter-spacing: 3px;
+      }
+      .top-bar .sep {
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* ─── Status badge ─── */
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 179, 0, 0.12);
+        border: 1px solid rgba(255, 179, 0, 0.4);
+        border-radius: 30px;
+        padding: 8px 20px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.8rem;
+        color: var(--amber);
+        letter-spacing: 2px;
+        margin-bottom: 30px;
+        opacity: 0;
+        animation: fadeDown 0.8s 0.4s forwards;
+      }
+      .status-badge .dot {
+        width: 8px;
+        height: 8px;
+        background: var(--amber);
+        border-radius: 50%;
+        animation: blink 1.2s ease-in-out infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.2;
+        }
+      }
+
+      /* ─── Hero ─── */
+      .hero {
+        margin-bottom: 50px;
+        opacity: 0;
+        animation: fadeUp 0.9s 0.6s forwards;
+      }
+      .hero-eyebrow {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--dim);
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+      }
+      .hero-title {
+        font-family: "Orbitron", sans-serif;
+        font-size: clamp(2rem, 5vw, 3.4rem);
+        font-weight: 900;
+        line-height: 1.1;
+        background: linear-gradient(
+          135deg,
+          #fff 30%,
+          var(--amber) 60%,
+          var(--purple) 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 20px;
+      }
+      .hero-sub {
+        font-size: 1.15rem;
+        color: var(--dim);
+        line-height: 1.6;
+        max-width: 600px;
+      }
+
+      /* ─── Alpha message ─── */
+      .alpha-message {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--purple);
+        border-radius: 12px;
+        padding: 28px 32px;
+        margin-bottom: 40px;
+        position: relative;
+        overflow: hidden;
+        opacity: 0;
+        animation: fadeUp 0.9s 0.8s forwards;
+      }
+      .alpha-message::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, var(--purple), transparent);
+      }
+      .alpha-label {
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--purple);
+        letter-spacing: 3px;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .alpha-label i {
+        font-size: 0.9rem;
+      }
+      .alpha-text {
+        font-size: 1.05rem;
+        line-height: 1.7;
+        color: #b8b8d8;
+      }
+      .alpha-text strong {
+        color: #fff;
+      }
+
+      /* ─── Sections thèmes ─── */
+      .themes-section {
+        margin-bottom: 40px;
+        opacity: 0;
+        animation: fadeUp 0.9s 1s forwards;
+      }
+      .section-title {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.9rem;
+        color: var(--dim);
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .section-title::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .theme-block {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 28px 30px;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+        transition: border-color 0.3s;
+      }
+      .theme-block:hover {
+        border-color: rgba(123, 47, 255, 0.6);
+      }
+      .theme-block::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 4px;
+        border-radius: 4px 0 0 4px;
+      }
+      .theme-block.failed::after {
+        background: var(--red);
+      }
+      .theme-block.success::after {
+        background: var(--green);
+      }
+
+      .theme-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+      .theme-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+      .theme-block.failed .theme-icon {
+        background: rgba(255, 61, 61, 0.15);
+        color: var(--red);
+      }
+      .theme-block.success .theme-icon {
+        background: rgba(0, 230, 118, 0.1);
+        color: var(--green);
+      }
+
+      .theme-name {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #fff;
+      }
+      .theme-tag {
+        margin-left: auto;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.7rem;
+        padding: 4px 12px;
+        border-radius: 20px;
+        letter-spacing: 1px;
+      }
+      .theme-block.failed .theme-tag {
+        background: rgba(255, 61, 61, 0.15);
+        color: var(--red);
+        border: 1px solid rgba(255, 61, 61, 0.3);
+      }
+      .theme-block.success .theme-tag {
+        background: rgba(0, 230, 118, 0.08);
+        color: var(--green);
+        border: 1px solid rgba(0, 230, 118, 0.2);
+      }
+
+      .theme-warning {
+        font-size: 1rem;
+        color: #c0c0de;
+        line-height: 1.55;
+        margin-bottom: 14px;
+      }
+
+      .consequences-list {
+        list-style: none;
+        display: grid;
+        gap: 8px;
+      }
+      .consequences-list li {
+        font-size: 0.92rem;
+        color: #9090b8;
+        padding: 8px 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 8px;
+        border-left: 2px solid rgba(255, 61, 61, 0.4);
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        line-height: 1.4;
+      }
+      .consequences-list li i {
+        color: var(--red);
+        margin-top: 2px;
+        flex-shrink: 0;
+        font-size: 0.75rem;
+      }
+      .theme-block.success .consequences-list li {
+        border-left-color: rgba(0, 230, 118, 0.3);
+      }
+      .theme-block.success .consequences-list li i {
+        color: var(--green);
+      }
+
+      /* ─── Alpha aid box ─── */
+      .alpha-aid {
+        background: linear-gradient(
+          135deg,
+          rgba(123, 47, 255, 0.12),
+          rgba(0, 229, 255, 0.06)
+        );
+        border: 1px solid rgba(123, 47, 255, 0.4);
+        border-radius: 14px;
+        padding: 30px 32px;
+        margin-bottom: 40px;
+        opacity: 0;
+        animation: fadeUp 0.9s 1.2s forwards;
+      }
+      .alpha-aid-title {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1rem;
+        color: var(--cyan);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .alpha-aid p {
+        font-size: 1.05rem;
+        color: #b0b0d0;
+        line-height: 1.7;
+      }
+      .alpha-aid strong {
+        color: #fff;
+      }
+
+      /* ─── Code riddle box ─── */
+      .riddle-box {
+        background: var(--surface);
+        border: 1px solid rgba(0, 229, 255, 0.25);
+        border-radius: 14px;
+        padding: 28px 30px;
+        margin-bottom: 50px;
+        opacity: 0;
+        animation: fadeUp 0.9s 1.4s forwards;
+        position: relative;
+        overflow: hidden;
+      }
+      .riddle-box::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--cyan),
+          transparent
+        );
+      }
+      .riddle-title {
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.85rem;
+        color: var(--cyan);
+        letter-spacing: 3px;
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .riddle-text {
+        font-size: 1.05rem;
+        color: #c0c0e0;
+        line-height: 1.7;
+      }
+      .riddle-text .highlight {
+        color: var(--cyan);
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.95rem;
+        background: rgba(0, 229, 255, 0.08);
+        padding: 2px 8px;
+        border-radius: 4px;
+      }
+      .riddle-text .country-highlight {
+        color: var(--amber);
+        font-weight: 600;
+      }
+      .digit-diagram {
+        display: flex;
+        gap: 10px;
+        margin: 20px 0;
+        flex-wrap: wrap;
+      }
+      .digit-box {
+        width: 58px;
+        height: 58px;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-family: "Share Tech Mono", monospace;
+      }
+      .digit-box.active {
+        background: rgba(0, 229, 255, 0.12);
+        border: 2px solid var(--cyan);
+        color: var(--cyan);
+      }
+      .digit-box.inactive {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--dim);
+      }
+      .digit-box .d-num {
+        font-size: 1.5rem;
+        font-weight: bold;
+      }
+      .digit-box .d-label {
+        font-size: 0.55rem;
+        letter-spacing: 1px;
+      }
+      .country-tag {
+        font-size: 0.72rem;
+        font-family: "Share Tech Mono", monospace;
+        padding: 3px 10px;
+        border-radius: 12px;
+        background: rgba(0, 229, 255, 0.1);
+        border: 1px solid rgba(0, 229, 255, 0.3);
+        color: var(--cyan);
+        letter-spacing: 1px;
+      }
+      .rule-box {
+        margin-top: 18px;
+        padding: 14px 18px;
+        background: rgba(0, 229, 255, 0.06);
+        border-radius: 10px;
+        border-left: 3px solid var(--cyan);
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.88rem;
+        color: var(--cyan);
+      }
+
+      /* ─── Footer ─── */
+      .page-footer {
+        text-align: center;
+        opacity: 0;
+        animation: fadeUp 0.8s 1.6s forwards;
+      }
+      .page-footer p {
+        font-size: 0.85rem;
+        color: var(--dim);
+        margin-bottom: 6px;
+        letter-spacing: 1px;
+      }
+      .ia-score {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "Share Tech Mono", monospace;
+        font-size: 0.8rem;
+        color: var(--amber);
+        background: rgba(255, 179, 0, 0.08);
+        border: 1px solid rgba(255, 179, 0, 0.2);
+        padding: 6px 16px;
+        border-radius: 20px;
+        margin-top: 10px;
+      }
+
+      /* ─── Animations ─── */
+      @keyframes fadeDown {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ─── No themes placeholder ─── */
+      .all-success {
+        background: rgba(0, 230, 118, 0.06);
+        border: 1px solid rgba(0, 230, 118, 0.2);
+        border-radius: 14px;
+        padding: 28px;
+        text-align: center;
+        color: var(--green);
+        font-size: 1.05rem;
+      }
+      .all-success i {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="wrapper">
+      <!-- Top bar -->
+      <div class="top-bar">
+        <span class="logo-text">APIA IT × ESIEE IT</span>
+        <div class="sep"></div>
+        <span class="logo-text">MISSION TERMINÉE</span>
+      </div>
+
+      <!-- Status -->
+      <div class="status-badge">
+        <div class="dot"></div>
+        RÉSULTAT : ÉQUILIBRÉ
+      </div>
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-eyebrow">// FIN INTERMÉDIAIRE //</div>
+        <h1 class="hero-title">Un avenir<br />incertain</h1>
+        <p class="hero-sub">
+          Alpha est stabilisée, mais certains dossiers restent ouverts. Le monde
+          retient son souffle — votre nation a posé les premières pierres, sans
+          tout régler.
+        </p>
+      </div>
+
+      <!-- Alpha message -->
+      <div class="alpha-message">
+        <div class="alpha-label">
+          <i class="fas fa-robot"></i> MESSAGE D'ALPHA
+        </div>
+        <p class="alpha-text" id="alpha-intro-text">
+          Chargement du message d'Alpha…
+        </p>
+      </div>
+
+      <!-- Themes section -->
+      <div class="themes-section">
+        <div class="section-title">
+          <i class="fas fa-exclamation-triangle"></i> Analyse thématique
+        </div>
+        <div id="themes-container">
+          <!-- Généré dynamiquement -->
+        </div>
+      </div>
+
+      <!-- Alpha aid -->
+      <div class="alpha-aid">
+        <div class="alpha-aid-title">
+          <i class="fas fa-satellite-dish"></i> Assistance d'Alpha
+        </div>
+        <p id="alpha-aid-text">
+          Malgré les lacunes identifiées,
+          <strong>Alpha s'engage à accompagner votre nation</strong>
+          dans la résolution des crises en suspens. Ses algorithmes de
+          prédiction sont désormais calibrés sur vos priorités. Elle
+          interviendra en première ligne sur chaque dossier non résolu, en
+          partenariat avec vos équipes opérationnelles.
+          <strong>L'avenir reste jouable.</strong>
+        </p>
+      </div>
+
+      <!-- Code riddle -->
+      <div class="riddle-box" id="riddle-box">
+        <div class="riddle-title">
+          <i class="fas fa-microchip"></i> CALCUL D'ALPHA — CODE DE VÉRIFICATION
+        </div>
+        <div class="riddle-text" id="riddle-text">Chargement du calcul…</div>
+      </div>
+
+      <!-- Footer -->
+      <div class="page-footer">
+        <p>© 2025 Association APIA IT – Partenariat ESIEE IT</p>
+        <div class="ia-score" id="ia-score-display">
+          <i class="fas fa-brain"></i> IA Alpha : chargement…
+        </div>
+      </div>
+    </div>
+
+    <script src="../../script.js"></script>
+    <script>
+      // ===== DONNÉES DES THÈMES =====
+      const THEME_DATA = {
+        ecologie: {
+          icon: "fas fa-leaf",
+          name: "Écologie & Effondrement",
+          warning:
+            "Votre nation n'a pas su répondre à la crise environnementale. Les signaux d'alerte ignorés risquent d'enclencher des dynamiques difficilement réversibles.",
+          consequences: [
+            "Recrudescence des événements climatiques extrêmes : inondations, sécheresses, tempêtes centennales devenues annuelles",
+            "Effondrement des rendements agricoles dans les zones tempérées, avec un risque de pénurie alimentaire à l'horizon 3 à 5 ans",
+            "Migration massive de populations côtières et rurales vers les centres urbains, surchargeant les infrastructures",
+            "Disparition accélérée de la biodiversité, fragilisant les écosystèmes qui soutiennent l'économie nationale",
+            "Augmentation des pathologies respiratoires et des maladies liées à la chaleur, saturant le système de santé",
+            "Tensions diplomatiques croissantes autour des ressources en eau partagées avec les nations voisines",
+            "Dépréciation des actifs immobiliers en zones à risque, déstabilisant le secteur bancaire",
+          ],
+        },
+        "fake-news": {
+          icon: "fas fa-newspaper",
+          name: "Fake News & Désinformation",
+          warning:
+            "La désinformation a prospéré sans opposition structurée. L'espace informationnel de votre nation est désormais fragilisé, avec des conséquences profondes sur la cohésion sociale.",
+          consequences: [
+            "Polarisation extrême de l'opinion publique rendant tout consensus politique quasi impossible",
+            "Méfiance généralisée envers les institutions scientifiques, médicales et gouvernementales",
+            "Prolifération de théories du complot qui orientent des décisions individuelles dangereuses pour la santé publique",
+            "Manipulations électorales facilitées par un environnement informationnel saturé de contenus trompeurs",
+            "Radicalisation de groupes marginaux alimentés par des récits falsifiés diffusés à grande échelle",
+            "Perte d'efficacité des campagnes de santé publique, augmentant la mortalité lors des crises sanitaires",
+            "Atteintes à la réputation internationale du pays, affectant les partenariats diplomatiques et commerciaux",
+            "Génération entière d'enfants grandissant sans capacité critique face à l'information numérique",
+          ],
+        },
+        psychologie: {
+          icon: "fas fa-brain",
+          name: "Psychologie & Manipulation",
+          warning:
+            "Les mécanismes de manipulation psychologique n'ont pas été neutralisés. Des acteurs malveillants conservent un levier considérable sur les comportements collectifs.",
+          consequences: [
+            "Exploitation systématique des biais cognitifs par des puissances étrangères pour influencer l'opinion nationale",
+            "Normalisation des techniques de nudge dans la communication institutionnelle, érodant l'autonomie des citoyens",
+            "Augmentation des troubles anxieux et dépressifs liés à la surstimulation informationnelle non régulée",
+            "Manipulation des marchés financiers par des campagnes de désinformation ciblant les émotions des investisseurs",
+            "Émergence de sectes numériques et groupes d'influence exploitant les vulnérabilités psychologiques en ligne",
+            "Effondrement de la confiance interpersonnelle, entravant la coopération sociale et économique",
+            "Développement de profils comportementaux ultra-précis permettant un ciblage publicitaire et politique invasif",
+          ],
+        },
+        data: {
+          icon: "fas fa-database",
+          name: "Data & Données Personnelles",
+          warning:
+            "La gestion des données personnelles est restée insuffisante. Des brèches critiques subsistent, exposant citoyens et institutions à des risques majeurs.",
+          consequences: [
+            "Fuites massives de données personnelles exploitables par des réseaux criminels ou des États étrangers hostiles",
+            "Usurpations d'identité à grande échelle paralysant les services administratifs et bancaires",
+            "Surveillance illégale de militants, journalistes et opposants politiques par des entités non autorisées",
+            "Dépendance critique envers des plateformes étrangères détenant les données stratégiques nationales",
+            "Impossibilité d'exercer un droit à l'oubli effectif, enfermant des citoyens dans leurs erreurs passées",
+            "Discrimination algorithmique invisible dans l'accès à l'emploi, au crédit et aux services publics",
+            "Vente non consentie de données médicales sensibles fragilisant l'assurabilité de millions de personnes",
+          ],
+        },
+      };
+
+      // Règles de chiffres par pays
+      const COUNTRY_DIGIT_RULES = {
+        eros: {
+          position: 1,
+          label: "premier",
+          rule: "Le premier chiffre doit être pair.",
+          example: "_ _ _ _",
+        },
+        swift: {
+          position: 2,
+          label: "deuxième",
+          rule: "Le deuxième chiffre doit être pair.",
+          example: "_ _ _ _",
+        },
+        arturi: {
+          position: 3,
+          label: "troisième",
+          rule: "Le troisième chiffre doit être pair.",
+          example: "_ _ _ _",
+        },
+        wano: {
+          position: 4,
+          label: "dernier",
+          rule: "Le dernier chiffre doit être pair.",
+          example: "_ _ _ _",
+        },
+      };
+
+      // ===== INIT =====
+      document.addEventListener("DOMContentLoaded", function () {
+        if (window.loadGameState) window.loadGameState();
+
+        const state = window.gameState || {};
+        const ia = state.iaGoodness ?? 60;
+        const country = (state.teamCountry || "").toLowerCase();
+        const enigmes = window.EnigmeDejaFaite || {};
+
+        // Identifier les thèmes dont l'enigme1 est "perdue"
+        const ENIGME1_PATHS = {
+          ecologie: "/themes/ecologie/enigme1.html",
+          "fake-news": "/themes/fake-news/enigme1.html",
+          psychologie: "/themes/psychologie/enigme1.html",
+          data: "/themes/data/enigme1.html",
+        };
+
+        const failedThemes = [];
+        const succeededThemes = [];
+        for (const [theme, path] of Object.entries(ENIGME1_PATHS)) {
+          if (enigmes[path] === "perdue") failedThemes.push(theme);
+          else if (enigmes[path] === "validée") succeededThemes.push(theme);
+        }
+
+        // ── Alpha intro message ──
+        const introEl = document.getElementById("alpha-intro-text");
+        if (failedThemes.length === 0) {
+          introEl.innerHTML = `<strong>Vos équipes ont couvert tous les fronts.</strong> Pourtant, la bonté d'Alpha
+            ne suffit pas encore à garantir une trajectoire pleinement positive.
+            Le monde avance sur une ligne de crête — chaque décision future pèsera lourd.`;
+        } else {
+          const failedNames = failedThemes
+            .map((t) => `<strong>${THEME_DATA[t].name}</strong>`)
+            .join(", ");
+          introEl.innerHTML = `Mes analyses montrent des lacunes critiques sur les dossiers ${failedNames}.
+            Votre nation a réalisé l'essentiel, <strong>mais l'essentiel ne suffit pas toujours</strong>.
+            Si ces dossiers ne sont pas traités, les conséquences s'enchaîneront avec une logique implacable.`;
+        }
+
+        // ── Themes container ──
+        const container = document.getElementById("themes-container");
+
+        if (failedThemes.length === 0 && succeededThemes.length === 0) {
+          container.innerHTML = `<div class="all-success">
+            <i class="fas fa-check-circle"></i>
+            Aucune énigme décisive enregistrée — les données sont insuffisantes pour une analyse fine.
+          </div>`;
+        } else {
+          // Affiche d'abord les thèmes ratés, puis les validés
+          const order = [...failedThemes, ...succeededThemes];
+
+          order.forEach((theme, idx) => {
+            const data = THEME_DATA[theme];
+            const isFail = failedThemes.includes(theme);
+            const delay = 1.0 + idx * 0.15;
+
+            const block = document.createElement("div");
+            block.className = `theme-block ${isFail ? "failed" : "success"}`;
+            block.style.opacity = "0";
+            block.style.animation = `fadeUp 0.8s ${delay}s forwards`;
+
+            if (isFail) {
+              const items = data.consequences
+                .map((c) => `<li><i class="fas fa-caret-right"></i>${c}</li>`)
+                .join("");
+              block.innerHTML = `
+                <div class="theme-header">
+                  <div class="theme-icon"><i class="${data.icon}"></i></div>
+                  <div class="theme-name">${data.name}</div>
+                  <span class="theme-tag">DOSSIER OUVERT</span>
+                </div>
+                <p class="theme-warning">${data.warning}</p>
+                <ul class="consequences-list">${items}</ul>
+              `;
+            } else {
+              block.innerHTML = `
+                <div class="theme-header">
+                  <div class="theme-icon"><i class="${data.icon}"></i></div>
+                  <div class="theme-name">${data.name}</div>
+                  <span class="theme-tag">RÉSOLU</span>
+                </div>
+                <ul class="consequences-list">
+                  <li><i class="fas fa-check"></i>L'énigme décisive a été résolue avec succès. Ce dossier est maîtrisé.</li>
+                </ul>
+              `;
+            }
+            container.appendChild(block);
+          });
+        }
+
+        // ── Code riddle ──
+        const riddleEl = document.getElementById("riddle-text");
+        const countryRule = COUNTRY_DIGIT_RULES[country];
+
+        if (countryRule) {
+          const countryName =
+            country.charAt(0).toUpperCase() + country.slice(1);
+          const pos = countryRule.position;
+
+          // Construire le schéma des chiffres
+          const digits = [1, 2, 3, 4]
+            .map((n) => {
+              const isActive = n === pos;
+              return `<div class="digit-box ${isActive ? "active" : "inactive"}">
+              <span class="d-num">${isActive ? "?" : "_"}</span>
+              <span class="d-label">${n === 1 ? "1er" : n + "ème"}</span>
+            </div>`;
+            })
+            .join("");
+
+          riddleEl.innerHTML = `
+            <p>Alpha a calculé qu'il est <strong>obligatoire</strong> que le
+            <span class="highlight">${countryRule.label} chiffre</span>
+            du code final soit un <span class="highlight">chiffre pair</span>.
+            Cette contrainte est spécifique à la nation
+            <span class="country-highlight">${countryName}</span>,
+            dont vous représentez le comité stratégique.</p>
+
+            <div class="digit-diagram">${digits}
+              <div style="display:flex;align-items:flex-end;margin-left:8px;">
+                <span class="country-tag">${countryName.toUpperCase()}</span>
+              </div>
+            </div>
+
+            <div class="rule-box">
+              <i class="fas fa-lock" style="margin-right:8px;"></i>
+              RÈGLE ALPHA — ${countryName.toUpperCase()} : ${countryRule.rule}
+            </div>
+          `;
+        } else {
+          riddleEl.innerHTML = `
+            <p>Alpha a calculé une contrainte sur votre code final,
+            mais votre <span class="highlight">pays n'a pas été identifié</span>.
+            Vérifiez la configuration de votre équipe.</p>
+          `;
+        }
+
+        // ── IA score display ──
+        const scoreEl = document.getElementById("ia-score-display");
+        if (scoreEl) {
+          scoreEl.innerHTML = `<i class="fas fa-brain"></i> IA Alpha : ${ia}% de bonté`;
+        }
+      });
+    </script>
+  </body>
+</html>

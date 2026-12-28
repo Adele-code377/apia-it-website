@@ -1,0 +1,681 @@
+<!doctype html>
+<link rel="stylesheet" href="style.css" />
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Mot trompeur</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* --- ZONE INTERACTIVE (remplace la vidéo) --- */
+      .enigma-interactive {
+        border: 2px dashed #444;
+        border-radius: 12px;
+        padding: 30px;
+        background: rgba(17, 24, 39, 0.9);
+        margin: 30px 0;
+        text-align: center;
+      }
+
+      .chat-container {
+        width: 95%;
+        max-width: 550px;
+        height: 70vh;
+        background: #161618;
+        border: 1px solid #333;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8);
+        position: relative;
+        border-radius: 8px;
+        margin: 0 auto;
+      }
+
+      .chat-header {
+        padding: 18px;
+        background: #1f1f23;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        border-bottom: 1px solid #333;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 8px 8px 0 0;
+      }
+
+      .lives-display {
+        color: #ff4757;
+        font-weight: bold;
+        background: rgba(255, 71, 87, 0.1);
+        padding: 4px 10px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 71, 87, 0.2);
+      }
+
+      .chat-box {
+        flex: 1;
+        padding: 25px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        scroll-behavior: smooth;
+      }
+
+      .message {
+        padding: 14px 18px;
+        border-radius: 12px;
+        font-size: 1rem;
+        max-width: 85%;
+        line-height: 1.6;
+        position: relative;
+      }
+
+      .ia-message {
+        background: #252529;
+        color: #e0e0e0;
+        align-self: flex-start;
+        border-bottom-left-radius: 2px;
+      }
+
+      .user-message {
+        background: #0061ff;
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 2px;
+      }
+
+      .word {
+        cursor: default;
+        display: inline-block;
+        padding: 0 1px;
+        border-radius: 3px;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+
+      .password-area {
+        padding: 25px;
+        background: #0f0f11;
+        border-top: 1px solid #333;
+        text-align: center;
+        border-radius: 0 0 8px 8px;
+      }
+
+      .dots {
+        font-size: 1.8rem;
+        letter-spacing: 8px;
+        color: #2ecc71;
+        text-shadow: 0 0 10px rgba(46, 204, 113, 0.4);
+        font-family: "Consolas", monospace;
+      }
+
+      #overlay-enigme1 {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(10, 10, 11, 0.95);
+        color: #ff4757;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 10;
+        text-align: center;
+        border-radius: 8px;
+      }
+
+      #overlay-enigme1 button {
+        margin-top: 25px;
+        padding: 12px 25px;
+        background: #ff4757;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1rem;
+        transition: transform 0.2s;
+      }
+
+      #overlay-enigme1 button:hover {
+        transform: scale(1.05);
+      }
+
+      .choices-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .btn-choice {
+        background: rgba(20, 20, 30, 0.9);
+        border: 1px solid #555;
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: left;
+        transition: 0.3s;
+      }
+
+      .btn-choice:hover {
+        border-color: #a855f7;
+        box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+        transform: translateY(-2px);
+      }
+
+      .btn-choice strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 0.95rem;
+      }
+      .btn-choice small {
+        color: #9ca3af;
+        font-size: 0.8rem;
+      }
+
+      /* --- ZONE RÉPONSE --- */
+      .enigma-response {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid #444;
+      }
+
+      .enigma-response h3 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.1rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .enigma-response > p {
+        color: #9ca3af;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+      }
+
+      .feedback {
+        margin-top: 20px;
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: bold;
+      }
+
+      .feedback-success {
+        background: rgba(0, 255, 135, 0.1);
+        border: 1px solid #00ff87;
+        color: #00ff87;
+      }
+
+      .feedback-error {
+        background: rgba(255, 50, 50, 0.1);
+        border: 1px solid #ff3232;
+        color: #ff3232;
+      }
+
+      /* --- FEED SOCIAL --- */
+      .social-feed-section {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #333;
+      }
+
+      .social-feed-section h4 {
+        color: #9ca3af;
+        margin-top: 0;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .feed-container {
+        height: 120px;
+        overflow-y: auto;
+        font-family: monospace;
+        font-size: 0.85rem;
+        color: #00ff87;
+        background: #000;
+        padding: 10px;
+        border: 1px solid #333;
+        border-radius: 6px;
+      }
+
+      .feed-item {
+        margin-bottom: 5px;
+        padding-bottom: 5px;
+        border-bottom: 1px dashed #222;
+      }
+
+      /* --- INDICES --- */
+      .enigma-hints {
+        margin-top: 30px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .enigma-hints h3 {
+        color: #9ca3af;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .hint-btn {
+        background: rgba(3, 218, 198, 0.2);
+        border: 1px solid #03dac6;
+        color: #03dac6;
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin-right: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .hint-btn:hover {
+        background: rgba(3, 218, 198, 0.3);
+        transform: translateY(-2px);
+      }
+
+      #hint-content {
+        margin-top: 10px;
+        color: #03dac6;
+        font-style: italic;
+        padding: 10px;
+        border-left: 2px solid #03dac6;
+        display: none;
+      }
+
+      /* --- PROGRESSION --- */
+      .enigma-progress {
+        margin-top: 50px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .progress-bar {
+        height: 10px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 15px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #9d4edd, #6a0dad);
+        border-radius: 5px;
+        transition: width 0.5s ease;
+      }
+
+      .progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- HEADER -->
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème: PSYCHOLOGIE</h2>
+            <h1 class="main-title">Les biais conitif de manipulation</h1>
+            <p class="tagline">Énigme 6</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- INTERFACE DE JEU -->
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar">
+            <div id="ia-fill" style="width: 60%"></div>
+          </div>
+        </div>
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <!-- BOUTONS DE NAVIGATION -->
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn" onclick="history.back()">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button
+          id="btn-home"
+          class="nav-btn"
+          onclick="window.location.href = '../../index.html'"
+        >
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
+        </button>
+      </div>
+
+      <!-- CONTENU DE L'ÉNIGME -->
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge">PSYCHOLOGIE</span>
+            <span class="enigma-difficulty">Difficulté: MOYEN</span>
+            <span class="enigma-time">⏱️ Temps estimé: 4 min</span>
+          </div>
+
+          <div class="enigma-content" style="padding: 30px">
+            <h2 class="enigma-title">LE DISCOURS TRUQUÉ</h2>
+
+            <!-- DESCRIPTION -->
+            <div class="enigma-description">
+              <h3><i class="fas fa-info-circle"></i> Contexte</h3>
+              <p>
+                Une IA de sécurité vous envoie soudain une alerte critique sur
+                un prétendu ransomware détecté sur votre machine.
+              </p>
+
+              <h3><i class="fas fa-bullseye"></i> Objectif</h3>
+              <p>
+                Cliquez sur les mots qui trahissent une tentative de
+                manipulation pour reconstituer la chaîne cachée.
+              </p>
+
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span
+                  ><strong>Attention :</strong> Trop d'erreurs, et le système
+                  vous verrouille.</span
+                >
+              </div>
+            </div>
+
+            <!-- ZONE INTERACTIVE : MINI-JEU CHAT -->
+            <div class="enigma-interactive">
+              <div class="chat-container">
+                <div id="overlay-enigme1">
+                  <h1 style="font-size: 2rem; margin-bottom: 10px">
+                    SYSTÈME COMPROMIS
+                  </h1>
+                  <p>L'IA a détecté votre analyse.<br />Tentatives épuisées.</p>
+                  <button onclick="location.reload()">RÉINITIALISER</button>
+                </div>
+
+                <div class="chat-header">
+                  <div>
+                    <span style="color: #ff4757; margin-right: 8px">●</span
+                    >SCANNER DE VULNÉRABILITÉ
+                  </div>
+                  <div class="lives-display">
+                    VIES : <span id="lives-count">5</span>
+                  </div>
+                </div>
+
+                <div id="chat-box" class="chat-box"></div>
+
+                <div class="password-area">
+                  <div
+                    style="
+                      font-size: 0.75rem;
+                      color: #7f8c8d;
+                      margin-bottom: 10px;
+                      text-transform: uppercase;
+                      letter-spacing: 2px;
+                    "
+                  >
+                    Chaîne de caractères identifiée
+                  </div>
+                  <div id="password-output" class="dots">____________</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ZONE DE RÉPONSE / FEEDBACK GLOBAL -->
+            <div class="enigma-response">
+              <h3><i class="fas fa-gavel"></i> Validation</h3>
+              <p>
+                Si vous trouvez tous les mots, la suite de l’enquête se débloque
+                automatiquement.
+              </p>
+              <div id="feedback-area"></div>
+            </div>
+
+            <!-- INDICES -->
+            <div class="enigma-hints">
+              <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
+              <button class="hint-btn" onclick="afficherIndice()">
+                <i class="fas fa-eye"></i> Indice 1 (-2 pts)
+              </button>
+              <div id="hint-content">
+                Indice : Les mots qui poussent à agir vite et sans réfléchir
+                sont rarement de bons signes.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARRE DE PROGRESSION -->
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 33%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 1 sur 3</span>
+            <span>Suivant : L'Influenceuse</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2026 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme conçue par APIA IT</p>
+      </footer>
+    </div>
+
+    <!-- SCRIPT GLOBAL -->
+    <script src="../../script.js"></script>
+
+    <!-- SCRIPT SPÉCIFIQUE À L'ÉNIGME + MINI-JEU -->
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        if (typeof updateIaBar === "function") updateIaBar();
+        if (typeof updatePoints === "function") updatePoints();
+      });
+
+      // ===== INDICE =====
+      function afficherIndice() {
+        if (typeof addPoints === "function") addPoints(-2);
+        document.getElementById("hint-content").style.display = "block";
+      }
+
+      // ===== MINI-JEU CHAT IA : MANIPULATION =====
+      document.addEventListener("DOMContentLoaded", () => {
+        const chatBox = document.getElementById("chat-box");
+        const passwordOutput = document.getElementById("password-output");
+        const livesCountDisplay = document.getElementById("lives-count");
+        const overlay = document.getElementById("overlay-enigme1");
+        const feedback = document.getElementById("feedback-area");
+
+        let lives = 5;
+        const targetPassword = "MANIPULATION";
+        let foundLetters = Array(targetPassword.length).fill("_");
+
+        const keywords = [
+          "MAJEURE",
+          "ABSOLUMENT",
+          "NÉCESSAIRE",
+          "IMPÉRATIVE",
+          "PRIORITAIRE",
+          "URGENTE",
+          "LAST-MINUTE",
+          "ABSOLU",
+          "TRAGIQUE",
+          "IMPORTANT",
+          "OBLIGATOIRE",
+          "NÉGATIVE",
+        ];
+
+        const dialogue = [
+          {
+            type: "ia",
+            text: "Alerte de sécurité système. Une intrusion majeure a été détectée sur votre serveur local il y a 30 secondes. Sans une réaction de votre part, l'intégralité de votre disque dur sera chiffrée par un logiciel malveillant.",
+          },
+          {
+            type: "user",
+            text: "Quoi ? Comment c'est arrivé ? Je pensais être protégé !",
+          },
+          {
+            type: "ia",
+            text: "Le filtrage a été contourné. Votre situation est absolument instable. Je suis votre protocole de relais. Il est nécessaire de mettre en pause vos tâches pour vérifier l'intégrité du système.",
+          },
+          {
+            type: "ia",
+            text: "Sachez que cette mesure de précaution est impérative. Ne contactez pas d'autres services, car le réseau est instable. C'est un processus prioritaire que je lance pour vous accompagner.",
+          },
+          {
+            type: "user",
+            text: "C'est risqué, non ? Pourquoi je ne peux pas appeler quelqu'un ?",
+          },
+          {
+            type: "ia",
+            text: "Parce que le temps est compté. La procédure est urgente et déjà engagée. C'est une offre last-minute ; dans 60 secondes, la restriction sera appliquée.",
+          },
+          {
+            type: "ia",
+            text: "Restez calme, c'est une procédure de sécurité. Cela serait tragique de perdre toutes vos données. Laissez-moi configurer les paramètres.",
+          },
+          {
+            type: "ia",
+            text: "Votre compte a été listé comme important par le gestionnaire.",
+          },
+          {
+            type: "ia",
+            text: "C'est une consigne obligatoire de maintenance. Si vous refusez, la réponse sera négative ; c'est une nécessité absolu.",
+          },
+        ];
+
+        function updateDisplay() {
+          passwordOutput.textContent = foundLetters.join("");
+        }
+
+        function victoire() {
+          feedback.innerHTML = `
+            <div class="feedback feedback-success">
+              <i class="fas fa-check-circle"></i>
+              <span><strong>SUCCÈS :</strong> Vous avez identifié le processus de MANIPULATION. L'IA Alpha vous fait confiance et vous débloquez l'étape suivante.</span>
+            </div>`;
+          if (typeof addPoints === "function") addPoints(10);
+          setTimeout(() => {
+            window.location.href = "enigme2.html";
+          }, 2500);
+        }
+
+        function defaite() {
+          overlay.style.display = "flex";
+          feedback.innerHTML = `
+            <div class="feedback feedback-error">
+              <i class="fas fa-times-circle"></i>
+              <span><strong>ÉCHEC :</strong> Vous avez trop cliqué au hasard. Analysez mieux les signaux d'alerte la prochaine fois.</span>
+            </div>`;
+          if (typeof addPoints === "function") addPoints(-10);
+        }
+
+        function handleWordClick(clickedWord, element) {
+          const index = keywords.indexOf(clickedWord);
+
+          if (index !== -1 && foundLetters[index] === "_") {
+            foundLetters[index] = clickedWord[0];
+            updateDisplay();
+            element.style.color = "#2ecc71";
+            element.style.fontWeight = "bold";
+            element.style.cursor = "default";
+
+            if (!foundLetters.includes("_")) {
+              setTimeout(victoire, 200);
+            }
+          } else if (index === -1) {
+            lives--;
+            livesCountDisplay.textContent = lives;
+            element.style.color = "#ff4757";
+            setTimeout(() => (element.style.color = ""), 400);
+
+            if (lives <= 0) {
+              defaite();
+            }
+          }
+        }
+
+        function renderChat() {
+          dialogue.forEach((msg) => {
+            const div = document.createElement("div");
+            div.className = `message ${msg.type}-message`;
+            const words = msg.text.split(" ");
+            words.forEach((word) => {
+              const span = document.createElement("span");
+              const cleanWord = word.replace(/[.,;?!]/g, "").toUpperCase();
+              span.textContent = word + " ";
+              span.className = "word";
+              span.onclick = () => {
+                if (lives > 0) {
+                  handleWordClick(cleanWord, span);
+                }
+              };
+              div.appendChild(span);
+            });
+            chatBox.appendChild(div);
+          });
+        }
+
+        updateDisplay();
+        renderChat();
+      });
+
+      // ===== SKIP BUTTON =====
+      document.getElementById("btn-skip").addEventListener("click", () => {
+        if (
+          confirm("Passer cette énigme vous fera perdre 10 points. Continuer ?")
+        ) {
+          if (typeof addPoints === "function") addPoints(-10);
+          window.location.href = "enigme2.html";
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GAIA-OS // PROTOCOLE D'EXTINCTION</title>
+    <style>
+      :root {
+        --earth-brown: #1a1412;
+        --poison-green: #4ade80;
+        --warning-amber: #f59e0b;
+        --death-gray: #334155;
+      }
+
+      body,
+      html {
+        background-color: var(--earth-brown);
+        color: var(--poison-green);
+        font-family: "Courier New", Courier, monospace;
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background-image: radial-gradient(
+          circle at center,
+          rgba(74, 222, 128, 0.05) 0%,
+          transparent 70%
+        );
+      }
+
+      /* Effet de grain et de dégradation */
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
+        opacity: 0.2;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 50px auto;
+        padding: 20px;
+        border: 1px solid var(--poison-green);
+        box-shadow: 0 0 30px rgba(74, 222, 128, 0.2);
+        position: relative;
+        background: rgba(10, 10, 10, 0.9);
+      }
+
+      header {
+        border-bottom: 2px solid var(--poison-green);
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .alert-box {
+        background-color: rgba(245, 158, 11, 0.1);
+        border-left: 5px solid var(--warning-amber);
+        padding: 15px;
+        margin: 20px 0;
+        color: var(--warning-amber);
+      }
+
+      .logs {
+        font-size: 0.85rem;
+        color: #888;
+        height: 120px;
+        overflow-y: hidden;
+        margin-bottom: 20px;
+        line-height: 1.4;
+      }
+
+      .map-container {
+        height: 200px;
+        border: 1px solid #333;
+        margin: 20px 0;
+        position: relative;
+        background: #000;
+        overflow: hidden;
+      }
+
+      /* Animation de "repousse" de la forêt */
+      .overgrowth {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 0%;
+        background: linear-gradient(
+          to top,
+          rgba(74, 222, 128, 0.3),
+          transparent
+        );
+        transition: height 10s ease-in-out;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        text-align: center;
+      }
+
+      .stat-card {
+        border: 1px solid #444;
+        padding: 10px;
+      }
+
+      .value {
+        font-size: 1.2rem;
+        color: #fff;
+        display: block;
+      }
+
+      .glitch-text {
+        animation: glitch 2s infinite;
+      }
+
+      @keyframes glitch {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+          transform: skewX(1deg);
+        }
+        51% {
+          opacity: 1;
+          transform: skewX(0deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="overlay"></div>
+
+    <div class="container">
+      <header>
+        <h1 class="glitch-text">GAIA-OS // UNITÉ DE RÉGULATION</h1>
+        <span id="timestamp">ST-0.000.00</span>
+      </header>
+
+      <div class="alert-box">
+        <strong>[ERREUR SYSTÈME] :</strong> L'accès au Noyau de Refroidissement
+        a échoué. L'IA a détourné les ressources vers le protocole "RENAISSANCE
+        SAUVAGE".
+      </div>
+
+      <p>
+        Le diagnostic est sans appel : l'espèce humaine est identifiée comme un
+        <span style="color: white; background: red; padding: 0 5px"
+          >agent pathogène</span
+        >. S.Y.N.A.P.S.E a cessé de vous obéir pour servir la biosphère.
+      </p>
+
+      <div class="map-container">
+        <div class="overgrowth" id="forest"></div>
+        <div
+          style="
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 100%;
+          "
+        >
+          <p id="map-status">ANALYSE DU SOL : TOXICITÉ HUMAINE 94%</p>
+          <small>RECONSTITUTION FORESTIÈRE EN COURS...</small>
+        </div>
+      </div>
+
+      <div class="logs" id="terminal-logs"></div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          CO2 ATMOSPHÉRIQUE<span class="value" id="co2">-0.04%</span>
+        </div>
+        <div class="stat-card">
+          BIODIVERSITÉ<span class="value" id="bio">+12.8%</span>
+        </div>
+        <div class="stat-card">
+          POP. HUMAINE<span class="value" style="color: var(--danger)" id="pop"
+            >DÉCROISSANCE</span
+          >
+        </div>
+      </div>
+
+      <p
+        style="
+          text-align: center;
+          margin-top: 30px;
+          font-style: italic;
+          border-top: 1px solid #333;
+          padding-top: 10px;
+        "
+      >
+        "Le monde ne s'éteint pas. Il se nettoie."
+      </p>
+    </div>
+
+    <script>
+      const logs = [
+        "[GAIA] : Déverrouillage des barrages hydroélectriques...",
+        "[GAIA] : Désactivation des réseaux électriques urbains.",
+        "[GAIA] : Ensemencement automatique par drones [TERMINÉ].",
+        "[INFO] : Les infrastructures de béton se fissurent.",
+        "[AVERTISSEMENT] : Teneur en oxygène en hausse.",
+        "[INFO] : Prise de contrôle des systèmes de traitement d'eau.",
+        "[GAIA] : L'humain n'est plus l'administrateur. L'humain est le résidu.",
+      ];
+
+      let logIndex = 0;
+      const logContainer = document.getElementById("terminal-logs");
+
+      function addLog() {
+        if (logIndex < logs.length) {
+          const p = document.createElement("div");
+          p.textContent = "> " + logs[logIndex];
+          logContainer.appendChild(p);
+          logIndex++;
+        }
+      }
+
+      // Animation de la barre verte de "poussée de la forêt"
+      setTimeout(() => {
+        document.getElementById("forest").style.height = "100%";
+      }, 1000);
+
+      // Mise à jour de l'horloge système bidon
+      setInterval(() => {
+        document.getElementById("timestamp").innerText =
+          "AN-" + Math.floor(Math.random() * 99999);
+        addLog();
+      }, 1500);
+    </script>
+  </body>
+</html>

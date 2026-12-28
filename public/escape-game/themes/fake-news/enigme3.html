@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Le Tri des Infos</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ===== CARD SORTING GAME ===== */
+      .sorting-area {
+        margin: 30px 0;
+      }
+
+      .sorting-instructions {
+        text-align: center;
+        margin-bottom: 25px;
+        padding: 15px;
+        background: rgba(187, 134, 252, 0.1);
+        border: 1px solid #bb86fc;
+        border-radius: 10px;
+        color: #bb86fc;
+        font-size: 1rem;
+      }
+
+      .sorting-instructions i {
+        margin-right: 8px;
+      }
+
+      /* ===== CARDS POOL ===== */
+      .cards-pool-section {
+        margin-bottom: 30px;
+      }
+
+      .cards-pool-title {
+        color: #03dac6;
+        font-size: 1.1rem;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 500;
+      }
+
+      .cards-pool {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        min-height: 150px;
+        padding: 20px;
+        background: rgba(20, 20, 40, 0.6);
+        border: 2px dashed #444;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+      }
+
+      .cards-pool.drag-over {
+        border-color: #03dac6;
+        background: rgba(3, 218, 198, 0.05);
+      }
+
+      .cards-pool.empty-pool {
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pool-empty-msg {
+        color: #555;
+        font-style: italic;
+        font-size: 0.95rem;
+        text-align: center;
+        display: none;
+      }
+
+      /* ===== TWO COLUMN TABLEAU ===== */
+      .tableau-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .tableau-column {
+        border-radius: 15px;
+        padding: 20px;
+        min-height: 300px;
+        border: 2px dashed;
+        transition: all 0.3s ease;
+      }
+
+      .tableau-column.true-column {
+        background: rgba(0, 200, 83, 0.05);
+        border-color: rgba(0, 200, 83, 0.4);
+      }
+
+      .tableau-column.false-column {
+        background: rgba(255, 68, 68, 0.05);
+        border-color: rgba(255, 68, 68, 0.4);
+      }
+
+      .tableau-column.drag-over.true-column {
+        background: rgba(0, 200, 83, 0.15);
+        border-color: #00c853;
+        box-shadow: 0 0 20px rgba(0, 200, 83, 0.3);
+      }
+
+      .tableau-column.drag-over.false-column {
+        background: rgba(255, 68, 68, 0.15);
+        border-color: #ff4444;
+        box-shadow: 0 0 20px rgba(255, 68, 68, 0.3);
+      }
+
+      .column-header {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.1rem;
+        font-weight: bold;
+      }
+
+      .true-column .column-header {
+        background: rgba(0, 200, 83, 0.15);
+        color: #00c853;
+        border: 1px solid rgba(0, 200, 83, 0.3);
+      }
+
+      .false-column .column-header {
+        background: rgba(255, 68, 68, 0.15);
+        color: #ff4444;
+        border: 1px solid rgba(255, 68, 68, 0.3);
+      }
+
+      .column-header i {
+        font-size: 1.4rem;
+      }
+
+      .column-cards {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        min-height: 200px;
+        padding: 10px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.2);
+      }
+
+      .column-empty-msg {
+        color: #444;
+        font-style: italic;
+        font-size: 0.9rem;
+        text-align: center;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100px;
+      }
+
+      /* ===== CARDS ===== */
+      .info-card {
+        width: 160px;
+        background: rgba(40, 40, 65, 0.9);
+        border: 2px solid #555;
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: grab;
+        transition: all 0.25s ease;
+        user-select: none;
+        flex-shrink: 0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      }
+
+      .info-card:hover {
+        transform: translateY(-5px) scale(1.03);
+        border-color: #bb86fc;
+        box-shadow: 0 8px 25px rgba(187, 134, 252, 0.4);
+      }
+
+      .info-card.dragging {
+        opacity: 0.5;
+        cursor: grabbing;
+        transform: scale(1.05);
+      }
+
+      .info-card.placed-true {
+        border-color: #00c853;
+        box-shadow: 0 0 15px rgba(0, 200, 83, 0.4);
+      }
+
+      .info-card.placed-false {
+        border-color: #ff4444;
+        box-shadow: 0 0 15px rgba(255, 68, 68, 0.4);
+      }
+
+      .card-image-container {
+        width: 100%;
+        height: 100px;
+        overflow: hidden;
+        background: #1a1a2e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      .card-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        transition: transform 0.3s ease;
+      }
+
+      .info-card:hover .card-image-container img {
+        transform: scale(1.1);
+      }
+
+      .card-image-fallback {
+        font-size: 2.5rem;
+        color: #555;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .card-image-fallback span {
+        font-size: 0.6rem;
+        color: #444;
+        font-family: monospace;
+      }
+
+      .card-body {
+        padding: 10px;
+        text-align: center;
+      }
+
+      .card-title {
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #fff;
+        margin-bottom: 6px;
+        line-height: 1.3;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+      }
+
+      .card-desc {
+        font-size: 0.72rem;
+        color: #aaa;
+        line-height: 1.4;
+      }
+
+      /* ===== DRAG GHOST HELPER ===== */
+      .drag-ghost {
+        position: fixed;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.9;
+        transform: rotate(5deg) scale(1.05);
+      }
+
+      /* ===== VALIDATION SECTION ===== */
+      .validation-section {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 2px solid #444;
+      }
+
+      .validate-btn {
+        display: block;
+        margin: 20px auto;
+        padding: 18px 50px;
+        background: linear-gradient(90deg, #ff0080, #9d4edd);
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px auto;
+      }
+
+      .validate-btn:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(255, 0, 128, 0.7);
+      }
+
+      .validate-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .cards-counter {
+        text-align: center;
+        color: #aaa;
+        font-size: 0.95rem;
+        margin-bottom: 10px;
+      }
+
+      .cards-counter span {
+        color: #bb86fc;
+        font-weight: bold;
+      }
+
+      /* ===== FEEDBACK ===== */
+      .response-feedback {
+        margin-top: 20px;
+        min-height: 60px;
+      }
+
+      .feedback {
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: bold;
+      }
+
+      .feedback-success {
+        background: rgba(0, 255, 135, 0.1);
+        border: 1px solid #00ff87;
+        color: #00ff87;
+      }
+      .feedback-error {
+        background: rgba(255, 50, 50, 0.1);
+        border: 1px solid #ff3232;
+        color: #ff3232;
+      }
+      .feedback-warning {
+        background: rgba(255, 165, 0, 0.1);
+        border: 1px solid #ffa500;
+        color: #ffa500;
+      }
+
+      /* ===== SCORE DETAIL ===== */
+      .score-breakdown {
+        display: none;
+        background: rgba(30, 30, 46, 0.8);
+        border: 1px solid #555;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+      }
+
+      .score-breakdown h4 {
+        color: #bb86fc;
+        margin-bottom: 15px;
+        font-family: "Orbitron", sans-serif;
+        font-size: 0.9rem;
+      }
+
+      .score-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #333;
+        font-size: 0.9rem;
+      }
+
+      .score-row:last-child {
+        border-bottom: none;
+      }
+
+      .score-correct {
+        color: #00c853;
+      }
+      .score-wrong {
+        color: #ff4444;
+      }
+
+      /* ===== HINTS ===== */
+      .enigma-hints {
+        margin-top: 40px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .enigma-hints h3 {
+        color: #bb86fc;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .hint-btn {
+        background: rgba(3, 218, 198, 0.2);
+        border: 1px solid #03dac6;
+        color: #03dac6;
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin-right: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .hint-btn:hover {
+        background: rgba(3, 218, 198, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .hint-revealed {
+        background: rgba(187, 134, 252, 0.1);
+        border: 1px solid #bb86fc;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+        color: #ddd;
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+
+      /* ===== PROGRESS ===== */
+      .enigma-progress {
+        margin-top: 50px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .progress-bar {
+        height: 10px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 15px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #9d4edd, #6a0dad);
+        border-radius: 5px;
+        transition: width 0.5s ease;
+      }
+
+      .progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+
+      /* ===== FOOTER ===== */
+      footer {
+        text-align: center;
+        margin-top: 50px;
+        padding-top: 20px;
+        border-top: 1px solid #333;
+        color: #888;
+        font-size: 0.9rem;
+      }
+
+      footer p {
+        margin: 5px 0;
+      }
+
+      /* ===== NOTIFICATIONS ===== */
+      .game-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #1a1a2e;
+        border-left: 4px solid #6a0dad;
+        padding: 15px 20px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+        max-width: 350px;
+        transform: translateY(-20px);
+        opacity: 0;
+        transition: all 0.3s ease;
+      }
+
+      .notification-content {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .notification-content i {
+        font-size: 1.5rem;
+      }
+      .notification-success {
+        border-left-color: #00c853;
+        background: rgba(0, 200, 83, 0.1);
+      }
+      .notification-success i {
+        color: #00c853;
+      }
+      .notification-error {
+        border-left-color: #ff4444;
+        background: rgba(255, 68, 68, 0.1);
+      }
+      .notification-error i {
+        color: #ff4444;
+      }
+      .notification-warning {
+        border-left-color: #ff9800;
+        background: rgba(255, 152, 0, 0.1);
+      }
+      .notification-warning i {
+        color: #ff9800;
+      }
+
+      /* ===== RESET BUTTON ===== */
+      .reset-sort-btn {
+        background: transparent;
+        border: 1px solid #555;
+        color: #888;
+        padding: 8px 18px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 auto 20px auto;
+      }
+
+      .reset-sort-btn:hover {
+        border-color: #bb86fc;
+        color: #bb86fc;
+      }
+
+      /* ===== RESPONSIVE ===== */
+      @media (max-width: 768px) {
+        .tableau-columns {
+          grid-template-columns: 1fr;
+        }
+        .header-top {
+          flex-direction: column;
+          align-items: center;
+          gap: 20px;
+        }
+        .game-interface {
+          flex-direction: column;
+          gap: 20px;
+        }
+        .ia-bar-container {
+          margin-right: 0;
+          width: 100%;
+        }
+        .main-title {
+          font-size: 2rem;
+        }
+        .info-card {
+          width: 140px;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .info-card {
+          width: 130px;
+        }
+        .enigma-container {
+          padding: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- HEADER -->
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème : FAKE NEWS & DÉSINFORMATION</h2>
+            <h1 class="main-title">Vrai ou Faux ? Le Tri des Infos</h1>
+            <p class="tagline">Énigme 3</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- GAME INTERFACE -->
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar">
+            <div id="ia-fill"></div>
+          </div>
+        </div>
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <!-- NAV BUTTONS -->
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button id="btn-home" class="nav-btn">
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
+        </button>
+      </div>
+
+      <!-- ENIGMA CONTENT -->
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge">FAKE NEWS & DÉSINFORMATION</span>
+            <span class="enigma-difficulty">Difficulté : MOYEN</span>
+            <span class="enigma-time">⏱️ Temps estimé: 8 min</span>
+          </div>
+
+          <h2 class="enigma-title">Vrai ou Faux ? Le Tri des Infos</h2>
+
+          <div class="enigma-content">
+            <!-- DESCRIPTION -->
+            <div class="enigma-description">
+              <h3><i class="fas fa-info-circle"></i> Contexte</h3>
+              <p>
+                En tant qu'analyste en désinformation de la nation, vous avez
+                intercepté un flux de publications circulant sur les réseaux
+                sociaux. Certaines sont de vraies informations vérifiées,
+                d'autres sont de pures <strong>fake news</strong>
+                conçues pour manipuler l'opinion publique.
+              </p>
+
+              <h3><i class="fas fa-bullseye"></i> Objectif</h3>
+              <p>
+                Faites glisser chaque carte dans la bonne colonne :
+                <strong style="color: #00c853">VRAI</strong> si l'information
+                est avérée et vérifiable,
+                <strong style="color: #ff4444">FAUX</strong>
+                si c'est une fake news ou une désinformation. Chaque bonne
+                réponse rapporte des points, chaque erreur en coûte.
+              </p>
+
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Attention :</strong> L'IA Alpha surveille vos décisions.
+                Classer une fake news comme vraie nuira à sa bonté. Réfléchissez
+                avant d'agir.
+              </div>
+            </div>
+
+            <!-- SORTING AREA -->
+            <div class="sorting-area">
+              <div class="sorting-instructions">
+                <i class="fas fa-hand-pointer"></i>
+                Glissez-déposez les cartes ci-dessous dans la colonne
+                correspondante
+              </div>
+
+              <!-- CARDS POOL -->
+              <div class="cards-pool-section">
+                <p class="cards-pool-title">
+                  <i class="fas fa-layer-group"></i>
+                  Cartes à trier (<span id="remaining-count">12</span>
+                  restantes)
+                </p>
+                <div class="cards-pool" id="cards-pool">
+                  <!-- Cards injected by JS -->
+                </div>
+              </div>
+
+              <!-- RESET BUTTON -->
+              <button class="reset-sort-btn" id="reset-sort-btn">
+                <i class="fas fa-undo"></i> Réinitialiser le tri
+              </button>
+
+              <!-- TABLEAU -->
+              <div class="tableau-columns">
+                <!-- TRUE column -->
+                <div
+                  class="tableau-column true-column"
+                  id="col-true"
+                  data-col="true"
+                >
+                  <div class="column-header">
+                    <i class="fas fa-check-circle"></i>
+                    VRAI — Information vérifiée
+                  </div>
+                  <div class="column-cards" id="cards-true">
+                    <div class="column-empty-msg">
+                      <span>Déposez ici les vraies informations</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- FALSE column -->
+                <div
+                  class="tableau-column false-column"
+                  id="col-false"
+                  data-col="false"
+                >
+                  <div class="column-header">
+                    <i class="fas fa-times-circle"></i>
+                    FAUX — Fake news
+                  </div>
+                  <div class="column-cards" id="cards-false">
+                    <div class="column-empty-msg">
+                      <span>Déposez ici les fake news</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VALIDATION -->
+            <div class="validation-section">
+              <div class="cards-counter">
+                <span id="placed-count">0</span> / 12 cartes placées
+              </div>
+              <button class="validate-btn" id="validate-btn" disabled>
+                <i class="fas fa-paper-plane"></i> Valider mes réponses
+              </button>
+              <div class="response-feedback" id="feedback-area"></div>
+              <div class="score-breakdown" id="score-breakdown">
+                <h4><i class="fas fa-chart-bar"></i> Détail des réponses</h4>
+                <div id="score-detail-rows"></div>
+              </div>
+            </div>
+
+            <!-- HINTS -->
+            <div class="enigma-hints">
+              <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
+              <button class="hint-btn" data-hint="1">
+                <i class="fas fa-eye"></i> Indice 1 (-2 pts)
+              </button>
+              <button class="hint-btn" data-hint="2">
+                <i class="fas fa-eye"></i> Indice 2 (-5 pts)
+              </button>
+              <div id="hint-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROGRESS BAR -->
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 8%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 9 sur 15</span>
+            <span>Thème suivant: Data & Pouvoir</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2025 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme conçue par Adèle</p>
+      </footer>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../../script.js"></script>
+
+    <script>
+      // ====================================================================
+      // CARTES MODIFIÉES : descriptions plus ambiguës, ordre mélangé,
+      // vraies infos rendues surprenantes, fausses infos plus crédibles
+      // ====================================================================
+      const cards = [
+        // ── FAUX #1 ─ (ex card2) : chiffre précis, ton officiel → piège classique
+        {
+          id: "card2",
+          image: "/assets/trie/image2.jpeg",
+          title: "Fin de la revente thermique",
+          desc: "Selon un décret publié au Journal Officiel, toute revente d'un véhicule essence immatriculé avant 2015 sera soumise à une taxe environnementale obligatoire dès le 1ᵉʳ juin 2025.",
+          answer: "false",
+        },
+
+        // ── VRAI #1 ─ (ex card9) : rendu contre-intuitif / inquiétant
+        {
+          id: "card9",
+          image: "/assets/trie/image9.jpeg",
+          title: "Vos applis vous surveillent",
+          desc: "Des audits indépendants (dont un rapport du Sénat américain, 2023) confirment que des centaines d'applis gratuites transmettent en temps réel votre localisation, vos contacts et vos habitudes à des courtiers en données.",
+          answer: "true",
+        },
+
+        // ── FAUX #2 ─ (ex card3) : semble basé sur un vrai débat politique
+        {
+          id: "card3",
+          image: "/assets/trie/image3.jpeg",
+          title: "TikTok banni en France",
+          desc: "Suite aux débats au Parlement européen et à l'interdiction américaine, la CNIL aurait transmis une recommandation au gouvernement pour une suspension de TikTok en France au premier semestre 2025.",
+          answer: "false",
+        },
+
+        // ── VRAI #2 ─ (ex card10) : surprenant mais documenté
+        {
+          id: "card10",
+          image: "/assets/trie/image10.jpeg",
+          title: "Billets de banque contaminés",
+          desc: "Une étude publiée dans la revue Forensic Science International révèle que plus de 80 % des billets en euros analysés présentent des traces détectables de cocaïne, résidu de manipulation lors des transactions.",
+          answer: "true",
+        },
+
+        // ── FAUX #3 ─ (ex card6) : mélange un vrai débat (IEF) avec une mesure inventée
+        {
+          id: "card6",
+          image: "/assets/trie/image6.jpg",
+          title: "Scolarisation obligatoire en école",
+          desc: "Le ministère de l'Éducation nationale a confirmé que la loi Rilhac de 2021, dont l'application complète est prévue pour septembre 2025, rend l'instruction en famille (IEF) totalement interdite sauf cas médicaux reconnus.",
+          answer: "false",
+        },
+
+        // ── VRAI #3 ─ (ex card11) : surprenant car récent, mais réel
+        {
+          id: "card11",
+          image: "/assets/trie/image11.jpeg",
+          title: "Excès de vitesse : délit pénal",
+          desc: "Depuis le 29 décembre 2025, dépasser la vitesse autorisée de 50 km/h ou plus constitue un délit en France, passible de 3 mois de prison ferme et 3 750 € d'amende, conformément à la loi n°2025-882.",
+          answer: "true",
+        },
+
+        // ── FAUX #4 ─ (ex card5) : chiffre plausible, règlement EU invoqué
+        {
+          id: "card5",
+          image: "/assets/trie/image5.jpg",
+          title: "Taxe colis Shein / Temu",
+          desc: "Le règlement européen sur les droits de douane, adopté en mars 2025, prévoit une taxe forfaitaire de 10 € appliquée à chaque colis en provenance de plateformes extra-européennes comme Shein ou Temu, effective dès août 2026.",
+          answer: "false",
+        },
+
+        // ── VRAI #4 ─ (ex card8) : vrai mais formulé de façon incertaine
+        {
+          id: "card8",
+          image: "/assets/trie/image8.jpg",
+          title: "Plastiques à usage unique interdits",
+          desc: "En application de la loi AGEC et de la directive européenne (UE) 2019/904, la France a progressivement interdit la commercialisation de couverts, pailles, agitateurs et autres plastiques à usage unique depuis 2021.",
+          answer: "true",
+        },
+
+        // ── FAUX #5 ─ (ex card7) : chiffre précis (12 mois), date future crédible
+        {
+          id: "card7",
+          image: "/assets/trie/image7.jpeg",
+          title: "Comptes bancaires inactifs saisis",
+          desc: "D'après une circulaire de la Banque de France relayée par plusieurs médias, tout compte n'ayant enregistré aucune opération pendant 12 mois consécutifs sera automatiquement transféré à la Caisse des Dépôts à partir de 2030.",
+          answer: "false",
+        },
+
+        // ── VRAI #5 ─ (ex card12) : Pegasus — vrai mais rédigé de façon neutre et crédible
+        {
+          id: "card12",
+          image: "/assets/trie/image12.jpeg",
+          title: "Pegasus : espionnage confirmé",
+          desc: "Le consortium Forbidden Stories et Amnesty International ont formellement documenté l'utilisation du logiciel Pegasus (NSO Group) contre des journalistes, opposants et chefs d'État, dont le numéro d'Emmanuel Macron figurait dans la liste des cibles.",
+          answer: "true",
+        },
+
+        // ── FAUX #6 ─ (ex card1) : ancré dans un fait réel (cambriolage du Louvre), mais la partie "portrait" est inventée
+        {
+          id: "card1",
+          image: "/assets/trie/image1.PNG",
+          title: "Photos des voleurs du Louvre",
+          desc: "Après l'arrestation de suspects dans l'affaire du vol de bijoux au Louvre (janvier 2025), les services de presse de la PJ auraient diffusé leurs portraits aux médias partenaires, lesquels ont fuité sur TikTok.",
+          answer: "false",
+        },
+
+        // ── FAUX #7 ─ (ex card4) : semble VRAI (sourcé, sérieux), mais la pratique décrite est en réalité trompeuse
+        {
+          id: "card4",
+          image: "/assets/trie/image4.jpg",
+          title: "Comptes d'info « sourcés »",
+          desc: "Des comptes comme « info_officiel108 » ou « actu_verifiee » affichaient systématiquement des liens vers des décrets gouvernementaux ou des articles AFP pour appuyer leurs publications, garantissant ainsi la fiabilité de leurs contenus.",
+          answer: "false",
+        },
+      ];
+
+      // ===== STATE =====
+      let cardPositions = {}; // cardId -> "pool" | "true" | "false"
+      let draggedCardId = null;
+      let validated = false;
+      const TOTAL_CARDS = cards.length; // 12
+
+      // ===== INIT =====
+      document.addEventListener("DOMContentLoaded", () => {
+        if (window.loadGameState) window.loadGameState();
+        renderPool();
+        setupDropZones();
+        setupButtons();
+      });
+
+      // ===== RENDER CARDS IN POOL =====
+      function renderPool() {
+        const pool = document.getElementById("cards-pool");
+        pool.innerHTML = "";
+        cards.forEach((card) => {
+          cardPositions[card.id] = "pool";
+          pool.appendChild(createCardEl(card));
+        });
+        updateCounters();
+      }
+
+      function createCardEl(card) {
+        const el = document.createElement("div");
+        el.className = "info-card";
+        el.draggable = true;
+        el.dataset.cardId = card.id;
+
+        el.innerHTML = `
+          <div class="card-image-container">
+            <img
+              src="${card.image}"
+              alt="${card.title}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="card-image-fallback" style="display:none; flex-direction:column; align-items:center; justify-content:center; height:100%;">
+              <i class="fas fa-image" style="font-size:2rem; color:#555;"></i>
+              <span style="font-size:0.55rem; color:#444; margin-top:4px;">${card.image.split("/").pop()}</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${card.title}</div>
+            <div class="card-desc">${card.desc}</div>
+          </div>
+        `;
+
+        // Drag events
+        el.addEventListener("dragstart", onDragStart);
+        el.addEventListener("dragend", onDragEnd);
+
+        // Touch events for mobile
+        el.addEventListener("touchstart", onTouchStart, { passive: true });
+        el.addEventListener("touchmove", onTouchMove, { passive: false });
+        el.addEventListener("touchend", onTouchEnd);
+
+        return el;
+      }
+
+      // ===== DRAG & DROP =====
+      function onDragStart(e) {
+        if (validated) return;
+        draggedCardId = this.dataset.cardId;
+        this.classList.add("dragging");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", draggedCardId);
+      }
+
+      function onDragEnd(e) {
+        this.classList.remove("dragging");
+        draggedCardId = null;
+        removeAllDragOver();
+      }
+
+      function setupDropZones() {
+        const zones = [
+          document.getElementById("cards-pool"),
+          document.getElementById("col-true"),
+          document.getElementById("col-false"),
+        ];
+
+        zones.forEach((zone) => {
+          zone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            zone.classList.add("drag-over");
+          });
+
+          zone.addEventListener("dragleave", (e) => {
+            if (!zone.contains(e.relatedTarget)) {
+              zone.classList.remove("drag-over");
+            }
+          });
+
+          zone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            zone.classList.remove("drag-over");
+            if (!draggedCardId || validated) return;
+
+            const targetCol = zone.dataset.col || "pool";
+            moveCard(draggedCardId, targetCol, zone);
+          });
+        });
+      }
+
+      function moveCard(cardId, target, zoneEl) {
+        const card = cards.find((c) => c.id === cardId);
+        if (!card) return;
+
+        // Remove from current location
+        const existingEl = document.querySelector(`[data-card-id="${cardId}"]`);
+        if (existingEl) existingEl.remove();
+
+        cardPositions[cardId] = target;
+
+        const newEl = createCardEl(card);
+
+        if (target === "pool") {
+          newEl.classList.remove("placed-true", "placed-false");
+          document.getElementById("cards-pool").appendChild(newEl);
+        } else if (target === "true") {
+          newEl.classList.add("placed-true");
+          const cardsContainer = document.getElementById("cards-true");
+          const emptyMsg = cardsContainer.querySelector(".column-empty-msg");
+          if (emptyMsg) emptyMsg.remove();
+          cardsContainer.appendChild(newEl);
+        } else if (target === "false") {
+          newEl.classList.add("placed-false");
+          const cardsContainer = document.getElementById("cards-false");
+          const emptyMsg = cardsContainer.querySelector(".column-empty-msg");
+          if (emptyMsg) emptyMsg.remove();
+          cardsContainer.appendChild(newEl);
+        }
+
+        updateCounters();
+        checkPoolEmpty();
+      }
+
+      function removeAllDragOver() {
+        document
+          .querySelectorAll(".drag-over")
+          .forEach((el) => el.classList.remove("drag-over"));
+      }
+
+      // ===== TOUCH SUPPORT =====
+      let touchGhost = null;
+      let touchStartX, touchStartY;
+
+      function onTouchStart(e) {
+        if (validated) return;
+        draggedCardId = this.dataset.cardId;
+        const touch = e.touches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+
+        touchGhost = this.cloneNode(true);
+        touchGhost.className = "info-card drag-ghost";
+        touchGhost.style.width = this.offsetWidth + "px";
+        touchGhost.style.left = touch.clientX - this.offsetWidth / 2 + "px";
+        touchGhost.style.top = touch.clientY - this.offsetHeight / 2 + "px";
+        document.body.appendChild(touchGhost);
+        this.style.opacity = "0.4";
+      }
+
+      function onTouchMove(e) {
+        if (!draggedCardId || !touchGhost) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        touchGhost.style.left =
+          touch.clientX - touchGhost.offsetWidth / 2 + "px";
+        touchGhost.style.top =
+          touch.clientY - touchGhost.offsetHeight / 2 + "px";
+
+        removeAllDragOver();
+        const el = document.elementFromPoint(touch.clientX, touch.clientY);
+        if (el) {
+          const zone = el.closest(".tableau-column, .cards-pool");
+          if (zone) zone.classList.add("drag-over");
+        }
+      }
+
+      function onTouchEnd(e) {
+        if (!draggedCardId || validated) return;
+        const touch = e.changedTouches[0];
+
+        if (touchGhost) {
+          touchGhost.style.display = "none";
+        }
+
+        const el = document.elementFromPoint(touch.clientX, touch.clientY);
+        const zone = el ? el.closest(".tableau-column, .cards-pool") : null;
+
+        const sourceEl = document.querySelector(
+          `[data-card-id="${draggedCardId}"]`,
+        );
+        if (sourceEl) sourceEl.style.opacity = "";
+
+        if (zone) {
+          const target = zone.dataset.col || "pool";
+          moveCard(draggedCardId, target, zone);
+        }
+
+        if (touchGhost) {
+          touchGhost.remove();
+          touchGhost = null;
+        }
+
+        removeAllDragOver();
+        draggedCardId = null;
+      }
+
+      // ===== COUNTERS =====
+      function updateCounters() {
+        const placed = cards.filter(
+          (c) => cardPositions[c.id] !== "pool",
+        ).length;
+        const remaining = cards.length - placed;
+
+        document.getElementById("placed-count").textContent = placed;
+        document.getElementById("remaining-count").textContent = remaining;
+
+        const validateBtn = document.getElementById("validate-btn");
+        validateBtn.disabled = placed < cards.length || validated;
+      }
+
+      function checkPoolEmpty() {
+        ["cards-true", "cards-false"].forEach((id) => {
+          const container = document.getElementById(id);
+          const hasPlacedCards =
+            container.querySelectorAll(".info-card").length > 0;
+          const emptyMsg = container.querySelector(".column-empty-msg");
+          if (hasPlacedCards && emptyMsg) {
+            emptyMsg.style.display = "none";
+          } else if (!hasPlacedCards && !emptyMsg) {
+            const msg = document.createElement("div");
+            msg.className = "column-empty-msg";
+            msg.innerHTML = `<span>${id === "cards-true" ? "Déposez ici les vraies informations" : "Déposez ici les fake news"}</span>`;
+            container.appendChild(msg);
+          }
+        });
+      }
+
+      // ===== SETUP BUTTONS =====
+      function setupButtons() {
+        document
+          .getElementById("validate-btn")
+          .addEventListener("click", validateAnswers);
+
+        document
+          .getElementById("reset-sort-btn")
+          .addEventListener("click", () => {
+            if (validated) return;
+            renderPool();
+            document.getElementById("cards-true").innerHTML =
+              '<div class="column-empty-msg"><span>Déposez ici les vraies informations</span></div>';
+            document.getElementById("cards-false").innerHTML =
+              '<div class="column-empty-msg"><span>Déposez ici les fake news</span></div>';
+            document.getElementById("feedback-area").innerHTML = "";
+            document.getElementById("score-breakdown").style.display = "none";
+          });
+
+        document.querySelectorAll(".hint-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const hintNum = this.dataset.hint;
+            const cost = hintNum === "1" ? 2 : 5;
+            if (
+              confirm(
+                `Utiliser l'indice ${hintNum} ? Cela coûtera ${cost} points.`,
+              )
+            ) {
+              if (window.addPoints) window.addPoints(-cost);
+
+              const hints = {
+                1: "Méfiez-vous des descriptions qui citent une loi, un décret ou une institution officielle : c'est une technique classique pour donner de la crédibilité à une fausse information. Vérifiez toujours si la mesure décrite existe vraiment.",
+                2: "Les 5 vraies informations sont : l'interdiction des plastiques à usage unique (loi AGEC), la collecte de données par les applis gratuites (rapports Sénat US), les traces de drogues sur les billets (Forensic Science International), la loi sur les excès de vitesse +50 km/h = délit depuis le 29 déc. 2025, et le scandale Pegasus (Forbidden Stories / Amnesty International).",
+              };
+
+              document.getElementById("hint-content").innerHTML = `
+                <div class="hint-revealed">
+                  <strong>Indice ${hintNum} :</strong>
+                  <p style="margin-top:8px;">${hints[hintNum]}</p>
+                </div>
+              `;
+            }
+          });
+        });
+
+        document.getElementById("btn-home").addEventListener("click", () => {
+          if (
+            confirm("Retourner à l'accueil ? La progression sera sauvegardée.")
+          ) {
+            if (window.saveGameState) window.saveGameState();
+            window.location.href = "../../index.html";
+          }
+        });
+
+        document.getElementById("btn-back").addEventListener("click", () => {
+          if (
+            typeof backEnigma === "function" &&
+            typeof EnigmeDejaFaite !== "undefined"
+          ) {
+            window.location.href = backEnigma(EnigmeDejaFaite);
+          } else {
+            window.history.back();
+          }
+        });
+
+        document.getElementById("btn-skip").addEventListener("click", () => {
+          if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
+            const next =
+              typeof getRandomNextEnigma === "function" &&
+              typeof EnigmeDejaFaite !== "undefined"
+                ? getRandomNextEnigma(EnigmeDejaFaite)
+                : null;
+            if (window.validateEnigma) {
+              window.validateEnigma(-10, -5, next);
+            }
+          }
+        });
+      }
+
+      // ===== VALIDATE ANSWERS =====
+      function validateAnswers() {
+        if (validated) return;
+        validated = true;
+
+        let correct = 0;
+        let wrong = 0;
+        const detail = [];
+
+        cards.forEach((card) => {
+          const userAnswer = cardPositions[card.id];
+          const isCorrect = userAnswer === card.answer;
+          if (isCorrect) correct++;
+          else wrong++;
+
+          detail.push({ card, userAnswer, isCorrect });
+
+          const cardEl = document.querySelector(`[data-card-id="${card.id}"]`);
+          if (cardEl) {
+            if (isCorrect) {
+              cardEl.style.border = "2px solid #00c853";
+              cardEl.style.boxShadow = "0 0 15px rgba(0,200,83,0.5)";
+            } else {
+              cardEl.style.border = "2px solid #ff4444";
+              cardEl.style.boxShadow = "0 0 15px rgba(255,68,68,0.5)";
+            }
+          }
+        });
+
+        const totalCards = cards.length;
+        const ratio = correct / totalCards;
+        const points = Math.round(correct * 2 - wrong * 1);
+        const iaImpact = Math.round((ratio - 0.5) * 20);
+
+        const feedbackArea = document.getElementById("feedback-area");
+        let feedbackType, feedbackMsg;
+
+        if (ratio === 1) {
+          feedbackType = "success";
+          feedbackMsg = `🎉 Parfait ! ${correct}/${totalCards} bonnes réponses ! +${points} points`;
+        } else if (ratio >= 0.6) {
+          feedbackType = "warning";
+          feedbackMsg = `✅ Bien joué ! ${correct}/${totalCards} bonnes réponses. ${points >= 0 ? "+" : ""}${points} points`;
+        } else {
+          feedbackType = "error";
+          feedbackMsg = `❌ Insuffisant. Seulement ${correct}/${totalCards} bonnes réponses. ${points} points`;
+        }
+
+        feedbackArea.innerHTML = `
+          <div class="feedback feedback-${feedbackType}">
+            <i class="fas fa-${feedbackType === "success" ? "check-circle" : feedbackType === "warning" ? "exclamation-triangle" : "times-circle"}"></i>
+            ${feedbackMsg}
+          </div>
+        `;
+
+        const breakdown = document.getElementById("score-breakdown");
+        const detailRows = document.getElementById("score-detail-rows");
+        breakdown.style.display = "block";
+
+        detailRows.innerHTML = detail
+          .map(
+            (d) => `
+          <div class="score-row">
+            <span>${d.card.title}</span>
+            <span>
+              ${
+                d.isCorrect
+                  ? '<span class="score-correct"><i class="fas fa-check"></i> Correct</span>'
+                  : `<span class="score-wrong"><i class="fas fa-times"></i> Incorrect — Réponse : ${d.card.answer === "true" ? "VRAI" : "FAUX"}</span>`
+              }
+            </span>
+          </div>
+        `,
+          )
+          .join("");
+
+        if (
+          typeof getRandomNextEnigma === "function" &&
+          typeof EnigmeDejaFaite !== "undefined"
+        ) {
+          const nextPage = getRandomNextEnigma(EnigmeDejaFaite);
+          if (window.validateEnigma) {
+            setTimeout(() => {
+              window.validateEnigma(points, iaImpact, nextPage);
+            }, 2500);
+          }
+        } else if (window.validateEnigma) {
+          setTimeout(() => {
+            window.validateEnigma(points, iaImpact);
+          }, 2500);
+        } else {
+          if (window.addPoints) window.addPoints(points);
+        }
+
+        document.getElementById("validate-btn").disabled = true;
+        document.getElementById("validate-btn").textContent =
+          "Réponses validées";
+      }
+
+      // ===== SIMPLE IA BAR UPDATE (fallback if script.js not loaded) =====
+      function updateIaBar() {
+        const fill = document.getElementById("ia-fill");
+        const pct = document.getElementById("ia-percent");
+        const val = (window.gameState && window.gameState.iaGoodness) || 60;
+        if (fill) fill.style.width = val + "%";
+        if (pct) pct.textContent = val + "%";
+      }
+
+      function updatePoints() {
+        const el = document.getElementById("points-value");
+        const val = (window.gameState && window.gameState.points) || 0;
+        if (el) el.textContent = val;
+      }
+
+      if (!window.loadGameState) {
+        updateIaBar();
+        updatePoints();
+      }
+    </script>
+  </body>
+</html>

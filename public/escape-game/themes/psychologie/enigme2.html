@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Affaire n°2</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* --- ZONE INTERACTIVE (image) --- */
+      .enigma-interactive {
+        border: 2px dashed #444;
+        border-radius: 12px;
+        padding: 30px;
+        background: rgba(17, 24, 39, 0.5);
+        margin: 30px 0;
+        text-align: center;
+      }
+
+      .enigma-interactive img {
+        width: 100%;
+        max-width: 500px;
+        border: 2px solid #555;
+        border-radius: 8px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+      }
+
+      /* --- BOUTONS QCM --- */
+      .choices-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+
+      .btn-choice {
+        background: rgba(20, 20, 30, 0.9);
+        border: 1px solid #555;
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: left;
+        transition: 0.3s;
+      }
+
+      .btn-choice:hover {
+        border-color: #a855f7;
+        box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+        transform: translateY(-2px);
+      }
+
+      .btn-choice strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 0.95rem;
+      }
+      .btn-choice small {
+        color: #9ca3af;
+        font-size: 0.8rem;
+      }
+
+      /* --- ZONE RÉPONSE --- */
+      .enigma-response {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid #444;
+      }
+
+      .enigma-response h3 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.1rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .enigma-response > p {
+        color: #9ca3af;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+      }
+
+      .feedback {
+        margin-top: 20px;
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: bold;
+      }
+
+      .feedback-success {
+        background: rgba(0, 255, 135, 0.1);
+        border: 1px solid #00ff87;
+        color: #00ff87;
+      }
+
+      .feedback-error {
+        background: rgba(255, 50, 50, 0.1);
+        border: 1px solid #ff3232;
+        color: #ff3232;
+      }
+
+      /* --- FEED SOCIAL --- */
+      .social-feed-section {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid #333;
+      }
+
+      .social-feed-section h4 {
+        color: #9ca3af;
+        margin-top: 0;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .feed-container {
+        height: 120px;
+        overflow-y: auto;
+        font-family: monospace;
+        font-size: 0.85rem;
+        color: #00ff87;
+        background: #000;
+        padding: 10px;
+        border: 1px solid #333;
+        border-radius: 6px;
+      }
+
+      .feed-item {
+        margin-bottom: 5px;
+        padding-bottom: 5px;
+        border-bottom: 1px dashed #222;
+      }
+
+      /* --- INDICES --- */
+      .enigma-hints {
+        margin-top: 30px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .enigma-hints h3 {
+        color: #9ca3af;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .hint-btn {
+        background: rgba(3, 218, 198, 0.2);
+        border: 1px solid #03dac6;
+        color: #03dac6;
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin-right: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .hint-btn:hover {
+        background: rgba(3, 218, 198, 0.3);
+        transform: translateY(-2px);
+      }
+
+      #hint-content {
+        margin-top: 10px;
+        color: #03dac6;
+        font-style: italic;
+        padding: 10px;
+        border-left: 2px solid #03dac6;
+        display: none;
+      }
+
+      /* --- PROGRESSION --- */
+      .enigma-progress {
+        margin-top: 50px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .progress-bar {
+        height: 10px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 15px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #9d4edd, #6a0dad);
+        border-radius: 5px;
+        transition: width 0.5s ease;
+      }
+
+      .progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- HEADER -->
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème: PSYCHOLOGIE</h2>
+            <h1 class="main-title">AFFAIRE N°2</h1>
+            <p class="tagline">Énigme 2</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- INTERFACE DE JEU -->
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">65%</span>
+          </div>
+          <div id="ia-bar">
+            <div id="ia-fill" style="width: 65%"></div>
+          </div>
+        </div>
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <!-- BOUTONS DE NAVIGATION -->
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn" onclick="history.back()">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button
+          id="btn-home"
+          class="nav-btn"
+          onclick="window.location.href = '../../index.html'"
+        >
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
+        </button>
+      </div>
+
+      <!-- CONTENU DE L'ÉNIGME -->
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge">PSYCHOLOGIE</span>
+            <span class="enigma-difficulty">Difficulté: MOYEN</span>
+            <span class="enigma-time">⏱️ Temps estimé: 3 min</span>
+          </div>
+
+          <div class="enigma-content" style="padding: 30px">
+            <h2 class="enigma-title">L'INFLUENCEUSE VIRALE</h2>
+
+            <!-- DESCRIPTION -->
+            <div class="enigma-description">
+              <h3><i class="fas fa-info-circle"></i> Contexte</h3>
+              <p>
+                Cette photo d'une influenceuse faisant la promotion d'un produit
+                "miracle" inonde les réseaux. Les ventes explosent.
+              </p>
+
+              <h3><i class="fas fa-bullseye"></i> Objectif</h3>
+              <p>
+                Analysez l'image. Cherchez les erreurs typiques des IA
+                génératives (mains, ombres, texte). Est-ce une vraie personne ?
+              </p>
+
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span
+                  ><strong>Attention :</strong> L'IA Alpha apprend de vos
+                  capacités de détection.</span
+                >
+              </div>
+            </div>
+
+            <!-- ZONE INTERACTIVE : IMAGE -->
+            <div class="enigma-interactive">
+              <img
+                src="../../assets/archive_wijdane/Archive02.png"
+                alt="Preuve Image"
+              />
+            </div>
+
+            <!-- ZONE DE RÉPONSE : QCM -->
+            <div class="enigma-response">
+              <h3><i class="fas fa-search"></i> Rapport d'analyse</h3>
+              <p>Quel détail trahit l'usage de l'IA ?</p>
+
+              <div class="choices-grid">
+                <button class="btn-choice" onclick="verifierReponse(false)">
+                  <strong>Le visage</strong>
+                  <small>Les yeux semblent asymétriques.</small>
+                </button>
+                <button class="btn-choice" onclick="verifierReponse(true)">
+                  <strong>Les mains / Doigts</strong>
+                  <small>Anatomie incorrecte (6 doigts).</small>
+                </button>
+                <button class="btn-choice" onclick="verifierReponse(false)">
+                  <strong>L'arrière-plan</strong>
+                  <small>Flou artistique suspect.</small>
+                </button>
+              </div>
+
+              <div id="feedback-area"></div>
+            </div>
+
+            <!-- FEED SOCIAL -->
+            <div class="social-feed-section">
+              <h4><i class="fas fa-comments"></i> Interceptions Réseau</h4>
+              <div class="feed-container" id="social-feed"></div>
+            </div>
+
+            <!-- INDICES -->
+            <div class="enigma-hints">
+              <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
+              <button class="hint-btn" onclick="afficherIndice()">
+                <i class="fas fa-eye"></i> Indice 1 (-2 pts)
+              </button>
+              <div id="hint-content">Indice : Comptez les doigts...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARRE DE PROGRESSION -->
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 66%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 11 sur 15</span>
+            <span>Thème : Psycologie</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2026 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme conçue par Wijdane</p>
+      </footer>
+    </div>
+
+    <!-- SCRIPT GLOBAL -->
+    <script src="../../script.js"></script>
+
+    <!-- SCRIPT SPÉCIFIQUE À L'ÉNIGME -->
+    <script>
+      // ===== FEED SOCIAL =====
+      const commentaires = [
+        {
+          user: "@FashionPolice",
+          text: "Elle est trop parfaite pour être vraie...",
+        },
+        { user: "@ZoomExpert", text: "Regardez sa main gauche !!! 👽" },
+        { user: "@Buyer99", text: "J'ai acheté le produit, arnaque ?" },
+      ];
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const feed = document.getElementById("social-feed");
+        let delay = 0;
+
+        commentaires.forEach((c) => {
+          setTimeout(
+            () => {
+              feed.innerHTML += `
+                        <div class="feed-item">
+                            <span style="color:#bd80ff;">${c.user} :</span> ${c.text}
+                        </div>`;
+              feed.scrollTop = feed.scrollHeight;
+            },
+            (delay += 1500),
+          );
+        });
+
+        // Chargement état de jeu global
+        if (typeof updateIaBar === "function") updateIaBar();
+        if (typeof updatePoints === "function") updatePoints();
+      });
+
+      // ===== VALIDATION QCM =====
+      function verifierReponse(isCorrect) {
+        const fb = document.getElementById("feedback-area");
+
+        if (isCorrect) {
+          fb.innerHTML = `
+                    <div class="feedback feedback-success">
+                        <i class="fas fa-check-circle"></i>
+                        <span><strong>CORRECT :</strong> Les mains sont souvent le point faible de l'IA.</span>
+                    </div>`;
+          setTimeout(() => {
+            window.location.href = "enigme3.html";
+          }, 2000);
+        } else {
+          fb.innerHTML = `
+                    <div class="feedback feedback-error">
+                        <i class="fas fa-times-circle"></i>
+                        <span><strong>ERREUR :</strong> Ce n'est pas le défaut le plus flagrant.</span>
+                    </div>`;
+        }
+      }
+
+      // ===== INDICE =====
+      function afficherIndice() {
+        if (typeof addPoints === "function") addPoints(-2);
+        document.getElementById("hint-content").style.display = "block";
+      }
+    </script>
+  </body>
+</html>
