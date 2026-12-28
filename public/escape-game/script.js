@@ -23,9 +23,9 @@ const gameState = {
 // ===== CATALOGUE COMPLET DES ÉNIGMES =====
 const ENIGMES_CATALOGUE = {
   data: 4,
-  ecologie: 4,
-  psychologie: 6,
-  "fake-news": 4,
+  ecologie: 5,
+  psychologie: 7,
+  "fake-news": 5,
 };
 
 // Chemins des énigmes décisives (énigme 1 de chaque thème)
