@@ -1,3 +1,6 @@
+// Dossier où le jeu est installé ("" à la racine, "/escape-game" sur le site).
+const BASE_JEU = new URL(".", document.currentScript.src).pathname.replace(/\/$/, "");
+
 // ===== ÉTAT GLOBAL DU JEU =====
 const gameState = {
   iaGoodness: 60, // % de bonté de l'IA
@@ -202,7 +205,7 @@ function getRandomNextEnigma(dictionnaire) {
   const maxNumber = enigmas[randomTheme];
   const randomNumber = Math.floor(Math.random() * maxNumber) + 1;
 
-  const lienEnigme = `/themes/${randomTheme}/enigme${randomNumber}.html`;
+  const lienEnigme = `${BASE_JEU}/themes/${randomTheme}/enigme${randomNumber}.html`;
 
   if (retourArriere === 0) {
     const enigmesFaites = Object.keys(dictionnaire).length;
@@ -213,7 +216,7 @@ function getRandomNextEnigma(dictionnaire) {
       historiqueEnigmes.push(lienEnigme);
       return lienEnigme;
     } else if (enigmesFaites >= 12) {
-      return "/index.html";
+      return `${BASE_JEU}/index.html`;
     } else {
       // Déjà visitée, on relance
       return getRandomNextEnigma(dictionnaire);
@@ -232,7 +235,7 @@ function backEnigma(dictionnaire) {
     retourArriere = 1;
     return historiqueEnigmes[historiqueEnigmes.length - 2];
   } else {
-    return "/game.html";
+    return `${BASE_JEU}/game.html`;
   }
 }
 
@@ -616,10 +619,10 @@ document.addEventListener("DOMContentLoaded", function () {
  * Utilisés pour déterminer la fin spécifique.
  */
 const ENIGMES_DECISIVES = {
-  ecologie: "/themes/ecologie/enigme1.html",
-  "fake-news": "/themes/fake-news/enigme1.html",
-  psychologie: "/themes/psychologie/enigme1.html",
-  data: "/themes/data/enigme1.html",
+  ecologie: `${BASE_JEU}/themes/ecologie/enigme1.html`,
+  "fake-news": `${BASE_JEU}/themes/fake-news/enigme1.html`,
+  psychologie: `${BASE_JEU}/themes/psychologie/enigme1.html`,
+  data: `${BASE_JEU}/themes/data/enigme1.html`,
 };
 
 /**
@@ -643,9 +646,9 @@ function determinerFin() {
   // SAUF si une ou plusieurs décisives sont ratées → fin intermédiaire
   if (ia >= 70) {
     if (decisivesRatees.length > 0) {
-      return "/themes/Les_fins/fin_inter_de_base.html";
+      return `${BASE_JEU}/themes/Les_fins/fin_inter_de_base.html`;
     }
-    return "/themes/Les_fins/fin_positive_de_base.html";
+    return `${BASE_JEU}/themes/Les_fins/fin_positive_de_base.html`;
   }
 
   // IA < 40% : fin négative
@@ -655,15 +658,15 @@ function determinerFin() {
     for (const theme of priorite) {
       if (decisivesRatees.includes(theme)) {
         const fins = {
-          ecologie: "/themes/Les_fins/fin_negative_ecologie.html",
-          "fake-news": "/themes/Les_fins/fin_negative_fake_news.html",
-          psychologie: "/themes/Les_fins/fin_negative_psycho.html",
-          data: "/themes/Les_fins/fin_negative_data.html",
+          ecologie: `${BASE_JEU}/themes/Les_fins/fin_negative_ecologie.html`,
+          "fake-news": `${BASE_JEU}/themes/Les_fins/fin_negative_fake_news.html`,
+          psychologie: `${BASE_JEU}/themes/Les_fins/fin_negative_psycho.html`,
+          data: `${BASE_JEU}/themes/Les_fins/fin_negative_data.html`,
         };
         return fins[theme];
       }
     }
-    return "/themes/Les_fins/fin_negative_de_base.html";
+    return `${BASE_JEU}/themes/Les_fins/fin_negative_de_base.html`;
   }
 
   // IA entre 40% et 70% : fin intermédiaire
@@ -673,16 +676,16 @@ function determinerFin() {
     for (const theme of priorite) {
       if (decisivesRatees.includes(theme)) {
         const fins = {
-          ecologie: "/themes/Les_fins/fin_negative_ecologie.html",
-          "fake-news": "/themes/Les_fins/fin_negative_fake_news.html",
-          psychologie: "/themes/Les_fins/fin_negative_psycho.html",
-          data: "/themes/Les_fins/fin_negative_data.html",
+          ecologie: `${BASE_JEU}/themes/Les_fins/fin_negative_ecologie.html`,
+          "fake-news": `${BASE_JEU}/themes/Les_fins/fin_negative_fake_news.html`,
+          psychologie: `${BASE_JEU}/themes/Les_fins/fin_negative_psycho.html`,
+          data: `${BASE_JEU}/themes/Les_fins/fin_negative_data.html`,
         };
         return fins[theme];
       }
     }
   }
-  return "/themes/Les_fins/fin_inter_de_base.html";
+  return `${BASE_JEU}/themes/Les_fins/fin_inter_de_base.html`;
 }
 
 /**
