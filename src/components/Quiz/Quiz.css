@@ -1,0 +1,68 @@
+/* src/components/Quiz/Quiz.css */
+
+.quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 23rem;
+}
+
+.quiz__progress {
+  margin-bottom: 1rem;
+  color: var(--texte-doux);
+}
+
+.quiz__statement {
+  margin-bottom: 2rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.quiz__statement:focus {
+  outline: none;
+}
+
+.quiz__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.quiz__choice {
+  position: relative;
+  isolation: isolate;
+  min-width: 8.5rem;
+  min-height: 3.25rem;
+  margin-left: 0.5rem;
+  padding: 0.75rem 1.9rem;
+  color: var(--nuit);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.quiz__choice::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--orchidee);
+  transform: skewX(var(--slant));
+  transition: background-color var(--transition);
+}
+.quiz__choice:hover::before {
+  background-color: #fff;
+}
+
+.quiz__explanation {
+  max-width: 58ch;
+  margin-bottom: 2rem;
+  font-size: 1.125rem;
+}
+
+@media (max-width: 860px) {
+  .quiz {
+    min-height: 19rem;
+  }
+}

@@ -1,51 +1,90 @@
 // src/pages/HomePage/HomePage.jsx
-import { MissionCard } from "../../components/MissionCard/MissionCard";
+import { useRef, useState } from "react";
+import { Button } from "../../components/Button/Button";
+import { Footer } from "../../components/Footer/Footer";
+import { HeroPrediction } from "../../components/HeroPrediction/HeroPrediction";
+import { JoinBanner } from "../../components/JoinBanner/JoinBanner";
+import { Quiz } from "../../components/Quiz/Quiz";
+import { useLoopScroll } from "../../hooks/useLoopScroll";
+import { usePageTitle } from "../../hooks/usePageTitle";
 import { MISSIONS } from "../../utils/constants";
-import backgroundCyber from "../../assets/images/Fonds/Image_de_base_apia.png";
-import ordinateur from "../../assets/images/elements/Ordi_face.png";
 import "./HomePage.css";
 
 export const HomePage = () => {
+  usePageTitle("APIA-IT, l’association étudiante qui rend l’IA accessible");
+  const [selectedMission, setSelectedMission] = useState(MISSIONS[0]);
+  const heroRef = useRef(null);
+  const heroCopyRef = useRef(null);
+  useLoopScroll(heroRef, heroCopyRef);
+
   return (
-    <div className="homepage">
-      {/* SECTION HAUTE : Image de fond + Ordi central */}
-      <header className="homepage__header">
-        <div className="homepage__background-container">
-          <img
-            className="homepage__background-image"
-            alt="Fond cyberpunk"
-            src={backgroundCyber}
-          />
-        </div>
-        <div className="homepage__fade-overlay"></div>
-      </header>
+    <div className="home">
+      <div ref={heroRef} className="home__hero" data-scene="wave">
+        <HeroPrediction
+          selected={selectedMission}
+          onSelect={setSelectedMission}
+        />
+      </div>
 
-      {/* SECTION MISSIONS : Les 4 cartes */}
-      <section className="homepage__missions">
-        <div className="homepage__missions-grid">
-          {MISSIONS.map((card, index) => (
-            <div key={card.id} className="homepage__mission-item">
-              <MissionCard title={card.title} description={card.description} />
-            </div>
-          ))}
+      <section className="missions" id="missions">
+        <div className="missions__intro" data-scene="scatter">
+          <h2 className="missions__title">
+            Quatre façons de rendre l’IA accessible à tous
+          </h2>
+        </div>
+        {MISSIONS.map((mission) => (
+          <article
+            key={mission.id}
+            className="missions__item"
+            data-scene={mission.scene}
+          >
+            <h3 className="missions__verb">{mission.verb}</h3>
+            <p className="missions__subject">{mission.title}</p>
+            <p className="missions__text">{mission.description}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="alpha" data-scene="sphere">
+        <h2 className="alpha__title">Mission 2125</h2>
+        <p className="alpha__text">
+          ALPHA est une intelligence artificielle qui apprend de vos décisions.
+          Convainquez-la que l’humanité mérite sa confiance dans notre escape
+          game à choix multiples, où chaque réponse change la fin.
+        </p>
+        <div className="alpha__actions">
+          <Button to="/projets">Découvrir Mission 2125</Button>
         </div>
       </section>
 
-      {/* SECTION BASSE : Fond noir + Second Ordi + Texte */}
-      <section className="homepage__footer-info">
-        <div className="homepage__footer-content">
-          <div className="homepage__main-laptop">
-            <img src={ordinateur} alt="Ordinateur APIA-IT" />
-          </div>
-          <div className="homepage__footer-text">
-            <h2 className="homepage__footer-title">APIA-IT</h2>
-            <p className="homepage__footer-subtitle">Association en</p>
-            <p className="homepage__footer-large-text">
-              Intelligence Artificielle
-            </p>
-          </div>
+      <section className="reflexes" data-scene="question">
+        <div className="reflexes__inner">
+          <h2 className="reflexes__title">Vrai ou faux ?</h2>
+          <Quiz />
         </div>
       </section>
+
+      <div data-scene="rings">
+        <JoinBanner isScene />
+      </div>
+
+      <div data-scene="wave">
+        <Footer />
+      </div>
+
+      {/* Copie du début, pour boucler sans coupure */}
+      <div
+        ref={heroCopyRef}
+        className="home__hero home__hero--copy"
+        data-scene="wave"
+        aria-hidden="true"
+      >
+        <HeroPrediction
+          selected={selectedMission}
+          onSelect={setSelectedMission}
+          isCopy
+        />
+      </div>
     </div>
   );
 };

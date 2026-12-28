@@ -1,143 +1,145 @@
-/* src/pages/ProjetPage/ProjetPage.css */
+/* src/pages/ProjectsPage/ProjectsPage.css */
 
-.cyber-violet-page {
-  background: #0a0118;
-  min-height: 100vh;
+.project {
+  background: linear-gradient(180deg, #4a16c4 0%, var(--nuit) 62%);
+}
+
+.project__inner,
+.story__inner,
+.themes__inner,
+.next__inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--section) var(--gutter);
+}
+
+.project__inner {
+  padding-top: clamp(2.5rem, 6vw, 5rem);
+}
+
+.project__title {
+  margin-bottom: 1.25rem;
+  font-size: clamp(2.75rem, 11.4vw, 10.5rem);
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 0.95;
+}
+
+.project__lead {
+  max-width: 44ch;
+  margin-bottom: 1.75rem;
+  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+  line-height: 1.45;
+}
+
+.project__play {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   align-items: center;
-  color: #d8b4fe;
-  font-family: "Courier New", Courier, monospace;
-  overflow: hidden;
-  position: relative;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  padding-left: 0.5rem;
 }
 
-/* Pluie de code violette */
-.matrix-rain-container {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+.project__video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background-color: var(--nuit);
+  object-fit: cover;
 }
 
-.matrix-stream {
-  position: absolute;
-  top: -100%;
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  color: #a855f7;
-  text-shadow: 0 0 8px #a855f7;
-  white-space: nowrap;
-  animation: rain-fall linear infinite;
-  user-select: none;
+.project__transcript {
+  max-width: 68ch;
+  margin-top: 1.25rem;
+}
+.project__transcript summary {
+  padding: 0.5rem 0;
+  color: var(--orchidee);
+  cursor: pointer;
+}
+.project__transcript p {
+  margin-top: 1rem;
 }
 
-@keyframes rain-fall {
-  0% {
-    transform: translateY(0);
-  }
-  100% {
-    transform: translateY(200vh);
-  }
+.story {
+  background-color: var(--lilas);
+  color: var(--nuit);
 }
 
-/* Effet d'ombre sur les bords pour l'immersion */
-.vignette-overlay {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, transparent 40%, #000 100%);
-  z-index: 2;
+.story__inner,
+.next__inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 4rem;
 }
 
-/* Conteneur principal */
-.immersive-container {
-  position: relative;
-  z-index: 10;
-  width: 90%;
-  max-width: 850px;
-  background: rgba(15, 2, 35, 0.85);
-  backdrop-filter: blur(5px);
-  border: 1px solid #a855f7;
-  padding: 3rem;
-  box-shadow: 0 0 40px rgba(168, 85, 247, 0.3);
+.story__title,
+.themes__title,
+.next__title {
+  font-size: var(--text-title);
 }
 
-.glitch-title {
-  font-size: 2.5rem;
-  color: #fff;
-  text-shadow: 2px 0 #ff00ff, -2px 0 #00ffff;
-  margin-bottom: 2rem;
-  letter-spacing: 4px;
+.story__text {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 60ch;
+  font-size: 1.1875rem;
 }
 
-/* Bouton Violet Fluide */
-.neon-violet-button {
-  position: relative;
-  display: inline-block;
-  padding: 1.2rem 2.5rem;
-  background: transparent;
-  color: #fff;
-  border: 2px solid #a855f7;
-  text-decoration: none;
-  font-weight: 800;
-  letter-spacing: 2px;
-  transition: 0.4s;
-  overflow: hidden;
+.themes {
+  background-color: var(--prune);
 }
 
-.neon-violet-button:hover {
-  background: #a855f7;
-  box-shadow: 0 0 50px #a855f7;
-  transform: scale(1.05);
+.themes__title {
+  max-width: 16ch;
+  margin-bottom: 1.25rem;
 }
 
-.btn-glow {
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.2) 0%,
-    transparent 70%
-  );
-  animation: rotate-glow 4s linear infinite;
+.themes__intro {
+  max-width: 48ch;
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+  font-size: 1.1875rem;
 }
 
-@keyframes rotate-glow {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.themes__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 4rem;
 }
 
-/* Info footer animée */
-.footer-info {
-  margin-top: 3rem;
+.themes__name {
+  margin-bottom: 0.25rem;
+  color: var(--orchidee);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.next {
+  background-color: var(--orchidee);
+  color: var(--nuit);
+}
+
+.next__text {
+  max-width: 46ch;
+  margin-bottom: 1.75rem;
+  font-size: 1.1875rem;
+}
+
+.next__actions {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.75rem;
-  color: #a855f7;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  padding-left: 0.5rem;
 }
 
-.pulse-dot {
-  width: 8px;
-  height: 8px;
-  background: #ff00ff;
-  border-radius: 50%;
-  animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2.5);
-    opacity: 0;
+@media (max-width: 860px) {
+  .story__inner,
+  .themes__list,
+  .next__inner {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

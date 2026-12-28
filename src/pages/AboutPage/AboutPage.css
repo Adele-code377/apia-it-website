@@ -1,0 +1,149 @@
+/* src/pages/AboutPage/AboutPage.css */
+
+.about {
+  overflow: hidden;
+  background: linear-gradient(200deg, #4a16c4 0%, var(--nuit) 70%);
+}
+
+.about__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 3rem 5rem;
+  align-items: center;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 6rem) var(--gutter);
+}
+
+.about__title {
+  margin-bottom: 2rem;
+  font-size: var(--text-hero);
+}
+
+.about__lead {
+  max-width: 48ch;
+  margin-bottom: 1.25rem;
+  font-size: 1.3125rem;
+  line-height: 1.5;
+}
+
+.about__text {
+  max-width: 60ch;
+  color: var(--texte-doux);
+}
+
+/* Découpe en biais, à l'angle du logo */
+.about__image {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%);
+}
+
+.principles {
+  background-color: var(--lilas);
+  color: var(--nuit);
+}
+
+.principles__inner,
+.team__inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--section) var(--gutter);
+}
+
+.principles__title,
+.team__title {
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+  font-size: var(--text-title);
+}
+
+.principles__list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.5rem 4rem;
+}
+
+.principles__name {
+  margin-bottom: 0.75rem;
+  color: var(--ultra);
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.team {
+  background-color: var(--prune);
+}
+
+.team__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3.5rem 2rem;
+  list-style: none;
+}
+
+.team__avatar,
+.team__you {
+  width: min(100%, 13rem);
+  aspect-ratio: 1;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.team__avatar {
+  background-color: var(--lilas);
+}
+
+.team__you {
+  display: grid;
+  place-items: center;
+  background-color: var(--ultra);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  transition: background-color var(--transition), color var(--transition);
+}
+.team__you:hover {
+  background-color: var(--orchidee);
+  color: var(--nuit);
+}
+
+.team__name {
+  font-size: 1.3125rem;
+  letter-spacing: 0;
+}
+
+.team__role {
+  color: var(--texte-doux);
+}
+
+.team__link {
+  display: inline-block;
+  padding: 0.35rem 0;
+  color: var(--orchidee);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.team__link:hover {
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .about__inner,
+  .principles__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about__image {
+    aspect-ratio: 1;
+  }
+  .team__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.25rem;
+  }
+  .team__name {
+    font-size: 1.125rem;
+  }
+}

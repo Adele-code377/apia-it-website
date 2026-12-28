@@ -1,96 +1,70 @@
 // src/components/Footer/Footer.jsx
 import { Link } from "react-router-dom";
-import { ASSOCIATION_INFO, SOCIAL_LINKS } from "../../utils/constants";
+import {
+  ASSOCIATION_INFO,
+  NAVIGATION_ITEMS,
+  SOCIAL_LINKS,
+} from "../../utils/constants";
 import "./Footer.css";
 
+const NETWORKS = [
+  { label: "LinkedIn", url: SOCIAL_LINKS.linkedin },
+  { label: "Discord", url: SOCIAL_LINKS.discord },
+  { label: "WhatsApp", url: SOCIAL_LINKS.whatsapp },
+];
+
 export const Footer = () => {
-  const currentYear = new Date().getFullYear();
+  const { name, email, address } = ASSOCIATION_INFO;
 
   return (
     <footer className="footer">
-      <div className="footer__container">
-        <div className="footer__section">
-          <h3 className="footer__title">{ASSOCIATION_INFO.name}</h3>
-          <p className="footer__description">
-            Association engagée dans la sensibilisation au numérique et à
-            l'intelligence artificielle.
+      <div className="footer__inner">
+        <div className="footer__about">
+          <p className="footer__name">{name}</p>
+          <p>
+            Association étudiante de sensibilisation au numérique et à
+            l’intelligence artificielle.
           </p>
         </div>
 
-        <div className="footer__section">
-          <h4 className="footer__subtitle">Navigation</h4>
-          <ul className="footer__links">
-            <li>
-              <Link to="/" className="footer__link">
-                Accueil
-              </Link>
-            </li>
-            <li>
-              <Link to="/projets" className="footer__link">
-                Projets Réaliser
-              </Link>
-            </li>
-            <li>
-              <Link to="/contact" className="footer__link">
-                Contact
-              </Link>
-            </li>
+        <nav aria-label="Pied de page">
+          <h2 className="footer__title">Le site</h2>
+          <ul className="footer__list">
+            {NAVIGATION_ITEMS.map((item) => (
+              <li key={item.path}>
+                <Link to={item.path}>{item.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div>
+          <h2 className="footer__title">Nous suivre</h2>
+          <ul className="footer__list">
+            {NETWORKS.map((network) => (
+              <li key={network.label}>
+                <a href={network.url} target="_blank" rel="noopener noreferrer">
+                  {network.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
 
-        <div className="footer__section">
-          <h4 className="footer__subtitle">Contact</h4>
-          <ul className="footer__contact">
-            <li>
-              <a
-                href={`mailto:${ASSOCIATION_INFO.email}`}
-                className="footer__link"
-              >
-                {ASSOCIATION_INFO.email}
-              </a>
-            </li>
-            <li>
-              <p className="footer__description">
-                {ASSOCIATION_INFO.address.street}
-              </p>
-            </li>
-            <li>
-              <p className="footer__description">
-                {ASSOCIATION_INFO.address.city}{" "}
-                {ASSOCIATION_INFO.address.zipCode}
-              </p>
-            </li>
-          </ul>
-        </div>
-
-        <div className="footer__section">
-          <h4 className="footer__subtitle">Si vous voulez nous rejoindre</h4>
-          <div className="footer__socials">
-            <a
-              href={SOCIAL_LINKS.discord}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer__social-link"
-            >
-              Discord
-            </a>
-            <a
-              href={SOCIAL_LINKS.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer__social-link"
-            >
-              Whatsapp
-            </a>
-          </div>
+        <div>
+          <h2 className="footer__title">Nous écrire</h2>
+          <address className="footer__address">
+            <a href={`mailto:${email}`}>{email}</a>
+            <br />
+            {address.street}
+            <br />
+            {address.zipCode} {address.city}
+          </address>
         </div>
       </div>
-
-      <div className="footer__bottom">
-        <p className="footer__copyright">
-          © {currentYear} {ASSOCIATION_INFO.name}
-        </p>
-      </div>
+      <p className="footer__copyright">
+        © {new Date().getFullYear()} {name}
+      </p>
     </footer>
   );
 };
