@@ -19,6 +19,10 @@ export const SOCIAL_LINKS = {
   discord: "https://discord.gg/aPjEeJrC2",
 };
 
+// Le jeu est un site à part, dans public/escape-game : il s’ouvre par un lien
+// normal, pas par une route React.
+export const GAME_URL = `${process.env.PUBLIC_URL}/escape-game/index.html`;
+
 export const NAVIGATION_ITEMS = [
   { label: "Accueil", path: "/" },
   { label: "L’association", path: "/association" },

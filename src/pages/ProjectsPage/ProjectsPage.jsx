@@ -1,7 +1,7 @@
 // src/pages/ProjectsPage/ProjectsPage.jsx
 import { Button } from "../../components/Button/Button";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { ASSOCIATION_INFO, SOCIAL_LINKS } from "../../utils/constants";
+import { ASSOCIATION_INFO, GAME_URL, SOCIAL_LINKS } from "../../utils/constants";
 import teaser from "../../assets/images/video/mission-2125.mp4";
 import alphaImage from "../../assets/images/elements/alpha.webp";
 import "./ProjectsPage.css";
@@ -29,6 +29,9 @@ export const ProjectsPage = () => {
             Un escape game futuriste où vos décisions apprennent à une
             intelligence artificielle ce que vaut l’humanité.
           </p>
+          <div className="project__play">
+            <Button href={GAME_URL}>Jouer à Mission 2125</Button>
+          </div>
 
           <video
             className="project__video"

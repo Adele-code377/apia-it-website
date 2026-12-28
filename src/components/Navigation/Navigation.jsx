@@ -1,7 +1,12 @@
 // src/components/Navigation/Navigation.jsx
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { ASSOCIATION_INFO, NAVIGATION_ITEMS } from "../../utils/constants";
+import { Button } from "../Button/Button";
+import {
+  ASSOCIATION_INFO,
+  GAME_URL,
+  NAVIGATION_ITEMS,
+} from "../../utils/constants";
 import monogram from "../../assets/images/logo/monogramme-apia.png";
 import "./Navigation.css";
 
@@ -62,6 +67,10 @@ export const Navigation = () => {
             </NavLink>
           ))}
         </nav>
+
+        <div className="navigation__play">
+          <Button href={GAME_URL}>Jouer</Button>
+        </div>
       </div>
     </header>
   );

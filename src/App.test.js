@@ -44,3 +44,14 @@ test("le menu mobile s’ouvre et contient toutes les pages", () => {
   const menu = screen.getByRole("navigation", { name: "Navigation principale" });
   expect(within(menu).getAllByRole("link")).toHaveLength(4);
 });
+
+test("le bouton Jouer mène au jeu depuis toutes les pages", () => {
+  ["/", "/association", "/projets", "/contact"].forEach((path) => {
+    const { unmount } = openPage(path);
+    expect(screen.getByRole("link", { name: "Jouer" })).toHaveAttribute(
+      "href",
+      "/escape-game/index.html"
+    );
+    unmount();
+  });
+});

@@ -27,9 +27,14 @@
 
 .project__lead {
   max-width: 44ch;
-  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: 1.75rem;
   font-size: clamp(1.2rem, 1.8vw, 1.5rem);
   line-height: 1.45;
+}
+
+.project__play {
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  padding-left: 0.5rem;
 }
 
 .project__video {

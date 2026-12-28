@@ -7,7 +7,7 @@ import { JoinBanner } from "../../components/JoinBanner/JoinBanner";
 import { Quiz } from "../../components/Quiz/Quiz";
 import { useLoopScroll } from "../../hooks/useLoopScroll";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { MISSIONS } from "../../utils/constants";
+import { GAME_URL, MISSIONS } from "../../utils/constants";
 import "./HomePage.css";
 
 export const HomePage = () => {
@@ -52,7 +52,12 @@ export const HomePage = () => {
           Convainquez-la que l’humanité mérite sa confiance dans notre escape
           game à choix multiples, où chaque réponse change la fin.
         </p>
-        <Button to="/projets">Voir la bande-annonce</Button>
+        <div className="alpha__actions">
+          <Button href={GAME_URL}>Jouer à Mission 2125</Button>
+          <Button to="/projets" variant="outline">
+            Voir la bande-annonce
+          </Button>
+        </div>
       </section>
 
       <section className="reflexes" data-scene="question">
