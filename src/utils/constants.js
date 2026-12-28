@@ -26,11 +26,13 @@ export const NAVIGATION_ITEMS = [
   { label: "Contact", path: "/contact" },
 ];
 
-// Les quatre missions. `word` complète le titre de l’accueil (« L’IA, ça se… »)
-// et `score` est le pourcentage illustratif affiché dans la démonstration.
+// Les quatre missions. `word` complète le titre de l’accueil (« L’IA, ça se… »),
+// `score` est le pourcentage illustratif affiché dans la démonstration et
+// `scene` la forme du fond animé (voir components/ParticleField/shapes.js).
 export const MISSIONS = [
   {
     id: "comprendre",
+    scene: "network",
     word: "comprend",
     score: 41,
     verb: "Comprendre",
@@ -42,6 +44,7 @@ export const MISSIONS = [
   },
   {
     id: "verifier",
+    scene: "eye",
     word: "vérifie",
     score: 27,
     verb: "Vérifier",
@@ -53,6 +56,7 @@ export const MISSIONS = [
   },
   {
     id: "demystifier",
+    scene: "box",
     word: "démystifie",
     score: 19,
     verb: "Démystifier",
@@ -64,6 +68,7 @@ export const MISSIONS = [
   },
   {
     id: "jouer",
+    scene: "gamepad",
     word: "joue",
     score: 13,
     verb: "Jouer",

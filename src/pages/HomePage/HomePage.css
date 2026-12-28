@@ -1,147 +1,147 @@
 /* src/pages/HomePage/HomePage.css */
 
-/* Missions : verbes en grand sur fond lilas */
-.missions {
-  background-color: var(--lilas);
-  color: var(--nuit);
+/* Les sections sont transparentes : le fond animé passe derrière elles. */
+.home__hero {
+  min-height: calc(100vh - var(--nav-height));
+}
+.home__hero--copy {
+  min-height: 100vh;
+  min-height: 100lvh;
 }
 
-.missions__inner {
+.home .footer {
+  background-color: transparent;
+}
+
+/* Missions : une scène par écran */
+.missions__intro,
+.missions__item,
+.alpha,
+.reflexes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
   max-width: var(--page-width);
+  min-height: 130vh;
   margin: 0 auto;
   padding: var(--section) var(--gutter);
+}
+
+.missions__intro {
+  align-items: center;
+  min-height: 100vh;
+  text-align: center;
 }
 
 .missions__title {
-  max-width: 18ch;
-  margin-bottom: clamp(2.5rem, 6vw, 5rem);
-  font-size: var(--text-title);
-}
-
-.missions__list {
-  display: grid;
-  gap: clamp(2.5rem, 5vw, 4rem);
-  list-style: none;
-}
-
-.missions__item {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-  gap: 0.75rem 3rem;
-  align-items: start;
-}
-
-.missions__verb {
-  color: var(--ultra);
-  font-size: clamp(2.5rem, 6.4vw, 5.75rem);
+  max-width: 12em;
+  font-size: clamp(2.5rem, 7.5vw, 7rem);
   font-weight: 700;
-  font-stretch: 112%;
-  line-height: 0.95;
+  line-height: 0.98;
+}
+
+/* Le texte occupe une moitié, la forme l'autre, en alternance. */
+.missions__item:nth-of-type(even) > * {
+  margin-left: 50%;
+}
+
+.missions__verb,
+.alpha__title {
+  margin-bottom: 1.5rem;
+  font-size: clamp(3.2rem, 7.6vw, 7.5rem);
+  font-weight: 700;
+  font-stretch: 100%;
+  line-height: 0.92;
+  white-space: nowrap;
 }
 
 .missions__subject {
-  margin-bottom: 0.6rem;
+  max-width: 26ch;
+  margin-bottom: 1rem;
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
-.missions__text {
-  max-width: 60ch;
-}
-
-/* Mission 2125 */
-.alpha {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: min(46rem, 90vh);
-  overflow: hidden;
-  background-color: var(--nuit);
-}
-
-.alpha__image {
-  position: absolute;
-  top: 50%;
-  left: 75%;
-  width: auto;
-  max-width: none;
-  height: min(94%, 50vw);
-  transform: translate(-50%, -50%);
-  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent);
-  mask-image: radial-gradient(closest-side, #000 80%, transparent);
-}
-
-.alpha__content {
-  position: relative;
-  width: 100%;
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: var(--section) var(--gutter);
+.missions__text,
+.alpha__text {
+  max-width: min(44ch, 42vw);
+  font-size: 1.1875rem;
 }
 
 .alpha__title {
   max-width: 5em;
-  margin-bottom: 1.25rem;
-  font-size: clamp(3rem, 7.5vw, 6.75rem);
-  font-stretch: 112%;
-  line-height: 0.95;
+  white-space: normal;
 }
 
 .alpha__text {
-  max-width: min(42ch, 42vw);
   margin-bottom: 2rem;
-  font-size: 1.1875rem;
 }
 
-.alpha__content .button {
+.alpha .button {
   margin-left: 0.5rem;
 }
 
-/* Quiz */
-.reflexes {
-  background-color: var(--prune);
-}
-
 .reflexes__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  gap: 2.5rem 5rem;
-  max-width: var(--page-width);
-  margin: 0 auto;
-  padding: var(--section) var(--gutter);
+  width: 58%;
+  margin-left: 42%;
 }
 
 .reflexes__title {
-  margin-bottom: 1rem;
+  margin-bottom: 2.5rem;
   font-size: var(--text-title);
 }
 
-.reflexes__text {
-  max-width: 34ch;
-  color: var(--texte-doux);
+/* La police change de largeur au fil du défilement : le mot s'ouvre. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .missions__verb,
+    .alpha__title {
+      animation: word-open linear both;
+      animation-timeline: view();
+      animation-range: cover 5% cover 48%;
+    }
+  }
 }
 
+@keyframes word-open {
+  from {
+    font-stretch: 50%;
+    font-weight: 200;
+  }
+  to {
+    font-stretch: 112%;
+    font-weight: 700;
+  }
+}
+
+/* Écran étroit : la forme en haut, le texte en dessous */
 @media (max-width: 860px) {
   .missions__item,
-  .reflexes__inner {
-    grid-template-columns: minmax(0, 1fr);
+  .alpha,
+  .reflexes {
+    justify-content: flex-end;
+    min-height: 118vh;
+    padding-bottom: 16vh;
   }
-  .alpha {
-    display: block;
+  .missions__item:nth-of-type(even) > * {
+    margin-left: 0;
   }
-  .alpha__image {
-    position: relative;
-    top: 0;
-    left: 50%;
-    height: 24rem;
-    transform: translateX(-50%);
+  .missions__verb,
+  .alpha__title {
+    font-size: clamp(2.8rem, 14.5vw, 6rem);
   }
-  .alpha__content {
-    padding-top: 0;
-  }
+  .missions__text,
   .alpha__text {
-    max-width: 42ch;
+    max-width: 44ch;
+  }
+  .reflexes__inner {
+    width: 100%;
+    margin-left: 0;
+  }
+  .reflexes__title {
+    margin-bottom: 1.25rem;
   }
 }

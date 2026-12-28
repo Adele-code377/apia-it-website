@@ -5,16 +5,9 @@ import lucie from "../assets/images/Avatar/Lucie.webp";
 import sarah from "../assets/images/Avatar/Sarah.webp";
 import tristan from "../assets/images/Avatar/Tristan.webp";
 import valentina from "../assets/images/Avatar/Valentina.webp";
-import wijdane from "../assets/images/Avatar/Wijdane.webp";
 
 // `linkedin` est facultatif : sans lien, le nom s’affiche en simple texte.
 export const TEAM_MEMBERS = [
-  {
-    name: "Wijdane Chaigneau",
-    role: "Présidente",
-    image: wijdane,
-    linkedin: "https://linkedin.com/in/wijdane-chaigneau-a3753b29b/",
-  },
   {
     name: "Adele Privat",
     role: "Vice-présidente",

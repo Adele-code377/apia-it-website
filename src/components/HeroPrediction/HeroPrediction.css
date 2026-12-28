@@ -2,12 +2,6 @@
 
 .hero {
   overflow: hidden;
-  background: linear-gradient(
-    168deg,
-    var(--ultra) 0%,
-    #4a16c4 38%,
-    var(--nuit) 88%
-  );
 }
 
 .hero__inner {
@@ -81,7 +75,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: rgba(199, 154, 255, 0.24);
+  background-color: rgba(70, 28, 160, 0.82);
   transform: skewX(var(--slant));
   transform-origin: left;
   transition: background-color var(--transition);
@@ -89,7 +83,7 @@
 }
 
 .hero__option:hover::before {
-  background-color: rgba(199, 154, 255, 0.42);
+  background-color: rgba(112, 60, 220, 0.92);
 }
 
 .hero__option[aria-pressed="true"] {

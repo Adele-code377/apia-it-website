@@ -21,3 +21,6 @@ L'hébergeur doit renvoyer `index.html` pour toutes les adresses, sinon `/associ
 | Membres de l'équipe | `src/utils/team.js` |
 | Textes propres à une page | `src/pages/<Page>/<Page>.jsx` |
 | Couleurs, polices, espacements | `src/styles/variables.css` |
+| Formes et couleurs du fond animé | `src/components/ParticleField/shapes.js` |
+
+Le fond animé suit les sections qui portent `data-scene="nom"`. L'accueil défile en boucle : la copie du haut de page, placée après le pied de page, permet de revenir au début sans coupure.

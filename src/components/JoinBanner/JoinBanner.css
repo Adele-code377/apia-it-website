@@ -32,8 +32,31 @@
   padding-left: 0.5rem;
 }
 
+.join--scene {
+  background-color: transparent;
+  color: var(--texte);
+}
+.join--scene .join__inner {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: 120vh;
+}
+.join--scene .join__title {
+  max-width: 6em;
+  font-size: clamp(2.8rem, 8vw, 7.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+}
+.join--scene .join__actions {
+  max-width: 34rem;
+}
+
 @media (max-width: 860px) {
   .join__inner {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .join--scene .join__inner {
+    align-content: end;
+    padding-bottom: 16vh;
   }
 }

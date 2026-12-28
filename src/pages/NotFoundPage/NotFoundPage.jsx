@@ -7,7 +7,7 @@ export const NotFoundPage = () => {
   usePageTitle("Page introuvable | APIA-IT");
 
   return (
-    <section className="not-found">
+    <section className="not-found" data-scene="scatter">
       <h1 className="not-found__title">Cette page n’existe pas</h1>
       <p className="not-found__text">
         L’adresse a peut-être changé. Repartez de l’accueil pour retrouver votre

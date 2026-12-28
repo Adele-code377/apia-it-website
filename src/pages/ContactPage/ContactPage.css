@@ -1,9 +1,5 @@
 /* src/pages/ContactPage/ContactPage.css */
 
-.contact {
-  background: linear-gradient(190deg, var(--ultra) 0%, #4a16c4 30%, var(--nuit) 85%);
-}
-
 .contact__inner,
 .places__inner {
   max-width: var(--page-width);

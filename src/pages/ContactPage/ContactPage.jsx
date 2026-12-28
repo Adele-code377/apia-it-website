@@ -31,7 +31,7 @@ export const ContactPage = () => {
 
   return (
     <>
-      <section className="contact">
+      <section className="contact" data-scene="envelope">
         <div className="contact__inner">
           <h1 className="contact__title">Écrivez-nous</h1>
           <a className="contact__email" href={`mailto:${email}`}>

@@ -4,7 +4,9 @@
   position: sticky;
   top: 0;
   z-index: var(--z-fixed);
-  background-color: var(--nuit);
+  /* Légèrement translucide : opaque, elle fait rogner le bas du fond animé
+     par Chromium. */
+  background-color: rgba(22, 7, 51, 0.96);
 }
 
 .navigation__inner {
