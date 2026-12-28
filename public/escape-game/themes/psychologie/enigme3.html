@@ -413,16 +413,17 @@
         const fb = document.getElementById("feedback-area");
 
         if (isCorrect) {
+          marquerEnigme("validée");
           fb.innerHTML = `
                     <div class="feedback feedback-success">
                         <i class="fas fa-check-circle"></i>
                         <span><strong>EXCELLENT :</strong> C'était un piège. La vidéo est 100% authentique.</span>
                     </div>`;
           setTimeout(() => {
-            alert("Module Psychologie Validé ! Retour au QG.");
-            window.location.href = "../../index.html";
+            window.location.href = getRandomNextEnigma();
           }, 2500);
         } else {
+          marquerEnigme("perdue");
           fb.innerHTML = `
                     <div class="feedback feedback-error">
                         <i class="fas fa-times-circle"></i>

@@ -43,8 +43,16 @@ const TOTAL_ENIGMES = Object.values(ENIGMES_CATALOGUE).reduce(
 
 // ===== DICTIONNAIRE ET HISTORIQUE DES ÉNIGMES =====
 // { "/themes/data/enigme1.html": "non faite" | "validée" | "perdue" }
-let EnigmeDejaFaite = {};
-let historiqueEnigmes = [];
+// Toujours les mêmes objets, modifiés sur place : les pages les lisent
+// aussi par window.EnigmeDejaFaite et window.historiqueEnigmes.
+const EnigmeDejaFaite = {};
+const historiqueEnigmes = [];
+
+function remplacerProgression(enigmes, historique) {
+  Object.keys(EnigmeDejaFaite).forEach((k) => delete EnigmeDejaFaite[k]);
+  Object.assign(EnigmeDejaFaite, enigmes);
+  historiqueEnigmes.splice(0, historiqueEnigmes.length, ...historique);
+}
 
 // ===== SAUVEGARDE / CHARGEMENT =====
 function saveGameState() {
@@ -72,8 +80,7 @@ function loadGameState() {
     });
 
     if (!gameState.players) gameState.players = {};
-    if (saveData.enigmes) EnigmeDejaFaite = saveData.enigmes;
-    if (saveData.historique) historiqueEnigmes = saveData.historique;
+    remplacerProgression(saveData.enigmes || {}, saveData.historique || []);
 
     updateIaBar();
     updatePoints();
@@ -101,8 +108,7 @@ function resetGameState() {
   gameState.startTime = null;
   gameState.elapsedTime = 0;
 
-  EnigmeDejaFaite = {};
-  historiqueEnigmes = [];
+  remplacerProgression({}, []);
 
   localStorage.removeItem("escape-game-apia");
 }
@@ -232,7 +238,7 @@ function getAllEnigmaPaths() {
 
 /**
  * Choisit aléatoirement une énigme parmi celles non encore réalisées.
- * Retourne "/index.html" si toutes sont terminées.
+ * Retourne la page de fin si toutes sont terminées.
  */
 function getRandomNextEnigma() {
   const all = getAllEnigmaPaths();
@@ -240,7 +246,7 @@ function getRandomNextEnigma() {
     (path) => !EnigmeDejaFaite[path] || EnigmeDejaFaite[path] === "non faite",
   );
 
-  if (nonFaites.length === 0) return `${BASE_JEU}/index.html`;
+  if (nonFaites.length === 0) return determinerFin();
 
   const chosen = nonFaites[Math.floor(Math.random() * nonFaites.length)];
 
@@ -261,11 +267,17 @@ function backEnigma() {
   return `${BASE_JEU}/game.html`;
 }
 
+/** Nombre d'énigmes validées ou perdues. */
+function compterEnigmesFaites() {
+  return getAllEnigmaPaths().filter(
+    (path) =>
+      EnigmeDejaFaite[path] === "validée" || EnigmeDejaFaite[path] === "perdue",
+  ).length;
+}
+
 // ===== BARRE DE PROGRESSION =====
 window.updateProgressBar = function () {
-  const faites = Object.values(EnigmeDejaFaite).filter(
-    (etat) => etat === "validée" || etat === "perdue",
-  ).length;
+  const faites = compterEnigmesFaites();
 
   const pourcentage = Math.min(Math.round((faites / TOTAL_ENIGMES) * 100), 100);
 
@@ -277,16 +289,6 @@ window.updateProgressBar = function () {
   );
   if (progressText) {
     progressText.textContent = `Énigme ${faites} sur ${TOTAL_ENIGMES}`;
-  }
-
-  // Toutes les énigmes terminées → redirection vers la fin
-  if (faites >= TOTAL_ENIGMES) {
-    const pageFin = determinerFin();
-    showNotification(
-      "🏁 Mission terminée ! Calcul du résultat final...",
-      "success",
-    );
-    setTimeout(() => (window.location.href = pageFin), 2500);
   }
 };
 
@@ -339,10 +341,21 @@ window.validateEnigma = function (points, iaImpact, nextPage = null) {
   showNotification(msg, points > 0 ? "success" : "error");
 
   if (nextPage) {
-    setTimeout(() => (window.location.href = nextPage), 2000);
+    // La fin dépend de la bonté de l'IA : on la choisit après l'avoir modifiée
+    const destination =
+      compterEnigmesFaites() >= TOTAL_ENIGMES ? determinerFin() : nextPage;
+    setTimeout(() => (window.location.href = destination), 2000);
   }
 
   return { points: gameState.points, ia: gameState.iaGoodness };
+};
+
+// ===== RÉSULTAT DE L'ÉNIGME COURANTE =====
+let enigmeCourante = null; // définie par initEnigma
+
+/** À appeler dès que le résultat est connu, avant getRandomNextEnigma. */
+window.marquerEnigme = function (etat) {
+  if (enigmeCourante) window.setEnigmaState(enigmeCourante, etat);
 };
 
 // ===== INITIALISATION COMMUNE DES ÉNIGMES =====
@@ -355,7 +368,10 @@ window.validateEnigma = function (points, iaImpact, nextPage = null) {
  * @returns {string} Le chemin de l'énigme courante
  */
 window.initEnigma = function (cheminEnigme) {
-  const path = cheminEnigme || window.location.pathname;
+  let path = cheminEnigme || decodeURI(window.location.pathname);
+  // Certains hébergeurs retirent ".html" de l'adresse
+  if (!path.endsWith(".html")) path += ".html";
+  enigmeCourante = path;
 
   loadGameState();
 
@@ -577,6 +593,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const startBtn = document.getElementById("start-game");
   if (startBtn) {
     startBtn.addEventListener("click", () => {
+      // Partie précédente terminée : on repart de zéro
+      if (compterEnigmesFaites() >= TOTAL_ENIGMES) resetGameState();
       saveGameState();
       window.location.href = "game.html";
     });

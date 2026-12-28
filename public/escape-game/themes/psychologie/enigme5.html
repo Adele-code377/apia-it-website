@@ -1585,36 +1585,6 @@
             }
           });
         });
-
-        // Nav
-        document.getElementById("btn-home").addEventListener("click", () => {
-          if (
-            confirm("Retourner à l'accueil ? La progression sera sauvegardée.")
-          ) {
-            if (window.saveGameState) window.saveGameState();
-            window.location.href = "../../index.html";
-          }
-        });
-        document.getElementById("btn-back").addEventListener("click", () => {
-          if (
-            typeof backEnigma === "function" &&
-            typeof EnigmeDejaFaite !== "undefined"
-          ) {
-            window.location.href = backEnigma(EnigmeDejaFaite);
-          } else {
-            window.history.back();
-          }
-        });
-        document.getElementById("btn-skip").addEventListener("click", () => {
-          if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
-            const next =
-              typeof getRandomNextEnigma === "function" &&
-              typeof EnigmeDejaFaite !== "undefined"
-                ? getRandomNextEnigma(EnigmeDejaFaite)
-                : null;
-            if (window.validateEnigma) window.validateEnigma(-10, -5, next);
-          }
-        });
       }
 
       // =====================================================================
@@ -1704,6 +1674,7 @@
         totalIa += p3Correct >= 2 ? 10 : -5;
 
         const isGood = totalPoints >= 15;
+        marquerEnigme(isGood ? "validée" : "perdue");
         const fb = document.getElementById("final-feedback");
         fb.className = `final-feedback visible ${isGood ? "success" : "error"}`;
         fb.innerHTML = `
@@ -1741,6 +1712,10 @@
         if (fill) fill.style.width = "60%";
         if (pct) pct.textContent = "60%";
       }
+    </script>
+    <script>
+      // Boutons Retour / Accueil / Sauter et progression (voir script.js)
+      document.addEventListener("DOMContentLoaded", () => window.initEnigma());
     </script>
   </body>
 </html>

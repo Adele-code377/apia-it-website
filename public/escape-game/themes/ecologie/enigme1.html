@@ -972,6 +972,7 @@
           });
 
           if (correctPlacements === totalZones) {
+            marquerEnigme("validée");
             const points = 10;
             const iaImpact = 10;
 
@@ -1007,6 +1008,7 @@
               submitBtn.disabled = true;
               hasValidated = false;
             } else {
+              marquerEnigme("perdue");
               const points = -5;
               const iaImpact = -10;
 
@@ -1090,41 +1092,11 @@
             }
           });
         });
-
-        // ===== NAVIGATION =====
-        document
-          .getElementById("btn-home")
-          .addEventListener("click", function () {
-            if (
-              confirm(
-                "Retourner à l'accueil ? La progression sera sauvegardée.",
-              )
-            ) {
-              if (window.saveGameState) window.saveGameState();
-              window.location.href = "../../index.html";
-            }
-          });
-
-        document
-          .getElementById("btn-back")
-          .addEventListener("click", function () {
-            window.location.href = backEnigma(EnigmeDejaFaite);
-          });
-
-        document
-          .getElementById("btn-skip")
-          .addEventListener("click", function () {
-            if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
-              if (window.validateEnigma) {
-                window.validateEnigma(
-                  -10,
-                  -5,
-                  getRandomNextEnigma(EnigmeDejaFaite),
-                );
-              }
-            }
-          });
       });
+    </script>
+    <script>
+      // Boutons Retour / Accueil / Sauter et progression (voir script.js)
+      document.addEventListener("DOMContentLoaded", () => window.initEnigma());
     </script>
   </body>
 </html>

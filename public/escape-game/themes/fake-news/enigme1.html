@@ -735,6 +735,7 @@
             s4.dataset.type === "4";
 
           if (correctOrder) {
+            marquerEnigme("validée");
             showFeedback(
               "✅ SUCCÈS ! Vous avez déjoué le cycle viral. Le mot est : FAKE",
               "success",
@@ -751,6 +752,7 @@
               }, 2000);
             }
           } else {
+            marquerEnigme("perdue");
             showFeedback(
               "❌ Incorrect. Réfléchissez à l'ordre chronologique du cycle viral.",
               "error",

@@ -596,6 +596,7 @@
         }
 
         function victoire() {
+          marquerEnigme("validée");
           feedback.innerHTML = `
             <div class="feedback feedback-success">
               <i class="fas fa-check-circle"></i>
@@ -603,11 +604,12 @@
             </div>`;
           if (typeof addPoints === "function") addPoints(10);
           setTimeout(() => {
-            window.location.href = "enigme2.html";
+            window.location.href = getRandomNextEnigma();
           }, 2500);
         }
 
         function defaite() {
+          marquerEnigme("perdue");
           overlay.style.display = "flex";
           feedback.innerHTML = `
             <div class="feedback feedback-error">
@@ -665,16 +667,6 @@
 
         updateDisplay();
         renderChat();
-      });
-
-      // ===== SKIP BUTTON =====
-      document.getElementById("btn-skip").addEventListener("click", () => {
-        if (
-          confirm("Passer cette énigme vous fera perdre 10 points. Continuer ?")
-        ) {
-          if (typeof addPoints === "function") addPoints(-10);
-          window.location.href = "enigme2.html";
-        }
       });
     </script>
     <script>

@@ -820,6 +820,7 @@
           const isCorrect = userAnswer === correctAnswer;
 
           if (isCorrect) {
+            marquerEnigme("validée");
             let points = 0;
             let iaImpact = 0;
 
@@ -856,6 +857,7 @@
               }, 2000);
             }
           } else {
+            marquerEnigme("perdue");
             showFeedback("❌ Code incorrect. Essayez encore.", "error");
             if (window.validateEnigma) {
               window.validateEnigma(-5, -3);
@@ -921,45 +923,6 @@
           });
         });
 
-        // ===== NAVIGATION =====
-        document
-          .getElementById("btn-home")
-          .addEventListener("click", function () {
-            if (
-              confirm(
-                "Retourner à l'accueil ? La progression sera sauvegardée.",
-              )
-            ) {
-              if (window.saveGameState) window.saveGameState();
-              window.location.href = "../../index.html";
-            }
-          });
-
-        document
-          .getElementById("btn-back")
-          .addEventListener("click", function () {
-            setTimeout(() => {
-              window.location.href =
-                typeof backEnigma === "function"
-                  ? backEnigma(EnigmeDejaFaite)
-                  : "../../index.html";
-            }, 200);
-          });
-
-        document
-          .getElementById("btn-skip")
-          .addEventListener("click", function () {
-            if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
-              if (window.validateEnigma) {
-                window.validateEnigma(
-                  -10,
-                  -5,
-                  getRandomNextEnigma(EnigmeDejaFaite),
-                );
-              }
-            }
-          });
-
         // ===== ANIMATIONS INITIALES =====
         if (dilemmaSection) {
           dilemmaSection.style.opacity = "0";
@@ -974,6 +937,10 @@
           iaResult.style.transform = "translateY(20px)";
         }
       });
+    </script>
+    <script>
+      // Boutons Retour / Accueil / Sauter et progression (voir script.js)
+      document.addEventListener("DOMContentLoaded", () => window.initEnigma());
     </script>
   </body>
 </html>

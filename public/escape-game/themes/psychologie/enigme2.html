@@ -415,15 +415,17 @@
         const fb = document.getElementById("feedback-area");
 
         if (isCorrect) {
+          marquerEnigme("validée");
           fb.innerHTML = `
                     <div class="feedback feedback-success">
                         <i class="fas fa-check-circle"></i>
                         <span><strong>CORRECT :</strong> Les mains sont souvent le point faible de l'IA.</span>
                     </div>`;
           setTimeout(() => {
-            window.location.href = "enigme3.html";
+            window.location.href = getRandomNextEnigma();
           }, 2000);
         } else {
+          marquerEnigme("perdue");
           fb.innerHTML = `
                     <div class="feedback feedback-error">
                         <i class="fas fa-times-circle"></i>

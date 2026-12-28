@@ -442,6 +442,7 @@
           const userAnswer = answerInput.value.trim();
 
           if (userAnswer === CORRECT_ANSWER) {
+            marquerEnigme("validée");
             showFeedback(
               "✅ EXACT ! 12 960 Litres par jour. C'est énorme, n'est-ce pas ?",
               "success",
@@ -458,6 +459,7 @@
               }, 2000);
             }
           } else {
+            marquerEnigme("perdue");
             showFeedback(
               "❌ Calcul incorrect. Vérifiez : (4.5 × 120) × 24.",
               "error",
