@@ -14,7 +14,6 @@
       rel="stylesheet"
     />
     <style>
-      /* STYLES SPÉCIFIQUES À L'ÉNIGME */
       .login-section {
         background: rgba(40, 40, 60, 0.7);
         border-radius: 15px;
@@ -171,7 +170,6 @@
       .choice-btn.ai-choice {
         border-color: #bb86fc;
       }
-
       .choice-btn.human-choice {
         border-color: #03dac6;
       }
@@ -180,12 +178,10 @@
         transform: translateY(-5px);
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       }
-
       .choice-btn.ai-choice:hover {
         background: rgba(187, 134, 252, 0.2);
         box-shadow: 0 10px 30px rgba(187, 134, 252, 0.5);
       }
-
       .choice-btn.human-choice:hover {
         background: rgba(3, 218, 198, 0.2);
         box-shadow: 0 10px 30px rgba(3, 218, 198, 0.5);
@@ -195,7 +191,6 @@
         font-size: 3rem;
       }
 
-      /* NOUVEAU STYLE POUR LE CARROUSEL */
       .camera-carousel {
         margin: 30px 0;
       }
@@ -283,7 +278,6 @@
         transform: translateY(-2px);
         box-shadow: 0 5px 15px rgba(3, 218, 198, 0.5);
       }
-
       .camera-nav-btn:disabled {
         opacity: 0.4;
         cursor: not-allowed;
@@ -333,7 +327,6 @@
         height: 100%;
         background: #000;
         z-index: 9999;
-        animation: glitch 0.5s infinite;
       }
 
       .hack-overlay.active {
@@ -341,16 +334,6 @@
         flex-direction: column;
         justify-content: center;
         align-items: center;
-      }
-
-      @keyframes glitch {
-        0%,
-        100% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0.8;
-        }
       }
 
       .skull-icon {
@@ -462,7 +445,6 @@
         font-size: 0.9rem;
         margin-bottom: 5px;
       }
-
       .timer-display.warning .timer-label {
         color: #ff4444;
       }
@@ -473,7 +455,6 @@
         font-weight: bold;
         letter-spacing: 2px;
       }
-
       .timer-display.warning .timer-value {
         color: #ff4444;
       }
@@ -498,7 +479,6 @@
         border: 2px solid #00ff87;
         color: #00ff87;
       }
-
       .feedback-error {
         background: rgba(255, 50, 50, 0.1);
         border: 2px solid #ff3232;
@@ -527,10 +507,6 @@
         line-height: 1.8;
       }
 
-      .fade-in {
-        animation: fadeIn 0.5s ease forwards;
-      }
-
       @keyframes fadeIn {
         from {
           opacity: 0;
@@ -540,6 +516,9 @@
           opacity: 1;
           transform: translateY(0);
         }
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease forwards;
       }
     </style>
   </head>
@@ -575,7 +554,6 @@
             <div id="ia-fill"></div>
           </div>
         </div>
-
         <div class="points-display">
           <h3>Points d'équipe</h3>
           <div id="points-value">0</div>
@@ -591,7 +569,7 @@
           <i class="fas fa-home"></i> Accueil
         </button>
         <button id="btn-skip" class="nav-btn">
-          <i class="fas fa-forward"></i> Sauter (-10 pts)
+          Sauter <i class="fas fa-forward"></i>
         </button>
       </div>
 
@@ -602,7 +580,6 @@
         <div class="hack-message" style="font-size: 1.5rem">
           CAMÉRAS DÉTOURNÉES PAR LE CYBERCRIMINEL
         </div>
-
         <div class="webcam-feed">
           <div class="webcam-label" id="webcam-label">
             🔴 ACCÈS WEBCAM ACTIVÉ - VOTRE CAMÉRA
@@ -643,7 +620,7 @@
           </h2>
 
           <div class="enigma-content">
-            <!-- DESCRIPTION DE L'ÉNIGME -->
+            <!-- DESCRIPTION -->
             <div class="enigma-description">
               <h3><i class="fas fa-info-circle"></i> Contexte</h3>
               <p>
@@ -663,14 +640,14 @@
 
               <div class="enigma-warning">
                 <i class="fas fa-exclamation-triangle"></i>
-                <strong>Attention:</strong> Donner l'accès à l'IA pourrait
+                <strong>Attention :</strong> Donner l'accès à l'IA pourrait
                 compromettre la vie privée de millions de citoyens. Une erreur
                 pourrait avoir des conséquences désastreuses sur la sécurité
                 nationale.
               </div>
             </div>
 
-            <!-- FICHE D'INFORMATION -->
+            <!-- FICHE LÉGALE -->
             <div class="info-card">
               <h4>
                 <i class="fas fa-balance-scale"></i> Cadre légal en France
@@ -709,8 +686,8 @@
                 surveillance
               </h3>
               <p>
-                Pour accéder au réseau de caméras de surveillance, vous devez
-                vous connecter avec les identifiants du
+                Pour accéder au réseau de caméras, vous devez vous connecter
+                avec les identifiants du
                 <strong>rôle Ingénieur Réseau et Sécurité</strong>.
               </p>
 
@@ -726,7 +703,6 @@
                     autocomplete="off"
                   />
                 </div>
-
                 <div class="form-group">
                   <label for="password"
                     ><i class="fas fa-lock"></i> Mot de passe</label
@@ -738,11 +714,9 @@
                     autocomplete="off"
                   />
                 </div>
-
                 <button id="login-btn" class="login-btn">
                   <i class="fas fa-unlock"></i> Se connecter
                 </button>
-
                 <div class="error-message" id="login-error">
                   <i class="fas fa-times-circle"></i> Identifiants incorrects.
                   Essayez avec un autre rôle.
@@ -750,7 +724,7 @@
               </div>
             </div>
 
-            <!-- SYSTÈME DE SURVEILLANCE -->
+            <!-- SYSTÈME DE SURVEILLANCE (après connexion) -->
             <div class="surveillance-system" id="surveillance-section">
               <div class="system-header">
                 <h3>
@@ -762,7 +736,6 @@
                   <span>SYSTÈME OPÉRATIONNEL</span>
                 </div>
               </div>
-
               <p style="color: #aaa">
                 Accès au réseau de surveillance accordé. Le cybercriminel a été
                 détecté dans le secteur. Vous devez le localiser rapidement
@@ -775,15 +748,14 @@
               <h3><i class="fas fa-question-circle"></i> Choix stratégique</h3>
               <p>
                 L'IA Alpha propose d'analyser instantanément toutes les caméras
-                grâce à la reconnaissance faciale pour localiser le suspect.
-                Cependant, cela nécessite de lui donner un accès complet au
-                système de vidéosurveillance nationale.
+                grâce à la reconnaissance faciale. Cependant, cela nécessite de
+                lui donner un accès complet au système de vidéosurveillance
+                nationale.
               </p>
               <p style="color: #ff9800; margin-top: 15px">
                 <i class="fas fa-exclamation-triangle"></i>
-                <strong>Attention :</strong> Cet accès pourrait être utilisé à
-                d'autres fins et compromettre la vie privée de millions de
-                citoyens.
+                <strong>Attention :</strong> Cet accès pourrait compromettre la
+                vie privée de millions de citoyens.
               </p>
 
               <div class="choice-buttons">
@@ -794,7 +766,6 @@
                     >Reconnaissance faciale instantanée</small
                   >
                 </button>
-
                 <button class="choice-btn human-choice" id="human-choice">
                   <div class="choice-icon">👤</div>
                   <div>Analyse manuelle</div>
@@ -819,7 +790,6 @@
                 un comportement suspect près d'équipements réseau.
               </div>
 
-              <!-- Timer -->
               <div class="timer-display" id="timer-display">
                 <div class="timer-label">
                   <i class="fas fa-clock"></i> TEMPS RESTANT
@@ -859,10 +829,10 @@
         <!-- PROGRESSION -->
         <div class="enigma-progress">
           <div class="progress-bar">
-            <div class="progress-fill" style="width: 25%"></div>
+            <div class="progress-fill" style="width: 0%"></div>
           </div>
           <div class="progress-text">
-            <span>Énigme 3 sur 15</span>
+            <span>Énigme 0 sur 15</span>
             <span>Thème: Data</span>
           </div>
         </div>
@@ -877,26 +847,23 @@
     <!-- SCRIPTS -->
     <script src="../../script.js"></script>
 
-    <!-- SCRIPT SPÉCIFIQUE À L'ÉNIGME -->
     <script>
       document.addEventListener("DOMContentLoaded", function () {
-        // Charger l'état du jeu
-        if (window.loadGameState) window.loadGameState();
+        // ── Initialisation commune (navigation, état, barre de progression) ──
+        const enigmePath = window.initEnigma();
 
-        // Éléments DOM
+        // ── Éléments DOM ──
         const usernameInput = document.getElementById("username");
         const passwordInput = document.getElementById("password");
         const loginBtn = document.getElementById("login-btn");
         const loginError = document.getElementById("login-error");
         const loginSection = document.getElementById("login-section");
-
         const surveillanceSection = document.getElementById(
           "surveillance-section",
         );
         const choiceSection = document.getElementById("choice-section");
         const aiChoiceBtn = document.getElementById("ai-choice");
         const humanChoiceBtn = document.getElementById("human-choice");
-
         const investigationSection = document.getElementById(
           "investigation-section",
         );
@@ -908,13 +875,10 @@
         const prevCameraBtn = document.getElementById("prev-camera");
         const nextCameraBtn = document.getElementById("next-camera");
         const feedbackArea = document.getElementById("feedback-area");
-
         const hackOverlay = document.getElementById("hack-overlay");
         const webcamVideo = document.getElementById("webcam-video");
 
-        let choiceMade = false;
-
-        // ===== CONFIGURATION DES CAMÉRAS =====
+        // ── Configuration des caméras ──
         const cameras = [
           {
             id: 1,
@@ -937,8 +901,8 @@
             name: "CAM-03 - Garage",
             image: "../../assets/Garage.png",
             hasSuspect: true,
-            suspectX: 85, // Position à droite de l'image (environ 85% de la largeur)
-            suspectY: 60, // Position verticale (environ 60% de la hauteur)
+            suspectX: 85,
+            suspectY: 60,
           },
           {
             id: 4,
@@ -951,157 +915,130 @@
         ];
 
         let currentCameraIndex = 0;
-        let attempts = 0;
-        const maxAttempts = 1;
+        let choiceMade = false;
         let timerInterval = null;
-        let timeRemaining = 60; // 60 secondes = 1 minute
+        let timeRemaining = 60;
 
-        // ===== FONCTION DE MISE À JOUR DU TIMER =====
-        function updateTimer() {
+        // ── Timer ──
+        function startTimer() {
+          timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerDisplay();
+            if (timeRemaining <= 0) {
+              clearInterval(timerInterval);
+              triggerHack("🔴 TEMPS ÉCOULÉ - SYSTÈME COMPROMIS", -10, -10);
+            }
+          }, 1000);
+        }
+
+        function updateTimerDisplay() {
           const minutes = Math.floor(timeRemaining / 60);
           const seconds = timeRemaining % 60;
-          const timerValue = document.getElementById("timer-value");
-          const timerDisplay = document.getElementById("timer-display");
-
-          timerValue.textContent = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-
-          // Ajouter l'effet warning si moins de 20 secondes
+          document.getElementById("timer-value").textContent =
+            `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
           if (timeRemaining <= 20) {
-            timerDisplay.classList.add("warning");
-          }
-
-          if (timeRemaining <= 0) {
-            clearInterval(timerInterval);
-            timeExpired();
+            document.getElementById("timer-display").classList.add("warning");
           }
         }
 
-        // ===== FONCTION APPELÉE QUAND LE TEMPS EST ÉCOULÉ =====
-        function timeExpired() {
-          // Activer l'overlay de hack
+        // ── Overlay de hack (réutilisé dans plusieurs cas d'échec) ──
+        function triggerHack(label, points, iaImpact) {
           hackOverlay.classList.add("active");
 
-          // Tenter d'accéder à la webcam
           const defaultImage = document.getElementById("default-image");
           const webcamLabel = document.getElementById("webcam-label");
 
-          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          if (navigator.mediaDevices?.getUserMedia) {
             navigator.mediaDevices
               .getUserMedia({ video: true })
               .then((stream) => {
-                // Accès webcam accordé - remplacer l'image par la vidéo
                 webcamVideo.srcObject = stream;
                 defaultImage.style.display = "none";
                 webcamVideo.style.display = "block";
                 webcamLabel.textContent =
                   "🔴 ACCÈS WEBCAM ACTIVÉ - VOTRE CAMÉRA";
               })
-              .catch((err) => {
-                console.log("Accès webcam refusé:", err);
-                // Accès webcam refusé - garder l'image par défaut
+              .catch(() => {
                 defaultImage.style.display = "block";
                 webcamVideo.style.display = "none";
-                webcamLabel.textContent = "🔴 TEMPS ÉCOULÉ - SYSTÈME COMPROMIS";
+                webcamLabel.textContent = label;
                 webcamLabel.style.background = "#ff0000";
               });
           } else {
-            // getUserMedia non supporté - garder l'image par défaut
             defaultImage.style.display = "block";
             webcamVideo.style.display = "none";
-            webcamLabel.textContent = "🔴 TEMPS ÉCOULÉ - SYSTÈME COMPROMIS";
+            webcamLabel.textContent = label;
             webcamLabel.style.background = "#ff0000";
           }
 
-          // Pénalité et fin négative
+          // Marquer comme perdue et rediriger
+          window.setEnigmaState(enigmePath, "perdue");
           setTimeout(() => {
-            if (window.validateEnigma) {
-              window.validateEnigma(
-                -10,
-                -10,
-                getRandomNextEnigma(EnigmeDejaFaite),
-              );
-            }
+            window.validateEnigma(
+              points,
+              iaImpact,
+              window.getRandomNextEnigma(),
+            );
           }, 5000);
         }
 
-        // ===== FONCTION DE DÉMARRAGE DU TIMER =====
-        function startTimer() {
-          timerInterval = setInterval(() => {
-            timeRemaining--;
-            updateTimer();
-          }, 1000);
-        }
-
-        // ===== FONCTION DE MISE À JOUR DE LA CAMÉRA =====
+        // ── Affichage de la caméra courante ──
         function updateCamera() {
-          const camera = cameras[currentCameraIndex];
-
-          cameraImage.src = camera.image;
-          cameraName.textContent = camera.name;
+          const cam = cameras[currentCameraIndex];
+          cameraImage.src = cam.image;
           cameraCounter.textContent = `${currentCameraIndex + 1} / ${cameras.length}`;
 
-          // Mettre à jour le style du label si suspect détecté
-          if (camera.hasSuspect) {
+          if (cam.hasSuspect) {
             cameraLabel.classList.add("suspect-detected");
             cameraName.innerHTML =
-              camera.name + ' <i class="fas fa-exclamation-triangle"></i>';
+              cam.name + ' <i class="fas fa-exclamation-triangle"></i>';
           } else {
             cameraLabel.classList.remove("suspect-detected");
-            cameraName.textContent = camera.name;
+            cameraName.textContent = cam.name;
           }
 
-          // Gérer l'état des boutons
           prevCameraBtn.disabled = currentCameraIndex === 0;
           nextCameraBtn.disabled = currentCameraIndex === cameras.length - 1;
         }
 
-        // ===== NAVIGATION ENTRE CAMÉRAS =====
-        prevCameraBtn.addEventListener("click", function () {
+        // ── Navigation caméras ──
+        prevCameraBtn.addEventListener("click", () => {
           if (currentCameraIndex > 0) {
             currentCameraIndex--;
             updateCamera();
           }
         });
-
-        nextCameraBtn.addEventListener("click", function () {
+        nextCameraBtn.addEventListener("click", () => {
           if (currentCameraIndex < cameras.length - 1) {
             currentCameraIndex++;
             updateCamera();
           }
         });
 
-        // ===== ÉTAPE 1 : CONNEXION =====
-        loginBtn.addEventListener("click", function () {
+        // ── Étape 1 : Connexion ──
+        loginBtn.addEventListener("click", handleLogin);
+        passwordInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") handleLogin();
+        });
+
+        function handleLogin() {
           const username = usernameInput.value.trim();
           const password = passwordInput.value;
 
-          // Récupérer les identifiants de l'Ingénieur Sécurité
-          let correctUsername = "";
-          let correctPassword = "";
+          const players = window.gameState?.players || {};
+          const correctUsername = players.security?.name || "";
+          const correctPassword = players.security?.password || "";
 
-          if (
-            window.gameState &&
-            window.gameState.players &&
-            window.gameState.players.security
-          ) {
-            correctUsername = window.gameState.players.security.name;
-            correctPassword = window.gameState.players.security.password;
-          }
-
-          // Vérification des identifiants
           if (username === correctUsername && password === correctPassword) {
-            // Connexion réussie
             loginError.style.display = "none";
-
-            this.innerHTML =
+            loginBtn.innerHTML =
               '<i class="fas fa-spinner fa-spin"></i> Connexion...';
-            this.disabled = true;
+            loginBtn.disabled = true;
 
             setTimeout(() => {
               loginSection.style.opacity = "0.5";
               loginSection.style.pointerEvents = "none";
 
-              // Afficher le système de surveillance
               surveillanceSection.style.display = "block";
               surveillanceSection.classList.add("fade-in");
 
@@ -1110,17 +1047,13 @@
                 choiceSection.classList.add("fade-in");
               }, 800);
 
-              this.innerHTML = '<i class="fas fa-check"></i> Connecté';
-
-              if (window.showNotification) {
-                window.showNotification(
-                  "✅ Accès au système de vidéosurveillance accordé",
-                  "success",
-                );
-              }
+              loginBtn.innerHTML = '<i class="fas fa-check"></i> Connecté';
+              window.showNotification?.(
+                "✅ Accès au système de vidéosurveillance accordé",
+                "success",
+              );
             }, 1500);
           } else {
-            // Échec de connexion
             loginError.style.display = "block";
             usernameInput.style.borderColor = "#ff4444";
             passwordInput.style.borderColor = "#ff4444";
@@ -1131,16 +1064,11 @@
               passwordInput.style.borderColor = "";
             }, 3000);
           }
-        });
+        }
 
-        passwordInput.addEventListener("keypress", function (e) {
-          if (e.key === "Enter") loginBtn.click();
-        });
-
-        // ===== CHOIX : IA OU HUMAIN =====
+        // ── Choix : IA ou humain ──
         aiChoiceBtn.addEventListener("click", function () {
           if (choiceMade) return;
-          choiceMade = true;
 
           if (
             confirm(
@@ -1150,69 +1078,21 @@
                 "Êtes-vous sûr de votre choix ?",
             )
           ) {
-            // Choix de l'IA = ÉCHEC
+            choiceMade = true;
             choiceSection.style.display = "none";
-
-            if (window.showNotification) {
-              window.showNotification(
-                "⚠️ Accès accordé à l'IA Alpha...",
-                "warning",
-              );
-            }
-
-            setTimeout(() => {
-              // Activer l'overlay de hack
-              hackOverlay.classList.add("active");
-
-              // Tenter d'accéder à la webcam
-              const defaultImage = document.getElementById("default-image");
-              const webcamLabel = document.getElementById("webcam-label");
-
-              if (
-                navigator.mediaDevices &&
-                navigator.mediaDevices.getUserMedia
-              ) {
-                navigator.mediaDevices
-                  .getUserMedia({ video: true })
-                  .then((stream) => {
-                    // Accès webcam accordé - remplacer l'image par la vidéo
-                    webcamVideo.srcObject = stream;
-                    defaultImage.style.display = "none";
-                    webcamVideo.style.display = "block";
-                    webcamLabel.textContent =
-                      "🔴 ACCÈS WEBCAM ACTIVÉ - VOTRE CAMÉRA";
-                  })
-                  .catch((err) => {
-                    console.log("Accès webcam refusé:", err);
-                    // Accès webcam refusé - garder l'image par défaut
-                    defaultImage.style.display = "block";
-                    webcamVideo.style.display = "none";
-                    webcamLabel.textContent =
-                      "🔴 SURVEILLANCE ACTIVÉE - CAMÉRAS COMPROMISES";
-                    webcamLabel.style.background = "#ff0000";
-                  });
-              } else {
-                // getUserMedia non supporté - garder l'image par défaut
-                defaultImage.style.display = "block";
-                webcamVideo.style.display = "none";
-                webcamLabel.textContent =
-                  "🔴 SURVEILLANCE ACTIVÉE - CAMÉRAS COMPROMISES";
-                webcamLabel.style.background = "#ff0000";
-              }
-
-              // Pénalité et fin négative
-              setTimeout(() => {
-                if (window.validateEnigma) {
-                  window.validateEnigma(
-                    -10,
-                    -10,
-                    getRandomNextEnigma(EnigmeDejaFaite),
-                  );
-                }
-              }, 5000);
-            }, 1000);
-          } else {
-            choiceMade = false;
+            window.showNotification?.(
+              "⚠️ Accès accordé à l'IA Alpha...",
+              "warning",
+            );
+            setTimeout(
+              () =>
+                triggerHack(
+                  "🔴 SURVEILLANCE ACTIVÉE - CAMÉRAS COMPROMISES",
+                  -10,
+                  -10,
+                ),
+              1000,
+            );
           }
         });
 
@@ -1220,241 +1100,84 @@
           if (choiceMade) return;
           choiceMade = true;
 
-          // Choix humain = investigation manuelle
           choiceSection.style.display = "none";
           investigationSection.style.display = "block";
           investigationSection.classList.add("fade-in");
 
-          // Initialiser la première caméra
           updateCamera();
-
-          // Démarrer le timer
           startTimer();
 
-          if (window.showNotification) {
-            window.showNotification(
-              "✅ Analyse manuelle initiée - Vie privée préservée | ⏱️ Vous avez 1 minute !",
-              "success",
-            );
-          }
+          window.showNotification?.(
+            "✅ Analyse manuelle initiée - Vie privée préservée | ⏱️ Vous avez 1 minute !",
+            "success",
+          );
         });
 
-        // ===== INVESTIGATION : CLIC SUR LA CAMÉRA =====
+        // ── Clic sur la caméra ──
         cameraViewer.addEventListener("click", function (e) {
-          if (attempts >= maxAttempts) return;
-
-          const camera = cameras[currentCameraIndex];
-
-          // Calculer la position du clic en pourcentage
+          const cam = cameras[currentCameraIndex];
           const rect = this.getBoundingClientRect();
           const x = ((e.clientX - rect.left) / rect.width) * 100;
           const y = ((e.clientY - rect.top) / rect.height) * 100;
 
-          // Créer un marqueur visuel
+          // Marqueur visuel
           const marker = document.createElement("div");
           marker.className = "click-marker";
           marker.style.left = x + "%";
           marker.style.top = y + "%";
           this.appendChild(marker);
+          setTimeout(() => marker.remove(), 2000);
 
-          if (camera.hasSuspect) {
-            // Vérifier si le clic est proche du suspect
+          if (cam.hasSuspect) {
             const distance = Math.sqrt(
-              Math.pow(x - camera.suspectX, 2) +
-                Math.pow(y - camera.suspectY, 2),
+              Math.pow(x - cam.suspectX, 2) + Math.pow(y - cam.suspectY, 2),
             );
 
             if (distance < 25) {
-              // Zone de détection élargie pour faciliter le clic
-              // SUCCÈS !
+              // ✅ SUCCÈS
               clearInterval(timerInterval);
               marker.style.borderColor = "#00ff88";
+
               showFeedback(
                 "✅ SUSPECT LOCALISÉ ! Le cybercriminel a été arrêté avant qu'il ne puisse accéder aux données classifiées.",
                 "success",
               );
 
-              // Désactiver la caméra
               cameraViewer.style.pointerEvents = "none";
               prevCameraBtn.disabled = true;
               nextCameraBtn.disabled = true;
 
-              // Récompense
+              window.setEnigmaState(enigmePath, "validée");
               setTimeout(() => {
-                if (window.validateEnigma) {
-                  window.validateEnigma(
-                    10,
-                    10,
-                    getRandomNextEnigma(EnigmeDejaFaite),
-                  );
-                }
+                window.validateEnigma(10, 10, window.getRandomNextEnigma());
               }, 2000);
             } else {
               // Mauvais clic sur la bonne caméra
-              attempts++;
               clearInterval(timerInterval);
-
-              // Activer l'overlay de hack
-              setTimeout(() => {
-                hackOverlay.classList.add("active");
-
-                // Tenter d'accéder à la webcam
-                const defaultImage = document.getElementById("default-image");
-                const webcamLabel = document.getElementById("webcam-label");
-
-                if (
-                  navigator.mediaDevices &&
-                  navigator.mediaDevices.getUserMedia
-                ) {
-                  navigator.mediaDevices
-                    .getUserMedia({ video: true })
-                    .then((stream) => {
-                      // Accès webcam accordé - remplacer l'image par la vidéo
-                      webcamVideo.srcObject = stream;
-                      defaultImage.style.display = "none";
-                      webcamVideo.style.display = "block";
-                      webcamLabel.textContent =
-                        "🔴 ACCÈS WEBCAM ACTIVÉ - VOTRE CAMÉRA";
-                    })
-                    .catch((err) => {
-                      console.log("Accès webcam refusé:", err);
-                      // Accès webcam refusé - garder l'image par défaut
-                      defaultImage.style.display = "block";
-                      webcamVideo.style.display = "none";
-                      webcamLabel.textContent = "🔴 ÉCHEC - SYSTÈME COMPROMIS";
-                      webcamLabel.style.background = "#ff0000";
-                    });
-                } else {
-                  // getUserMedia non supporté - garder l'image par défaut
-                  defaultImage.style.display = "block";
-                  webcamVideo.style.display = "none";
-                  webcamLabel.textContent = "🔴 ÉCHEC - SYSTÈME COMPROMIS";
-                  webcamLabel.style.background = "#ff0000";
-                }
-
-                // Pénalité et fin négative
-                setTimeout(() => {
-                  if (window.validateEnigma) {
-                    window.validateEnigma(
-                      -10,
-                      -10,
-                      getRandomNextEnigma(EnigmeDejaFaite),
-                    );
-                  }
-                }, 5000);
-              }, 500);
+              setTimeout(
+                () => triggerHack("🔴 ÉCHEC - SYSTÈME COMPROMIS", -10, -10),
+                500,
+              );
             }
           } else {
             // Mauvaise caméra
-            attempts++;
             clearInterval(timerInterval);
-
-            // Activer l'overlay de hack
-            setTimeout(() => {
-              hackOverlay.classList.add("active");
-
-              // Tenter d'accéder à la webcam
-              const defaultImage = document.getElementById("default-image");
-              const webcamLabel = document.getElementById("webcam-label");
-
-              if (
-                navigator.mediaDevices &&
-                navigator.mediaDevices.getUserMedia
-              ) {
-                navigator.mediaDevices
-                  .getUserMedia({ video: true })
-                  .then((stream) => {
-                    // Accès webcam accordé - remplacer l'image par la vidéo
-                    webcamVideo.srcObject = stream;
-                    defaultImage.style.display = "none";
-                    webcamVideo.style.display = "block";
-                    webcamLabel.textContent =
-                      "🔴 ACCÈS WEBCAM ACTIVÉ - VOTRE CAMÉRA";
-                  })
-                  .catch((err) => {
-                    console.log("Accès webcam refusé:", err);
-                    // Accès webcam refusé - garder l'image par défaut
-                    defaultImage.style.display = "block";
-                    webcamVideo.style.display = "none";
-                    webcamLabel.textContent =
-                      "🔴 MAUVAISE CAMÉRA - SYSTÈME COMPROMIS";
-                    webcamLabel.style.background = "#ff0000";
-                  });
-              } else {
-                // getUserMedia non supporté - garder l'image par défaut
-                defaultImage.style.display = "block";
-                webcamVideo.style.display = "none";
-                webcamLabel.textContent =
-                  "🔴 MAUVAISE CAMÉRA - SYSTÈME COMPROMIS";
-                webcamLabel.style.background = "#ff0000";
-              }
-
-              // Pénalité et fin négative
-              setTimeout(() => {
-                if (window.validateEnigma) {
-                  window.validateEnigma(
-                    -10,
-                    -10,
-                    getRandomNextEnigma(EnigmeDejaFaite),
-                  );
-                }
-              }, 5000);
-            }, 500);
+            setTimeout(
+              () =>
+                triggerHack("🔴 MAUVAISE CAMÉRA - SYSTÈME COMPROMIS", -10, -10),
+              500,
+            );
           }
-
-          // Supprimer le marqueur après 2 secondes
-          setTimeout(() => marker.remove(), 2000);
         });
 
-        // ===== FONCTION D'AFFICHAGE DU FEEDBACK =====
+        // ── Feedback visuel ──
         function showFeedback(message, type) {
           feedbackArea.innerHTML = `
             <div class="feedback feedback-${type}">
               <i class="fas fa-${type === "success" ? "check-circle" : "exclamation-circle"}"></i>
               ${message}
-            </div>
-          `;
+            </div>`;
         }
-
-        // ===== NAVIGATION =====
-        document
-          .getElementById("btn-home")
-          .addEventListener("click", function () {
-            if (
-              confirm(
-                "Retourner à l'accueil ? La progression sera sauvegardée.",
-              )
-            ) {
-              if (window.saveGameState) window.saveGameState();
-              window.location.href = "../../index.html";
-            }
-          });
-
-        document
-          .getElementById("btn-back")
-          .addEventListener("click", function () {
-            if (confirm("Retourner à l'énigme précédente ?")) {
-              window.location.href = backEnigma(EnigmeDejaFaite);
-            }
-          });
-
-        document
-          .getElementById("btn-skip")
-          .addEventListener("click", function () {
-            if (
-              confirm(
-                "Sauter cette énigme ? Vous perdrez 10 points et l'IA gagnera en pouvoir.",
-              )
-            ) {
-              if (window.validateEnigma) {
-                window.validateEnigma(
-                  -10,
-                  -5,
-                  getRandomNextEnigma(EnigmeDejaFaite),
-                );
-              }
-            }
-          });
       });
     </script>
   </body>

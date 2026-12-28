@@ -3,70 +3,88 @@ const BASE_JEU = new URL(".", document.currentScript.src).pathname.replace(/\/$/
 
 // ===== ÉTAT GLOBAL DU JEU =====
 const gameState = {
-  iaGoodness: 60, // % de bonté de l'IA
-  points: 0, // Points totaux
-  currentTheme: null, // Thème actuel
-  currentEnigma: null, // Énigme actuelle
-  teamCountry: null, // Pays choisi
-  players: {}, // Joueurs configurés
+  iaGoodness: 60,
+  points: 0,
+  currentTheme: null,
+  currentEnigma: null,
+  teamCountry: null,
+  players: {},
   decisiveEnigmas: {
-    // Succès/échecs des énigmes décisives
     fakeNews: null,
     data: null,
     psychology: null,
     ecology: null,
   },
-  gameStarted: false, // Si la mission a démarré
-  startTime: null, // Timestamp du début
-  elapsedTime: 0, // Temps écoulé en secondes
+  gameStarted: false,
+  startTime: null,
+  elapsedTime: 0,
 };
 
-// ===== SAUVEGARDE AUTOMATIQUE =====
+// ===== CATALOGUE COMPLET DES ÉNIGMES =====
+const ENIGMES_CATALOGUE = {
+  data: 4,
+  ecologie: 2,
+  psychologie: 6,
+  "fake-news": 3,
+};
+
+// Chemins des énigmes décisives (énigme 1 de chaque thème)
+const ENIGMES_DECISIVES = {
+  ecologie: `${BASE_JEU}/themes/ecologie/enigme1.html`,
+  "fake-news": `${BASE_JEU}/themes/fake-news/enigme1.html`,
+  psychologie: `${BASE_JEU}/themes/psychologie/enigme1.html`,
+  data: `${BASE_JEU}/themes/data/enigme1.html`,
+};
+
+const TOTAL_ENIGMES = Object.values(ENIGMES_CATALOGUE).reduce(
+  (sum, n) => sum + n,
+  0,
+);
+
+// ===== DICTIONNAIRE ET HISTORIQUE DES ÉNIGMES =====
+// { "/themes/data/enigme1.html": "non faite" | "validée" | "perdue" }
+let EnigmeDejaFaite = {};
+let historiqueEnigmes = [];
+
+// ===== SAUVEGARDE / CHARGEMENT =====
 function saveGameState() {
   const saveData = {
     state: gameState,
+    enigmes: EnigmeDejaFaite,
+    historique: historiqueEnigmes,
     timestamp: Date.now(),
-    version: "1.0",
+    version: "2.0",
   };
   localStorage.setItem("escape-game-apia", JSON.stringify(saveData));
-  console.log("⏺️ Progression sauvegardée", gameState);
 }
 
 function loadGameState() {
   const saved = localStorage.getItem("escape-game-apia");
-  if (saved) {
-    try {
-      const saveData = JSON.parse(saved);
+  if (!saved) return false;
 
-      // Remplacer complètement l'état actuel par l'état sauvegardé
-      Object.keys(gameState).forEach((key) => {
-        if (saveData.state[key] !== undefined) {
-          gameState[key] = saveData.state[key];
-        }
-      });
+  try {
+    const saveData = JSON.parse(saved);
 
-      // S'assurer que players existe (pour compatibilité)
-      if (!gameState.players) {
-        gameState.players = {};
+    Object.keys(gameState).forEach((key) => {
+      if (saveData.state[key] !== undefined) {
+        gameState[key] = saveData.state[key];
       }
+    });
 
-      updateIaBar();
-      updatePoints();
-      console.log("⏮️ Progression chargée", gameState.players);
-      return true;
-    } catch (error) {
-      console.error("❌ Erreur lors du chargement:", error);
-      return false;
-    }
+    if (!gameState.players) gameState.players = {};
+    if (saveData.enigmes) EnigmeDejaFaite = saveData.enigmes;
+    if (saveData.historique) historiqueEnigmes = saveData.historique;
+
+    updateIaBar();
+    updatePoints();
+    return true;
+  } catch (error) {
+    console.error("❌ Erreur chargement:", error);
+    return false;
   }
-  return false;
 }
 
-// ===== RÉINITIALISATION DU JEU =====
 function resetGameState() {
-  const oldState = { ...gameState };
-  console.log("🔄 Réinitialisation de l'état. Ancien état:", oldState);
-
   gameState.iaGoodness = 60;
   gameState.points = 0;
   gameState.currentTheme = null;
@@ -83,26 +101,19 @@ function resetGameState() {
   gameState.startTime = null;
   gameState.elapsedTime = 0;
 
-  // Réinitialiser aussi le dictionnaire des énigmes et l'historique
   EnigmeDejaFaite = {};
   historiqueEnigmes = [];
-  retourArriere = 0;
 
-  saveGameState();
   localStorage.removeItem("escape-game-apia");
-  console.log("✅ État du jeu réinitialisé avec succès");
-
-  return true;
 }
 
-// ===== FONCTIONS D'AFFICHAGE =====
+// ===== AFFICHAGE =====
 function updateIaBar() {
   const iaFill = document.getElementById("ia-fill");
   const iaPercent = document.getElementById("ia-percent");
 
   if (iaFill) {
     iaFill.style.width = `${gameState.iaGoodness}%`;
-
     if (gameState.iaGoodness < 40) {
       iaFill.style.background = "linear-gradient(90deg, #ff0000, #ff4500)";
     } else if (gameState.iaGoodness < 60) {
@@ -127,176 +138,339 @@ function updatePoints() {
   const pointsValue = document.getElementById("points-value");
   if (pointsValue) {
     pointsValue.textContent = gameState.points;
-
     pointsValue.style.transform = "scale(1.1)";
-    setTimeout(() => {
-      pointsValue.style.transform = "scale(1)";
-    }, 200);
+    setTimeout(() => (pointsValue.style.transform = "scale(1)"), 200);
   }
 }
 
-// ===== FONCTIONS DE MODIFICATION =====
+function showNotification(message, type = "info") {
+  const existing = document.querySelector(".game-notification");
+  if (existing) existing.remove();
+
+  const icons = {
+    success: "check-circle",
+    error: "exclamation-circle",
+    warning: "exclamation-triangle",
+    info: "info-circle",
+  };
+
+  const notification = document.createElement("div");
+  notification.className = `game-notification notification-${type}`;
+  notification.innerHTML = `
+    <div class="notification-content">
+      <i class="fas fa-${icons[type] || "info-circle"}"></i>
+      <span>${message}</span>
+    </div>`;
+  document.body.appendChild(notification);
+
+  setTimeout(() => {
+    notification.style.opacity = "1";
+    notification.style.transform = "translateY(0)";
+  }, 10);
+  setTimeout(() => {
+    notification.style.opacity = "0";
+    notification.style.transform = "translateY(-20px)";
+    setTimeout(() => notification.remove(), 300);
+  }, 3000);
+}
+
+// ===== MODIFICATION DE L'ÉTAT =====
 window.changeIa = function (value) {
-  const oldValue = gameState.iaGoodness;
+  const old = gameState.iaGoodness;
   gameState.iaGoodness = Math.max(
     0,
     Math.min(100, gameState.iaGoodness + value),
   );
-
   updateIaBar();
   saveGameState();
-
   if (Math.abs(value) >= 5) {
     showNotification(
-      `Bonté IA: ${oldValue}% → ${gameState.iaGoodness}%`,
+      `Bonté IA: ${old}% → ${gameState.iaGoodness}%`,
       value > 0 ? "success" : "error",
     );
   }
-
   return gameState.iaGoodness;
 };
 
 window.addPoints = function (points) {
-  const oldPoints = gameState.points;
+  const old = gameState.points;
   gameState.points += points;
-
   updatePoints();
   saveGameState();
-
   if (Math.abs(points) >= 5) {
     showNotification(
-      `Points: ${oldPoints} → ${gameState.points}`,
+      `Points: ${old} → ${gameState.points}`,
       points > 0 ? "success" : "warning",
     );
   }
-
   return gameState.points;
 };
 
-// ===== NAVIGATION ENTRE LES ÉNIGMES =====
-
 /**
- * Dictionnaire des énigmes visitées.
- * Structure : { "/themes/data/enigme1.html": "non faite" | "validée" | "perdue" }
- */
-let EnigmeDejaFaite = {};
-
-/**
- * Historique ordonné des énigmes visitées (pour le retour arrière).
- */
-let historiqueEnigmes = [];
-
-let retourArriere = 0;
-
-/**
- * Retourne le lien vers la prochaine énigme non visitée,
- * ou "/index.html" si 12 énigmes ont déjà été faites.
- */
-function getRandomNextEnigma(dictionnaire) {
-  const enigmas = {
-    data: 4,
-    ecologie: 2,
-    psychologie: 6,
-    "fake-news": 3,
-  };
-
-  const themes = Object.keys(enigmas);
-  const randomTheme = themes[Math.floor(Math.random() * themes.length)];
-  const maxNumber = enigmas[randomTheme];
-  const randomNumber = Math.floor(Math.random() * maxNumber) + 1;
-
-  const lienEnigme = `${BASE_JEU}/themes/${randomTheme}/enigme${randomNumber}.html`;
-
-  if (retourArriere === 0) {
-    const enigmesFaites = Object.keys(dictionnaire).length;
-
-    if (!(lienEnigme in dictionnaire)) {
-      // Nouvelle énigme : on l'ajoute avec l'état "non faite"
-      dictionnaire[lienEnigme] = "non faite";
-      historiqueEnigmes.push(lienEnigme);
-      return lienEnigme;
-    } else if (enigmesFaites >= 12) {
-      return `${BASE_JEU}/index.html`;
-    } else {
-      // Déjà visitée, on relance
-      return getRandomNextEnigma(dictionnaire);
-    }
-  } else {
-    retourArriere = 0;
-    return historiqueEnigmes[historiqueEnigmes.length - 1];
-  }
-}
-
-/**
- * Retourne le lien vers l'énigme précédente.
- */
-function backEnigma(dictionnaire) {
-  if (historiqueEnigmes.length > 1) {
-    retourArriere = 1;
-    return historiqueEnigmes[historiqueEnigmes.length - 2];
-  } else {
-    return `${BASE_JEU}/game.html`;
-  }
-}
-
-/**
- * Met à jour l'état d'une énigme dans le dictionnaire.
- * @param {string} lienEnigme - Le chemin de l'énigme (ex: window.location.pathname)
- * @param {string} etat - "validée" ou "perdue"
+ * Met à jour l'état d'une énigme et sauvegarde + rafraîchit la barre.
+ * @param {string} lienEnigme
+ * @param {"validée"|"perdue"} etat
  */
 window.setEnigmaState = function (lienEnigme, etat) {
   EnigmeDejaFaite[lienEnigme] = etat;
-  console.log(`📋 État énigme mis à jour : ${lienEnigme} → ${etat}`);
+  saveGameState();
+  window.updateProgressBar();
 };
 
-// ===== FONCTIONS POUR LES ÉNIGMES =====
+// ===== NAVIGATION ENTRE ÉNIGMES =====
+
+/** Retourne la liste de tous les chemins d'énigmes. */
+function getAllEnigmaPaths() {
+  const all = [];
+  for (const [theme, count] of Object.entries(ENIGMES_CATALOGUE)) {
+    for (let i = 1; i <= count; i++) {
+      all.push(`${BASE_JEU}/themes/${theme}/enigme${i}.html`);
+    }
+  }
+  return all;
+}
+
+/**
+ * Choisit aléatoirement une énigme parmi celles non encore réalisées.
+ * Retourne "/index.html" si toutes sont terminées.
+ */
+function getRandomNextEnigma() {
+  const all = getAllEnigmaPaths();
+  const nonFaites = all.filter(
+    (path) => !EnigmeDejaFaite[path] || EnigmeDejaFaite[path] === "non faite",
+  );
+
+  if (nonFaites.length === 0) return `${BASE_JEU}/index.html`;
+
+  const chosen = nonFaites[Math.floor(Math.random() * nonFaites.length)];
+
+  if (!EnigmeDejaFaite[chosen]) {
+    EnigmeDejaFaite[chosen] = "non faite";
+  }
+  historiqueEnigmes.push(chosen);
+  saveGameState();
+
+  return chosen;
+}
+
+/** Retourne l'énigme précédente dans l'historique. */
+function backEnigma() {
+  if (historiqueEnigmes.length > 1) {
+    return historiqueEnigmes[historiqueEnigmes.length - 2];
+  }
+  return `${BASE_JEU}/game.html`;
+}
+
+// ===== BARRE DE PROGRESSION =====
+window.updateProgressBar = function () {
+  const faites = Object.values(EnigmeDejaFaite).filter(
+    (etat) => etat === "validée" || etat === "perdue",
+  ).length;
+
+  const pourcentage = Math.min(Math.round((faites / TOTAL_ENIGMES) * 100), 100);
+
+  const progressFill = document.querySelector(".progress-fill");
+  if (progressFill) progressFill.style.width = `${pourcentage}%`;
+
+  const progressText = document.querySelector(
+    ".progress-text span:first-child",
+  );
+  if (progressText) {
+    progressText.textContent = `Énigme ${faites} sur ${TOTAL_ENIGMES}`;
+  }
+
+  // Toutes les énigmes terminées → redirection vers la fin
+  if (faites >= TOTAL_ENIGMES) {
+    const pageFin = determinerFin();
+    showNotification(
+      "🏁 Mission terminée ! Calcul du résultat final...",
+      "success",
+    );
+    setTimeout(() => (window.location.href = pageFin), 2500);
+  }
+};
+
+// ===== LOGIQUE DE FIN =====
+function determinerFin() {
+  const ia = gameState.iaGoodness;
+
+  const decisivesRatees = Object.entries(ENIGMES_DECISIVES)
+    .filter(([, lien]) => EnigmeDejaFaite[lien] === "perdue")
+    .map(([theme]) => theme);
+
+  const FINS_NEGATIVES = {
+    ecologie: `${BASE_JEU}/themes/Les_fins/fin_negative_ecologie.html`,
+    "fake-news": `${BASE_JEU}/themes/Les_fins/fin_negative_fake_news.html`,
+    psychologie: `${BASE_JEU}/themes/Les_fins/fin_negative_psycho.html`,
+    data: `${BASE_JEU}/themes/Les_fins/fin_negative_data.html`,
+  };
+  const PRIORITE = ["ecologie", "fake-news", "psychologie", "data"];
+
+  if (ia >= 70) {
+    if (decisivesRatees.length > 0)
+      return `${BASE_JEU}/themes/Les_fins/fin_inter_de_base.html`;
+    return `${BASE_JEU}/themes/Les_fins/fin_positive_de_base.html`;
+  }
+
+  if (ia < 40) {
+    for (const theme of PRIORITE) {
+      if (decisivesRatees.includes(theme)) return FINS_NEGATIVES[theme];
+    }
+    return `${BASE_JEU}/themes/Les_fins/fin_negative_de_base.html`;
+  }
+
+  // IA entre 40 et 70%
+  for (const theme of PRIORITE) {
+    if (decisivesRatees.includes(theme)) return FINS_NEGATIVES[theme];
+  }
+  return `${BASE_JEU}/themes/Les_fins/fin_inter_de_base.html`;
+}
+
+// ===== VALIDATION D'ÉNIGME =====
 window.validateEnigma = function (points, iaImpact, nextPage = null) {
   addPoints(points);
   changeIa(iaImpact);
 
-  const message =
+  const msg =
     points > 0
-      ? `✅ Énigme réussie !\n+${points} points\nIA: ${iaImpact > 0 ? "+" : ""}${iaImpact}%`
-      : `❌ Énigme échouée\n${points} points\nIA: ${iaImpact > 0 ? "+" : ""}${iaImpact}%`;
+      ? `✅ Énigme réussie ! +${points} pts | IA: ${iaImpact >= 0 ? "+" : ""}${iaImpact}%`
+      : `❌ Énigme échouée | ${points} pts | IA: ${iaImpact >= 0 ? "+" : ""}${iaImpact}%`;
 
-  showNotification(message, points > 0 ? "success" : "error");
+  showNotification(msg, points > 0 ? "success" : "error");
 
   if (nextPage) {
-    setTimeout(() => {
-      window.location.href = nextPage;
-    }, 2000);
+    setTimeout(() => (window.location.href = nextPage), 2000);
   }
 
   return { points: gameState.points, ia: gameState.iaGoodness };
 };
 
-// ===== FONCTIONS DE GESTION DU TEMPS =====
-function startGameTimer() {
-  if (!gameState.startTime) {
-    gameState.startTime = Date.now();
+// ===== INITIALISATION COMMUNE DES ÉNIGMES =====
+/**
+ * À appeler au DOMContentLoaded de chaque énigme.
+ * Centralise : chargement de l'état, enregistrement de l'énigme,
+ * barre de progression, et listeners navigation (back / home / skip).
+ *
+ * @param {string} [cheminEnigme] - Optionnel, défaut: window.location.pathname
+ * @returns {string} Le chemin de l'énigme courante
+ */
+window.initEnigma = function (cheminEnigme) {
+  const path = cheminEnigme || window.location.pathname;
+
+  loadGameState();
+
+  // Enregistrer l'énigme si absente du dictionnaire
+  if (!(path in EnigmeDejaFaite)) {
+    EnigmeDejaFaite[path] = "non faite";
+    if (!historiqueEnigmes.includes(path)) {
+      historiqueEnigmes.push(path);
+    }
+    saveGameState();
   }
 
-  const timerInterval = setInterval(() => {
+  window.updateProgressBar();
+
+  // --- Bouton Accueil ---
+  const btnHome = document.getElementById("btn-home");
+  if (btnHome) {
+    const fresh = btnHome.cloneNode(true);
+    btnHome.parentNode.replaceChild(fresh, btnHome);
+    fresh.addEventListener("click", () => {
+      if (confirm("Retourner à l'accueil ? La progression sera sauvegardée.")) {
+        saveGameState();
+        window.location.href = `${BASE_JEU}/index.html`;
+      }
+    });
+  }
+
+  // --- Bouton Retour ---
+  const btnBack = document.getElementById("btn-back");
+  if (btnBack) {
+    const fresh = btnBack.cloneNode(true);
+    btnBack.parentNode.replaceChild(fresh, btnBack);
+    fresh.addEventListener("click", () => {
+      if (confirm("Retourner à l'énigme précédente ?")) {
+        window.location.href = backEnigma();
+      }
+    });
+  }
+
+  // --- Bouton Sauter ---
+  const btnSkip = document.getElementById("btn-skip");
+  if (btnSkip) {
+    const fresh = btnSkip.cloneNode(true);
+    btnSkip.parentNode.replaceChild(fresh, btnSkip);
+    fresh.addEventListener("click", () => {
+      const etat = EnigmeDejaFaite[path] || "non faite";
+
+      if (etat === "validée" || etat === "perdue") {
+        // Déjà réalisée → sans pénalité
+        if (confirm("Passer à l'énigme suivante ?")) {
+          window.location.href = getRandomNextEnigma();
+        }
+      } else {
+        // Pas encore faite → pénalité
+        if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
+          window.addPoints(-10);
+          window.setEnigmaState(path, "perdue");
+          window.location.href = getRandomNextEnigma();
+        }
+      }
+    });
+  }
+
+  return path;
+};
+
+// ===== UTILITAIRES =====
+window.checkCredentials = function (role) {
+  if (!gameState.players)
+    return { success: false, error: "Aucun rôle configuré" };
+  const playerData = gameState.players[role];
+  if (!playerData)
+    return { success: false, error: `Rôle ${role} non configuré` };
+  if (!playerData.name || !playerData.password)
+    return { success: false, error: "Configuration incomplète" };
+  return {
+    success: true,
+    name: playerData.name,
+    password: playerData.password,
+    playerData,
+  };
+};
+
+function checkGameCompletion() {
+  if (!gameState.players) return false;
+  const configured = Object.values(gameState.players).filter(
+    (p) => p?.name && p?.password,
+  ).length;
+  return gameState.teamCountry && configured === 3;
+}
+
+// ===== TIMER =====
+function startGameTimer() {
+  if (!gameState.startTime) gameState.startTime = Date.now();
+
+  const interval = setInterval(() => {
     if (!gameState.gameStarted) {
-      clearInterval(timerInterval);
+      clearInterval(interval);
       return;
     }
-
     const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
     gameState.elapsedTime = elapsed;
 
-    const timerDisplay = document.getElementById("game-timer");
-    if (timerDisplay) {
-      const hours = Math.floor(elapsed / 3600);
-      const minutes = Math.floor((elapsed % 3600) / 60);
-      const seconds = elapsed % 60;
-
-      timerDisplay.textContent = `${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+    const display = document.getElementById("game-timer");
+    if (display) {
+      const h = Math.floor(elapsed / 3600)
+        .toString()
+        .padStart(2, "0");
+      const m = Math.floor((elapsed % 3600) / 60)
+        .toString()
+        .padStart(2, "0");
+      const s = (elapsed % 60).toString().padStart(2, "0");
+      display.textContent = `${h}:${m}:${s}`;
     }
-
-    if (elapsed % 30 === 0) {
-      saveGameState();
-    }
+    if (elapsed % 30 === 0) saveGameState();
   }, 1000);
 }
 
@@ -305,122 +479,16 @@ function startGameMission() {
   gameState.startTime = Date.now();
   startGameTimer();
   saveGameState();
-
-  console.log("🚀 Mission démarrée à", new Date().toLocaleTimeString());
 }
 
-// ===== FONCTION POUR VÉRIFIER LES IDENTIFIANTS DANS LES ÉNIGMES =====
-window.checkCredentials = function (role) {
-  if (!window.gameState) {
-    console.error("❌ gameState non défini");
-    return { success: false, error: "Erreur système" };
-  }
-
-  if (!window.gameState.players) {
-    console.error("❌ players non défini");
-    return { success: false, error: "Aucun rôle configuré" };
-  }
-
-  const playerData = window.gameState.players[role];
-  if (!playerData) {
-    console.error(`❌ Rôle ${role} non configuré`);
-    return { success: false, error: `Le rôle ${role} n'est pas configuré` };
-  }
-
-  if (!playerData.name || !playerData.password) {
-    console.error(`❌ Rôle ${role} mal configuré:`, playerData);
-    return { success: false, error: "Configuration incomplète" };
-  }
-
-  return {
-    success: true,
-    name: playerData.name,
-    password: playerData.password,
-    playerData: playerData,
-  };
-};
-
-// ===== FONCTIONS UTILITAIRES =====
-function showNotification(message, type = "info") {
-  const existing = document.querySelector(".game-notification");
-  if (existing) existing.remove();
-
-  const notification = document.createElement("div");
-  notification.className = `game-notification notification-${type}`;
-  notification.innerHTML = `
-        <div class="notification-content">
-            <i class="fas fa-${
-              type === "success"
-                ? "check-circle"
-                : type === "error"
-                  ? "exclamation-circle"
-                  : type === "warning"
-                    ? "exclamation-triangle"
-                    : "info-circle"
-            }"></i>
-            <span>${message}</span>
-        </div>
-    `;
-
-  document.body.appendChild(notification);
-
-  setTimeout(() => {
-    notification.style.opacity = "1";
-    notification.style.transform = "translateY(0)";
-  }, 10);
-
-  setTimeout(() => {
-    notification.style.opacity = "0";
-    notification.style.transform = "translateY(-20px)";
-    setTimeout(() => notification.remove(), 300);
-  }, 3000);
-}
-
-function checkGameCompletion() {
-  if (!gameState.players) return false;
-
-  const configuredRoles = Object.values(gameState.players).filter(
-    (p) => p && p.name && p.password,
-  ).length;
-
-  return gameState.teamCountry && configuredRoles === 3;
-}
-
-// ===== GESTION DE LA RÉINITIALISATION =====
-function checkForGameReset() {
-  if (
-    window.location.pathname.includes("index.html") ||
-    window.location.pathname.endsWith("/") ||
-    window.location.pathname === ""
-  ) {
-    const saved = localStorage.getItem("escape-game-apia");
-    if (saved) {
-      try {
-        const saveData = JSON.parse(saved);
-        const timeSinceLastPlay = Date.now() - saveData.timestamp;
-        const tenMinutes = 10 * 60 * 1000;
-
-        if (timeSinceLastPlay > tenMinutes) {
-          resetGameState();
-          console.log(
-            "🔄 Partie réinitialisée automatiquement (inactivité > 10min)",
-          );
-        }
-      } catch (error) {
-        console.error("Erreur lors de la vérification:", error);
-      }
-    }
-  }
-}
-
-// ===== CONTROLES VIDEO TEASER =====
+// ===== CONTRÔLES VIDÉO =====
 function initVideoControls() {
   const video = document.getElementById("teaser-video");
+  if (!video) return;
+
   const playPauseBtn = document.getElementById("play-pause");
   const muteUnmuteBtn = document.getElementById("mute-unmute");
   const fullscreenBtn = document.getElementById("fullscreen");
-
-  if (!video) return;
 
   if (playPauseBtn) {
     playPauseBtn.addEventListener("click", () => {
@@ -433,7 +501,6 @@ function initVideoControls() {
       }
     });
   }
-
   if (muteUnmuteBtn) {
     muteUnmuteBtn.addEventListener("click", () => {
       video.muted = !video.muted;
@@ -442,306 +509,109 @@ function initVideoControls() {
         : '<i class="fas fa-volume-up"></i>';
     });
   }
-
   if (fullscreenBtn) {
     fullscreenBtn.addEventListener("click", () => {
-      if (!document.fullscreenElement) {
-        video.requestFullscreen().catch((err) => {
-          console.log(`Erreur fullscreen: ${err.message}`);
-        });
-      } else {
-        document.exitFullscreen();
-      }
+      if (!document.fullscreenElement)
+        video.requestFullscreen().catch(console.error);
+      else document.exitFullscreen();
     });
   }
 
   video.addEventListener("play", () => {
     if (playPauseBtn) playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
   });
-
   video.addEventListener("pause", () => {
     if (playPauseBtn) playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
   });
-
-  video.addEventListener("waiting", () => {
-    video.style.opacity = "0.7";
-  });
-
-  video.addEventListener("canplay", () => {
-    video.style.opacity = "1";
-  });
 }
 
-// ===== INITIALISATION =====
-document.addEventListener("DOMContentLoaded", function () {
-  console.log("🎮 Initialisation du jeu...");
+// ===== RESET AUTO SI INACTIVITÉ (> 10 min sur la page d'accueil) =====
+function checkForGameReset() {
+  const isHome =
+    window.location.pathname.includes("index.html") ||
+    window.location.pathname.endsWith("/") ||
+    window.location.pathname === "";
 
+  if (!isHome) return;
+
+  const saved = localStorage.getItem("escape-game-apia");
+  if (!saved) return;
+
+  try {
+    const saveData = JSON.parse(saved);
+    if (Date.now() - saveData.timestamp > 10 * 60 * 1000) {
+      resetGameState();
+    }
+  } catch (e) {
+    console.error("Erreur vérification reset:", e);
+  }
+}
+
+// ===== INITIALISATION GLOBALE (pages non-énigme) =====
+document.addEventListener("DOMContentLoaded", function () {
   checkForGameReset();
   loadGameState();
 
   const iaFill = document.getElementById("ia-fill");
   const pointsValue = document.getElementById("points-value");
-  const btnBack = document.getElementById("btn-back");
-  const btnHome = document.getElementById("btn-home");
-  const btnSkip = document.getElementById("btn-skip");
-  const startBtn = document.getElementById("start-game");
-  const themeCards = document.querySelectorAll(".card");
-  const resetBtn = document.getElementById("reset-game");
-
   if (iaFill) updateIaBar();
   if (pointsValue) updatePoints();
 
-  // ===== BOUTON DE RÉINITIALISATION =====
+  // Bouton reset (accueil)
+  const resetBtn = document.getElementById("reset-game");
   if (resetBtn) {
-    resetBtn.addEventListener("click", function () {
+    resetBtn.addEventListener("click", () => {
       if (
         confirm(
-          "⚠️ ÊTES-VOUS SÛR DE VOULOIR RÉINITIALISER ?\n\n" +
-            "• Tous les points seront perdus\n" +
-            "• Tous les rôles configurés seront effacés\n" +
-            "• La progression des énigmes sera réinitialisée\n" +
-            "• La bonté de l'IA reviendra à 60%",
+          "⚠️ Réinitialiser la partie ?\n\n• Points perdus\n• Rôles effacés\n• Progression réinitialisée\n• Bonté IA → 60%",
         )
       ) {
         resetGameState();
-        showNotification("✅ Partie réinitialisée avec succès !", "success");
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
+        showNotification("✅ Partie réinitialisée !", "success");
+        setTimeout(() => window.location.reload(), 1000);
       }
     });
   }
 
-  // ===== NAVIGATION GÉNÉRALE =====
-  if (btnBack) {
-    btnBack.addEventListener("click", () => {
-      if (confirm("Retourner à la page précédente ?")) {
-        window.location.href = backEnigma(EnigmeDejaFaite);
-      }
-    });
-  }
-
-  if (btnHome) {
-    btnHome.addEventListener("click", () => {
-      if (confirm("Retourner à l'accueil ? La progression sera sauvegardée.")) {
-        saveGameState();
-        window.location.href = "index.html";
-      }
-    });
-  }
-
-  // ===== BOUTON SAUTER - LOGIQUE SELON L'ÉTAT DE L'ÉNIGME =====
-  if (btnSkip) {
-    btnSkip.addEventListener("click", () => {
-      const enigmeActuelle = window.location.pathname;
-      const etat = EnigmeDejaFaite[enigmeActuelle] || "non faite";
-
-      if (etat === "validée" || etat === "perdue") {
-        // Énigme déjà réalisée (réussie ou ratée) → pas de pénalité
-        if (confirm("Passer à l'énigme suivante ?")) {
-          window.location.href = getRandomNextEnigma(EnigmeDejaFaite);
-        }
-      } else {
-        // Énigme non faite → pénalité de 10 points
-        if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
-          addPoints(-10);
-          // Marquer l'énigme comme "perdue" puisqu'on la saute sans la faire
-          EnigmeDejaFaite[enigmeActuelle] = "perdue";
-          saveGameState();
-          window.location.href = getRandomNextEnigma(EnigmeDejaFaite);
-        }
-      }
-    });
-  }
-
-  // ===== DÉMARRER LE JEU (page index.html) =====
+  // Bouton démarrer (accueil)
+  const startBtn = document.getElementById("start-game");
   if (startBtn) {
     startBtn.addEventListener("click", () => {
-      if (Object.keys(gameState.players).length > 0) {
-        if (
-          confirm(
-            "Une partie est déjà en cours. Voulez-vous :\n\n" +
-              "1. Continuer la partie existante\n" +
-              "2. Recommencer une nouvelle partie",
-          )
-        ) {
-          const choice = prompt(
-            "Entrez 1 pour continuer, 2 pour recommencer :",
-          );
-          if (choice === "2") {
-            resetGameState();
-          }
-        }
-      }
-
       saveGameState();
       window.location.href = "game.html";
     });
   }
 
-  // ===== CARTES DES THÈMES (page index.html) =====
-  if (themeCards.length > 0) {
-    themeCards.forEach((card) => {
-      card.addEventListener("click", function () {
-        const theme = this.dataset.theme;
-        const themeNames = {
-          "fake-news": "Fake News & Désinformation",
-          data: "Data & Pouvoir",
-          psychologie: "Psychologie & Manipulation",
-          ecologie: "Écologie & Effondrement",
-        };
-
-        alert(
-          `Thème : ${themeNames[theme] || theme}\n\nCette fonctionnalité sera disponible pendant le jeu.`,
-        );
-      });
+  // Cartes de thèmes
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("click", function () {
+      const theme = this.dataset.theme;
+      const names = {
+        "fake-news": "Fake News & Désinformation",
+        data: "Data & Pouvoir",
+        psychologie: "Psychologie & Manipulation",
+        ecologie: "Écologie & Effondrement",
+      };
+      alert(`Thème : ${names[theme] || theme}\n\nDisponible pendant le jeu.`);
     });
-  }
+  });
 
-  // ===== TIMER AUTOMATIQUE (si jeu en cours) =====
-  if (gameState.gameStarted && gameState.startTime) {
-    startGameTimer();
-  }
+  if (gameState.gameStarted && gameState.startTime) startGameTimer();
 
-  // ===== SAUVEGARDE AUTOMATIQUE TOUTES LES 30 SECONDES =====
   setInterval(saveGameState, 30000);
-
-  // ===== INITIALISATION DES CONTRÔLES VIDÉO =====
   initVideoControls();
-
-  console.log("État du jeu actuel:", gameState);
 });
 
-// ===== BARRE DE PROGRESSION DES ÉNIGMES =====
-
-/**
- * Chemins des énigmes décisives (énigme 1 de chaque thème).
- * Utilisés pour déterminer la fin spécifique.
- */
-const ENIGMES_DECISIVES = {
-  ecologie: `${BASE_JEU}/themes/ecologie/enigme1.html`,
-  "fake-news": `${BASE_JEU}/themes/fake-news/enigme1.html`,
-  psychologie: `${BASE_JEU}/themes/psychologie/enigme1.html`,
-  data: `${BASE_JEU}/themes/data/enigme1.html`,
-};
-
-/**
- * Détermine la page de fin en fonction de :
- * - la bonté de l'IA (gameState.iaGoodness)
- * - l'état des énigmes décisives (EnigmeDejaFaite)
- */
-function determinerFin() {
-  const ia = gameState.iaGoodness;
-
-  // Identifier les énigmes décisives ratées
-  const decisivesRatees = Object.entries(ENIGMES_DECISIVES)
-    .filter(([theme, lien]) => EnigmeDejaFaite[lien] === "perdue")
-    .map(([theme]) => theme);
-
-  console.log(
-    `🏁 Fin : IA=${ia}% | Décisives ratées : [${decisivesRatees.join(", ")}]`,
-  );
-
-  // IA >= 70% : fin positive de base
-  // SAUF si une ou plusieurs décisives sont ratées → fin intermédiaire
-  if (ia >= 70) {
-    if (decisivesRatees.length > 0) {
-      return `${BASE_JEU}/themes/Les_fins/fin_inter_de_base.html`;
-    }
-    return `${BASE_JEU}/themes/Les_fins/fin_positive_de_base.html`;
-  }
-
-  // IA < 40% : fin négative
-  // Priorité des fins spécifiques : écologie > fake-news > psychologie > data
-  if (ia < 40) {
-    const priorite = ["ecologie", "fake-news", "psychologie", "data"];
-    for (const theme of priorite) {
-      if (decisivesRatees.includes(theme)) {
-        const fins = {
-          ecologie: `${BASE_JEU}/themes/Les_fins/fin_negative_ecologie.html`,
-          "fake-news": `${BASE_JEU}/themes/Les_fins/fin_negative_fake_news.html`,
-          psychologie: `${BASE_JEU}/themes/Les_fins/fin_negative_psycho.html`,
-          data: `${BASE_JEU}/themes/Les_fins/fin_negative_data.html`,
-        };
-        return fins[theme];
-      }
-    }
-    return `${BASE_JEU}/themes/Les_fins/fin_negative_de_base.html`;
-  }
-
-  // IA entre 40% et 70% : fin intermédiaire
-  // Avec éventuellement des fins spécifiques négatives si décisives ratées
-  if (decisivesRatees.length > 0) {
-    const priorite = ["ecologie", "fake-news", "psychologie", "data"];
-    for (const theme of priorite) {
-      if (decisivesRatees.includes(theme)) {
-        const fins = {
-          ecologie: `${BASE_JEU}/themes/Les_fins/fin_negative_ecologie.html`,
-          "fake-news": `${BASE_JEU}/themes/Les_fins/fin_negative_fake_news.html`,
-          psychologie: `${BASE_JEU}/themes/Les_fins/fin_negative_psycho.html`,
-          data: `${BASE_JEU}/themes/Les_fins/fin_negative_data.html`,
-        };
-        return fins[theme];
-      }
-    }
-  }
-  return `${BASE_JEU}/themes/Les_fins/fin_inter_de_base.html`;
-}
-
-/**
- * Calcule le nombre d'énigmes "faites" (validées ou perdues) dans le dictionnaire.
- * Met à jour la barre de progression et le texte associé.
- * Redirige vers la fin appropriée si toutes les énigmes sont complétées.
- * @param {number} total - Nombre total d'énigmes (par défaut 15)
- */
-window.updateProgressBar = function (total = 15) {
-  const faites = Object.values(EnigmeDejaFaite).filter(
-    (etat) => etat === "validée" || etat === "perdue",
-  ).length;
-
-  const pourcentage = Math.min(Math.round((faites / total) * 100), 100);
-
-  // Mettre à jour la barre
-  const progressFill = document.querySelector(".progress-fill");
-  if (progressFill) {
-    progressFill.style.width = `${pourcentage}%`;
-  }
-
-  // Mettre à jour le texte
-  const progressText = document.querySelector(
-    ".progress-text span:first-child",
-  );
-  if (progressText) {
-    progressText.textContent = `Énigme ${faites} sur ${total}`;
-  }
-
-  console.log(
-    `📊 Progression : ${faites}/${total} énigmes faites (${pourcentage}%)`,
-  );
-
-  // Toutes les énigmes sont faites → rediriger vers la fin
-  if (faites >= total) {
-    const pageFin = determinerFin();
-    console.log(
-      `🏁 Toutes les énigmes terminées ! Redirection vers : ${pageFin}`,
-    );
-    showNotification(
-      "🏁 Mission terminée ! Calcul du résultat final...",
-      "success",
-    );
-    setTimeout(() => {
-      window.location.href = pageFin;
-    }, 2500);
-  }
-};
-
-// ===== EXPORT POUR LES AUTRES FICHIERS JS =====
+// ===== EXPORTS GLOBAUX =====
 window.gameState = gameState;
 window.saveGameState = saveGameState;
 window.loadGameState = loadGameState;
+window.resetGameState = resetGameState;
 window.startGameMission = startGameMission;
 window.checkGameCompletion = checkGameCompletion;
-window.resetGameState = resetGameState;
 window.checkCredentials = checkCredentials;
 window.EnigmeDejaFaite = EnigmeDejaFaite;
 window.historiqueEnigmes = historiqueEnigmes;
+window.getRandomNextEnigma = getRandomNextEnigma;
+window.backEnigma = backEnigma;
+window.determinerFin = determinerFin;

@@ -14,7 +14,6 @@
       rel="stylesheet"
     />
     <style>
-      /* STYLES SPÉCIFIQUES À L'ÉNIGME */
       .login-section {
         background: rgba(40, 40, 60, 0.7);
         border-radius: 15px;
@@ -152,19 +151,15 @@
         margin-right: 20px;
         user-select: none;
       }
-
       .keyword {
         color: #569cd6;
       }
-
       .string {
         color: #ce9178;
       }
-
       .comment {
         color: #6a9955;
       }
-
       .number {
         color: #b5cea8;
       }
@@ -209,16 +204,6 @@
         display: none;
       }
 
-      .code-snippet {
-        background: #2d2d30;
-        padding: 15px;
-        border-radius: 8px;
-        margin: 15px 0;
-        border-left: 4px solid #bb86fc;
-        font-family: "Courier New", monospace;
-      }
-
-      /* ZONE DE RÉPONSE - toujours visible */
       .answer-section {
         margin-top: 40px;
         padding-top: 20px;
@@ -249,7 +234,6 @@
         box-shadow: 0 0 15px rgba(187, 134, 252, 0.5);
       }
 
-      /* BOUTON VALIDER - style du deuxième code */
       .validate-btn {
         padding: 15px 30px;
         background: linear-gradient(90deg, #ff0080, #9d4edd);
@@ -296,14 +280,17 @@
         border: 1px solid #00ff87;
         color: #00ff87;
       }
-
       .feedback-error {
         background: rgba(255, 50, 50, 0.1);
         border: 1px solid #ff3232;
         color: #ff3232;
       }
+      .feedback-warning {
+        background: rgba(255, 193, 7, 0.1);
+        border: 1px solid #ffc107;
+        color: #ffc107;
+      }
 
-      /* INDICES - toujours visibles */
       .enigma-hints {
         margin-top: 40px;
         padding: 20px;
@@ -346,7 +333,6 @@
           transform: translateY(0);
         }
       }
-
       .fade-in {
         animation: fadeIn 0.5s ease forwards;
       }
@@ -384,7 +370,6 @@
             <div id="ia-fill"></div>
           </div>
         </div>
-
         <div class="points-display">
           <h3>Points d'équipe</h3>
           <div id="points-value">0</div>
@@ -400,7 +385,7 @@
           <i class="fas fa-home"></i> Accueil
         </button>
         <button id="btn-skip" class="nav-btn">
-          <i class="fas fa-forward"></i> Sauter (-10 pts)
+          Sauter <i class="fas fa-forward"></i>
         </button>
       </div>
 
@@ -418,7 +403,7 @@
           </h2>
 
           <div class="enigma-content">
-            <!-- DESCRIPTION DE L'ÉNIGME -->
+            <!-- DESCRIPTION -->
             <div class="enigma-description">
               <h3><i class="fas fa-info-circle"></i> Contexte</h3>
               <p>
@@ -436,13 +421,13 @@
 
               <div class="enigma-warning">
                 <i class="fas fa-exclamation-triangle"></i>
-                <strong>Attention:</strong> Cette énigme montre l'importance de
+                <strong>Attention :</strong> Cette énigme montre l'importance de
                 ne pas bâcler son code. Une erreur entraînerait la divulgation
                 des informations personnelles et l'arrestation de l'équipe.
               </div>
             </div>
 
-            <!-- ÉTAPE 1 : CONNEXION FULL STACK -->
+            <!-- ÉTAPE 1 : CONNEXION -->
             <div class="login-section" id="login-section">
               <h3>
                 <i class="fas fa-sign-in-alt"></i> Étape 1 : Accès au code
@@ -466,7 +451,6 @@
                     autocomplete="off"
                   />
                 </div>
-
                 <div class="form-group">
                   <label for="password"
                     ><i class="fas fa-lock"></i> Mot de passe</label
@@ -478,11 +462,9 @@
                     autocomplete="off"
                   />
                 </div>
-
                 <button id="login-btn" class="login-btn">
                   <i class="fas fa-unlock"></i> Se connecter
                 </button>
-
                 <div class="error-message" id="login-error">
                   <i class="fas fa-times-circle"></i> Identifiants incorrects.
                   Essayez avec un autre rôle.
@@ -510,22 +492,22 @@
               </div>
 
               <div class="code-area" id="code-content">
-                <span class="line-number">1</span>
-                <span class="keyword">const</span> express =
+                <span class="line-number">1</span
+                ><span class="keyword">const</span> express =
                 <span class="keyword">require</span>(<span class="string"
                   >'express'</span
-                >); <span class="line-number">2</span>
-                <span class="keyword">const</span> app = express();
-                <span class="line-number">3</span>
-                <span class="keyword">const</span> port =
+                >); <span class="line-number">2</span
+                ><span class="keyword">const</span> app = express();
+                <span class="line-number">3</span
+                ><span class="keyword">const</span> port =
                 <span class="number">3000</span>;
                 <span class="line-number">4</span>
-                <span class="line-number">5</span>
-                <span class="comment"
+                <span class="line-number">5</span
+                ><span class="comment"
                   >// Configuration de la base de données</span
                 >
-                <span class="line-number">6</span>
-                <span class="keyword">const</span> databaseConfig = {
+                <span class="line-number">6</span
+                ><span class="keyword">const</span> databaseConfig = {
                 <span class="line-number">7</span> host:
                 <span class="string">'localhost'</span>,
                 <span class="line-number">8</span> user:
@@ -535,15 +517,15 @@
                 <span class="comment">// À changer en production</span>
                 <span class="line-number">10</span> database:
                 <span class="string">'citizen_data'</span>
-                <span class="line-number">11</span> };
+                <span class="line-number">11</span>};
                 <span class="line-number">12</span>
-                <span class="line-number">13</span>
-                <span class="comment"
+                <span class="line-number">13</span
+                ><span class="comment"
                   >// Fonction de validation du code d'accès</span
                 >
-                <span class="line-number">14</span>
-                <span class="keyword">function</span> validateAccessCode(code) {
-                <span class="line-number">15</span>
+                <span class="line-number">14</span
+                ><span class="keyword">function</span> validateAccessCode(code)
+                { <span class="line-number">15</span>
                 <span class="keyword">const</span> secretCode =
                 <span class="number">7391</span>;
                 <span class="comment">// Code temporaire</span>
@@ -556,14 +538,14 @@
                 <span class="line-number">19</span>
                 <span class="keyword">return</span>
                 <span class="keyword">false</span>;
-                <span class="line-number">20</span> }
+                <span class="line-number">20</span>}
                 <span class="line-number">21</span>
-                <span class="line-number">22</span>
-                <span class="comment"
+                <span class="line-number">22</span
+                ><span class="comment"
                   >// Gestion des données personnelles (DANGER : code
                   critique)</span
                 >
-                <span class="line-number">23</span> app.get(<span class="string"
+                <span class="line-number">23</span>app.get(<span class="string"
                   >'/api/user/:id'</span
                 >, (req, res) => { <span class="line-number">24</span>
                 <span class="keyword">const</span> userId = req.params.id;
@@ -578,20 +560,19 @@
                 <span class="line-number">27</span>
                 <span class="keyword">const</span> query =
                 <span class="string"
-                  >`SELECT * FROM users WHERE id =
-                  <span class="number">${userId}</span>`</span
+                  >`SELECT * FROM users WHERE id = ${userId}`</span
                 >; <span class="line-number">28</span>
                 <span class="comment"
                   >// Exécution directe - TRÈS DANGEREUX</span
                 >
                 <span class="line-number">29</span> executeQuery(query);
-                <span class="line-number">30</span> });
+                <span class="line-number">30</span>});
                 <span class="line-number">31</span>
-                <span class="line-number">32</span>
-                <span class="comment"
+                <span class="line-number">32</span
+                ><span class="comment"
                   >// Backdoor cachée - NE JAMAIS LAISSER EN PRODUCTION</span
                 >
-                <span class="line-number">33</span> app.get(<span class="string"
+                <span class="line-number">33</span>app.get(<span class="string"
                   >'/debug/access'</span
                 >, (req, res) => { <span class="line-number">34</span>
                 <span class="keyword">const</span> debugKey = req.query.key;
@@ -609,69 +590,68 @@
                   class="number"
                   >403</span
                 >).send(<span class="string">'Accès interdit'</span>);
-                <span class="line-number">40</span> });
+                <span class="line-number">40</span>});
                 <span class="line-number">41</span>
-                <span class="line-number">42</span>
-                <span class="comment"
+                <span class="line-number">42</span
+                ><span class="comment"
                   >// IMPORTANT : Code d'accès administrateur</span
                 >
-                <span class="line-number">43</span>
-                <span class="comment"
+                <span class="line-number">43</span
+                ><span class="comment"
                   >// ⚠️ Ce code doit être changé régulièrement</span
                 >
-                <span class="line-number">44</span>
-                <span class="comment">// Code actuel : [HIDDEN]</span>
-                <span class="line-number">45</span>
-                <span class="keyword">const</span> ADMIN_CODE =
+                <span class="line-number">44</span
+                ><span class="comment">// Code actuel : [HIDDEN]</span>
+                <span class="line-number">45</span
+                ><span class="keyword">const</span> ADMIN_CODE =
                 <span class="string">"X7F9K2P5"</span>;
                 <span class="comment">// Ne pas commit</span>
-                <span class="line-number">46</span>
-                <span class="keyword">const</span> BACKUP_CODE =
+                <span class="line-number">46</span
+                ><span class="keyword">const</span> BACKUP_CODE =
                 <span class="number">5632</span>;
                 <span class="comment">// Code de secours</span>
-                <span class="line-number">47</span>
-                <span class="keyword">const</span> EMERGENCY_OVERRIDE =
+                <span class="line-number">47</span
+                ><span class="keyword">const</span> EMERGENCY_OVERRIDE =
                 <span class="number">8910</span>;
                 <span class="comment">// Usage exceptionnel</span>
-                <span class="line-number">48</span>
-                <span class="keyword">const</span> MAINTENANCE_KEY =
+                <span class="line-number">48</span
+                ><span class="keyword">const</span> MAINTENANCE_KEY =
                 <span class="number">4173</span>;
                 <span class="comment">// Pour maintenance système</span>
                 <span class="line-number">49</span>
-                <span class="line-number">50</span>
-                <span class="comment"
+                <span class="line-number">50</span
+                ><span class="comment"
                   >// NE PAS SUPPRIMER : Code de test intégration</span
                 >
-                <span class="line-number">51</span>
-                <span class="comment"
+                <span class="line-number">51</span
+                ><span class="comment"
                   >// Test ID: 2048 | Valid until: 2024-12-31</span
                 >
-                <span class="line-number">52</span>
-                <span class="keyword">const</span> TEST_ACCESS_CODE =
+                <span class="line-number">52</span
+                ><span class="keyword">const</span> TEST_ACCESS_CODE =
                 <span class="number">7392</span>;
                 <span class="comment">// Similaire au secretCode</span>
                 <span class="line-number">53</span>
-                <span class="line-number">54</span>
-                <span class="comment">// DÉBUT DU CODE CACHÉ</span>
-                <span class="line-number">55</span>
-                <span class="comment">// Le vrai code d'accès est :</span>
-                <span class="line-number">56</span>
-                <span class="keyword">const</span> REAL_SECRET_CODE =
+                <span class="line-number">54</span
+                ><span class="comment">// DÉBUT DU CODE CACHÉ</span>
+                <span class="line-number">55</span
+                ><span class="comment">// Le vrai code d'accès est :</span>
+                <span class="line-number">56</span
+                ><span class="keyword">const</span> REAL_SECRET_CODE =
                 <span class="number">4173</span>;
                 <span class="comment">// À trouver</span>
-                <span class="line-number">57</span>
-                <span class="comment">// FIN DU CODE CACHÉ</span>
+                <span class="line-number">57</span
+                ><span class="comment">// FIN DU CODE CACHÉ</span>
                 <span class="line-number">58</span>
-                <span class="line-number">59</span> app.listen(port, () => {
+                <span class="line-number">59</span>app.listen(port, () => {
                 <span class="line-number">60</span> console.log(<span
                   class="string"
-                  >`Serveur démarré sur le port
-                  <span class="number">${port}</span>`</span
-                >); <span class="line-number">61</span> });
+                  >`Serveur démarré sur le port ${port}`</span
+                >); <span class="line-number">61</span>});
               </div>
             </div>
 
-            <!-- INDICES DE CONSEIL - toujours visible -->
+            <!-- CONSEIL (affiché après connexion) -->
             <div class="hint" id="hint-section">
               <h4><i class="fas fa-lightbulb"></i> Conseil d'analyse</h4>
               <p>
@@ -680,6 +660,7 @@
               </p>
             </div>
 
+            <!-- VULNÉRABILITÉ (affiché après connexion) -->
             <div class="vulnerability" id="vulnerability-section">
               <h4><i class="fas fa-bug"></i> Vulnérabilité détectée</h4>
               <p>
@@ -696,10 +677,9 @@
               </p>
             </div>
 
-            <!-- ZONE DE RÉPONSE - toujours visible -->
+            <!-- ZONE DE RÉPONSE -->
             <div class="answer-section" id="answer-section">
               <h3><i class="fas fa-key"></i> Entrez le code secret trouvé</h3>
-
               <div class="answer-form">
                 <input
                   type="text"
@@ -711,14 +691,11 @@
                   <i class="fas fa-paper-plane"></i> Valider le code
                 </button>
               </div>
-
-              <div class="response-feedback" id="feedback-area">
-                <!-- Feedback apparaîtra ici -->
-              </div>
+              <div class="response-feedback" id="feedback-area"></div>
             </div>
 
-            <!-- INDICES - toujours visibles -->
-            <div class="enigma-hints" id="hints-section">
+            <!-- INDICES -->
+            <div class="enigma-hints">
               <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
               <button class="hint-btn" data-hint="1">
                 <i class="fas fa-eye"></i> Indice 1 (-2 pts)
@@ -734,10 +711,10 @@
         <!-- PROGRESSION -->
         <div class="enigma-progress">
           <div class="progress-bar">
-            <div class="progress-fill" style="width: 16%"></div>
+            <div class="progress-fill" style="width: 0%"></div>
           </div>
           <div class="progress-text">
-            <span>Énigme 2 sur 15</span>
+            <span>Énigme 0 sur 15</span>
             <span>Thème: Data</span>
           </div>
         </div>
@@ -752,80 +729,63 @@
     <!-- SCRIPTS -->
     <script src="../../script.js"></script>
 
-    <!-- SCRIPT SPÉCIFIQUE À L'ÉNIGME -->
     <script>
-      // ===== LOGIQUE SPÉCIFIQUE À L'ÉNIGME =====
       document.addEventListener("DOMContentLoaded", function () {
-        // Charger l'état du jeu
-        if (window.loadGameState) window.loadGameState();
+        // ── Initialisation commune (navigation, état, barre de progression) ──
+        const enigmePath = window.initEnigma();
 
-        // Éléments DOM
+        // ── Éléments DOM spécifiques ──
         const usernameInput = document.getElementById("username");
         const passwordInput = document.getElementById("password");
         const loginBtn = document.getElementById("login-btn");
         const loginError = document.getElementById("login-error");
         const loginSection = document.getElementById("login-section");
-
         const codeEditorSection = document.getElementById(
           "code-editor-section",
         );
-        const codeContent = document.getElementById("code-content");
         const secretCodeInput = document.getElementById("secret-code");
         const validateBtn = document.getElementById("validate-code");
         const feedbackArea = document.getElementById("feedback-area");
         const findNumberBtn = document.getElementById("find-number");
         const searchBox = document.getElementById("search-box");
-
         const hintSection = document.getElementById("hint-section");
         const vulnerabilitySection = document.getElementById(
           "vulnerability-section",
         );
-        const answerSection = document.getElementById("answer-section");
-        const hintsSection = document.getElementById("hints-section");
-        const hintButtons = document.querySelectorAll(".hint-btn");
         const hintContent = document.getElementById("hint-content");
+        const codeContent = document.getElementById("code-content");
 
-        // Code correct (selon le code source - ligne 56)
         const CORRECT_CODE = "4173";
+        let attempts = 0;
 
-        // ===== ÉTAPE 1 : CONNEXION FULL STACK =====
-        loginBtn.addEventListener("click", function () {
+        // ── Étape 1 : Connexion Full Stack ──
+        loginBtn.addEventListener("click", handleLogin);
+        passwordInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") handleLogin();
+        });
+
+        function handleLogin() {
           const username = usernameInput.value.trim();
           const password = passwordInput.value;
 
-          // Récupérer les identifiants de l'Ingénieur Full Stack depuis gameState
-          let correctUsername = "";
-          let correctPassword = "";
+          // Récupérer les identifiants depuis gameState
+          const players = window.gameState?.players || {};
+          const correctUsername = players.fullstack?.name || "";
+          const correctPassword = players.fullstack?.password || "";
 
-          if (
-            window.gameState &&
-            window.gameState.players &&
-            window.gameState.players.fullstack
-          ) {
-            correctUsername = window.gameState.players.fullstack.name;
-            correctPassword = window.gameState.players.fullstack.password;
-          }
-
-          // Vérification des identifiants
           if (username === correctUsername && password === correctPassword) {
-            // Connexion réussie
             loginError.style.display = "none";
-
-            // Animation de connexion
-            this.innerHTML =
+            loginBtn.innerHTML =
               '<i class="fas fa-spinner fa-spin"></i> Connexion...';
-            this.disabled = true;
+            loginBtn.disabled = true;
 
             setTimeout(() => {
-              // Cacher la section login
               loginSection.style.opacity = "0.5";
               loginSection.style.pointerEvents = "none";
 
-              // Afficher l'éditeur de code
               codeEditorSection.style.display = "block";
               codeEditorSection.classList.add("fade-in");
 
-              // Afficher le conseil et la vulnérabilité une fois connecté
               setTimeout(() => {
                 hintSection.style.display = "block";
                 hintSection.classList.add("fade-in");
@@ -833,145 +793,115 @@
                 vulnerabilitySection.classList.add("fade-in");
               }, 500);
 
-              this.innerHTML = '<i class="fas fa-check"></i> Connecté';
-
-              // Notification
-              if (window.showNotification) {
-                window.showNotification(
-                  "✅ Accès au code source accordé",
-                  "success",
-                );
-              }
+              loginBtn.innerHTML = '<i class="fas fa-check"></i> Connecté';
+              window.showNotification?.(
+                "✅ Accès au code source accordé",
+                "success",
+              );
             }, 1500);
           } else {
-            // Échec de connexion
             loginError.style.display = "block";
             usernameInput.style.borderColor = "#ff4444";
             passwordInput.style.borderColor = "#ff4444";
 
-            // Réinitialiser après 3 secondes
             setTimeout(() => {
               loginError.style.display = "none";
               usernameInput.style.borderColor = "";
               passwordInput.style.borderColor = "";
             }, 3000);
           }
+        }
+
+        // ── Recherche dans le code ──
+        findNumberBtn.addEventListener("click", handleSearch);
+        searchBox.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") handleSearch();
         });
 
-        // Connexion avec Entrée
-        passwordInput.addEventListener("keypress", function (e) {
-          if (e.key === "Enter") {
-            loginBtn.click();
-          }
-        });
+        function handleSearch() {
+          const term = searchBox.value.trim();
+          if (!term) return;
 
-        // ===== FONCTION DE RECHERCHE DANS LE CODE =====
-        findNumberBtn.addEventListener("click", function () {
-          const searchTerm = searchBox.value.trim();
-          if (!searchTerm) return;
+          // Retirer les anciens surlignages
+          codeContent
+            .querySelectorAll(".highlight-line")
+            .forEach((el) => el.classList.remove("highlight-line"));
 
-          const codeText = codeContent.textContent;
-          const lines = codeText.split("\n");
-
-          // Effacer les anciennes surlignages
-          document.querySelectorAll(".highlight-line").forEach((el) => {
-            el.classList.remove("highlight-line");
-          });
-
-          // Chercher le terme
+          // Chercher dans le texte brut ligne par ligne
+          const lines = codeContent.innerHTML.split("\n");
           let found = false;
-          lines.forEach((line, index) => {
-            if (line.toLowerCase().includes(searchTerm.toLowerCase())) {
-              // Trouver la ligne correspondante dans le DOM
-              const lineElements = codeContent.querySelectorAll("span");
-              for (let i = 0; i < lineElements.length; i++) {
-                if (
-                  lineElements[i].textContent.includes((index + 1).toString())
-                ) {
-                  const lineContainer = lineElements[i].parentNode;
-                  if (lineContainer) {
-                    lineContainer.classList.add("highlight-line");
-                    found = true;
 
-                    lineContainer.scrollIntoView({
-                      behavior: "smooth",
-                      block: "center",
-                    });
-                  }
-                  break;
+          lines.forEach((line) => {
+            if (line.toLowerCase().includes(term.toLowerCase())) {
+              // Créer un élément temporaire pour parser la ligne
+              const temp = document.createElement("div");
+              temp.innerHTML = line;
+              const text = temp.textContent;
+
+              // Chercher le span de numéro de ligne correspondant
+              codeContent.querySelectorAll(".line-number").forEach((numEl) => {
+                const parent = numEl.parentElement || codeContent;
+                if (
+                  parent.textContent
+                    .toLowerCase()
+                    .includes(term.toLowerCase()) &&
+                  !parent.classList.contains("highlight-line")
+                ) {
+                  parent.classList.add("highlight-line");
+                  parent.scrollIntoView({
+                    behavior: "smooth",
+                    block: "center",
+                  });
+                  found = true;
                 }
-              }
+              });
             }
           });
 
-          if (found) {
-            showFeedback(
-              `Terme "${searchTerm}" trouvé ! La ligne est surlignée.`,
-              "success",
-            );
-          } else {
-            showFeedback(`Terme "${searchTerm}" non trouvé.`, "error");
-          }
-        });
+          showFeedback(
+            found
+              ? `Terme "${term}" trouvé ! La ligne est surlignée.`
+              : `Terme "${term}" non trouvé.`,
+            found ? "success" : "error",
+          );
+        }
 
-        // Recherche avec Entrée
-        searchBox.addEventListener("keypress", function (e) {
-          if (e.key === "Enter") {
-            findNumberBtn.click();
-          }
-        });
-
-        // Activer le bouton uniquement si quelque chose est écrit
+        // ── Activer le bouton dès qu'une valeur est saisie ──
         secretCodeInput.addEventListener("input", function () {
           validateBtn.disabled = this.value.trim() === "";
         });
 
-        // ===== VALIDATION DU CODE SECRET =====
+        // ── Validation du code secret ──
         validateBtn.addEventListener("click", validateCode);
-
-        // Validation avec Entrée
-        secretCodeInput.addEventListener("keypress", function (e) {
-          if (e.key === "Enter" && !validateBtn.disabled) {
-            validateCode();
-          }
+        secretCodeInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter" && !validateBtn.disabled) validateCode();
         });
 
         function validateCode() {
           const userCode = secretCodeInput.value.trim();
 
           if (userCode === CORRECT_CODE) {
-            // SUCCÈS
             showFeedback(
               "✅ Code correct ! Vous avez trouvé le code secret sans utiliser l'IA.",
               "success",
             );
-
-            if (window.validateEnigma) {
-              window.validateEnigma(
-                10,
-                10,
-                getRandomNextEnigma(EnigmeDejaFaite),
-              );
-            } else {
-              setTimeout(() => {
-                window.location.href = getRandomNextEnigma(EnigmeDejaFaite);
-              }, 2000);
-            }
+            // Marquer comme validée et rediriger
+            window.setEnigmaState(enigmePath, "validée");
+            window.validateEnigma(10, 10, window.getRandomNextEnigma());
           } else {
-            // ÉCHEC
+            attempts++;
             showFeedback(
-              "❌ Code incorrect. L'IA obtient l'accès aux données personnelles.",
+              `❌ Code incorrect. L'IA obtient l'accès aux données personnelles. (${attempts}/3)`,
               "error",
             );
 
-            if (window.validateEnigma) {
-              window.validateEnigma(-10, -15);
+            // Pénalité uniquement si pas encore validée
+            if (window.EnigmeDejaFaite[enigmePath] !== "validée") {
+              window.setEnigmaState(enigmePath, "perdue");
+              window.validateEnigma(-5, -5);
             }
 
-            // Bloquer après 3 essais
-            let attempts = parseInt(validateBtn.dataset.attempts || "0") + 1;
-            validateBtn.dataset.attempts = attempts;
-
+            // Blocage après 3 échecs
             if (attempts >= 3) {
               showFeedback(
                 "⚠️ 3 échecs. L'IA a maintenant accès complet aux données personnelles.",
@@ -983,45 +913,34 @@
                 '<i class="fas fa-lock"></i> Accès bloqué';
 
               setTimeout(() => {
-                if (window.showNotification) {
-                  window.showNotification(
-                    "🚨 Données personnelles divulguées → Arrestation de l'équipe",
-                    "error",
-                  );
-                }
-
+                window.showNotification?.(
+                  "🚨 Données personnelles divulguées → Arrestation de l'équipe",
+                  "error",
+                );
                 setTimeout(() => {
-                  if (window.validateEnigma) {
-                    window.validateEnigma(
-                      -20,
-                      -20,
-                      getRandomNextEnigma(EnigmeDejaFaite),
-                    );
-                  }
+                  window.validateEnigma(-20, -20, window.getRandomNextEnigma());
                 }, 3000);
               }, 2000);
             }
           }
         }
 
-        // ===== FONCTION D'AFFICHAGE DU FEEDBACK =====
+        // ── Feedback visuel ──
         function showFeedback(message, type) {
+          const iconMap = {
+            success: "check-circle",
+            warning: "exclamation-triangle",
+            error: "exclamation-circle",
+          };
           feedbackArea.innerHTML = `
-                    <div class="feedback feedback-${type}">
-                        <i class="fas fa-${
-                          type === "success"
-                            ? "check-circle"
-                            : type === "warning"
-                              ? "exclamation-triangle"
-                              : "exclamation-circle"
-                        }"></i>
-                        ${message}
-                    </div>
-                `;
+            <div class="feedback feedback-${type}">
+              <i class="fas fa-${iconMap[type]}"></i>
+              ${message}
+            </div>`;
         }
 
-        // ===== INDICES =====
-        hintButtons.forEach((btn) => {
+        // ── Indices ──
+        document.querySelectorAll(".hint-btn").forEach((btn) => {
           btn.addEventListener("click", function () {
             const hintNumber = this.dataset.hint;
             const hintCost = hintNumber === "1" ? 2 : 5;
@@ -1031,66 +950,21 @@
                 `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
               )
             ) {
-              if (window.addPoints) {
-                window.addPoints(-hintCost);
-              }
+              window.addPoints(-hintCost);
 
               const hints = {
-                1: "Le code secret est caché dans une constante Et il est composer de 4 chiffre.",
+                1: "Le code secret est caché dans une constante. Il est composé de 4 chiffres.",
                 2: "Cherchez les commentaires qui disent 'À trouver'.",
               };
 
               hintContent.innerHTML = `
-                            <div class="hint-revealed">
-                                <strong>Indice ${hintNumber} :</strong>
-                                <p>${hints[hintNumber]}</p>
-                            </div>
-                        `;
+                <div class="hint-revealed">
+                  <strong>Indice ${hintNumber} :</strong>
+                  <p>${hints[hintNumber]}</p>
+                </div>`;
             }
           });
         });
-
-        // ===== NAVIGATION =====
-        document
-          .getElementById("btn-home")
-          .addEventListener("click", function () {
-            if (
-              confirm(
-                "Retourner à l'accueil ? La progression sera sauvegardée.",
-              )
-            ) {
-              if (window.saveGameState) window.saveGameState();
-              window.location.href = "../../index.html";
-            }
-          });
-
-        document
-          .getElementById("btn-back")
-          .addEventListener("click", function () {
-            if (confirm("Retourner à l'énigme précédente ?")) {
-              setTimeout(() => {
-                window.location.href = backEnigma(EnigmeDejaFaite);
-              }, 2000);
-            }
-          });
-
-        document
-          .getElementById("btn-skip")
-          .addEventListener("click", function () {
-            if (
-              confirm(
-                "Sauter cette énigme ? Vous perdrez 10 points et l'IA gagnera en pouvoir.",
-              )
-            ) {
-              if (window.validateEnigma) {
-                window.validateEnigma(
-                  -10,
-                  -5,
-                  getRandomNextEnigma(EnigmeDejaFaite),
-                );
-              }
-            }
-          });
       });
     </script>
   </body>
