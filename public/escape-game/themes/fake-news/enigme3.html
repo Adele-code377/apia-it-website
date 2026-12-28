@@ -771,7 +771,7 @@
           </div>
           <div class="progress-text">
             <span>Énigme 9 sur 15</span>
-            <span>Thème suivant: Data & Pouvoir</span>
+            <span>Thème: Fake news</span>
           </div>
         </div>
       </main>
@@ -1289,26 +1289,6 @@
         document.getElementById("validate-btn").disabled = true;
         document.getElementById("validate-btn").textContent =
           "Réponses validées";
-      }
-
-      // ===== SIMPLE IA BAR UPDATE (fallback if script.js not loaded) =====
-      function updateIaBar() {
-        const fill = document.getElementById("ia-fill");
-        const pct = document.getElementById("ia-percent");
-        const val = (window.gameState && window.gameState.iaGoodness) || 60;
-        if (fill) fill.style.width = val + "%";
-        if (pct) pct.textContent = val + "%";
-      }
-
-      function updatePoints() {
-        const el = document.getElementById("points-value");
-        const val = (window.gameState && window.gameState.points) || 0;
-        if (el) el.textContent = val;
-      }
-
-      if (!window.loadGameState) {
-        updateIaBar();
-        updatePoints();
       }
     </script>
     <script>

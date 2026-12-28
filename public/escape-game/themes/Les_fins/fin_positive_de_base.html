@@ -18,9 +18,9 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        height: 100vh;
+        min-height: 100vh;
         margin: 0;
-        overflow: hidden;
+        overflow-x: hidden;
         text-transform: uppercase;
       }
 
@@ -115,6 +115,25 @@
         color: black;
         box-shadow: 0 0 15px var(--neon-green);
       }
+
+      @media (max-width: 700px) {
+        .container {
+          box-sizing: border-box;
+          width: calc(100% - 20px);
+          padding: 1.5rem 1rem;
+        }
+        h1 {
+          font-size: 1.8rem;
+          letter-spacing: 2px;
+        }
+        .status-msg {
+          white-space: normal;
+          font-size: 1rem;
+        }
+        .stats {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -132,13 +151,13 @@
             ID ÉQUIPE: <span class="stat-value" id="team-id">#404-GHOST</span>
           </div>
           <div class="stat-item">
-            TEMPS FINAL: <span class="stat-value" id="final-time">42:15</span>
+            TEMPS FINAL: <span class="stat-value" id="final-time">--:--</span>
           </div>
           <div class="stat-item">
             MENACE IA: <span class="stat-value">0.00%</span>
           </div>
           <div class="stat-item">
-            SCORE DE SURVIE: <span class="stat-value" id="score">98/100</span>
+            SCORE DE SURVIE: <span class="stat-value" id="score">--/100</span>
           </div>
         </div>
 
@@ -147,9 +166,7 @@
           succès. La porte de sécurité est maintenant ouverte.
         </p>
 
-        <a href="#" class="btn-restart" onclick="location.reload()"
-          >RÉINITIALISER LA SIMULATION</a
-        >
+        <a href="../../index.html" class="btn-restart">RETOUR À L'ACCUEIL</a>
       </div>
     </div>
 
@@ -196,14 +213,29 @@
         textElement.style.transition = "width 3s steps(40, end)";
       }
 
-      // --- Génération de fausses données pour le fun ---
+      // --- Résultats réels de la partie, lus dans la sauvegarde ---
       function generateStats() {
-        // Vous pouvez passer ces valeurs via l'URL (ex: ?time=35:00)
-        const urlParams = new URLSearchParams(window.location.search);
-        const time = urlParams.get("time") || "45:00";
-        document.getElementById("final-time").innerText = time;
+        const sauvegarde = JSON.parse(
+          localStorage.getItem("escape-game-apia") || "null",
+        );
+        if (sauvegarde?.state?.startTime) {
+          const s = Math.max(
+            0,
+            Math.floor(
+              (sauvegarde.timestamp - sauvegarde.state.startTime) / 1000,
+            ),
+          );
+          const deux = (n) => String(n).padStart(2, "0");
+          const h = Math.floor(s / 3600);
+          document.getElementById("final-time").innerText =
+            (h ? h + ":" : "") + deux(Math.floor((s % 3600) / 60)) + ":" + deux(s % 60);
+        }
+        if (sauvegarde?.state) {
+          document.getElementById("score").innerText =
+            sauvegarde.state.iaGoodness + "/100";
+        }
 
-        const teamNames = ["ALPHA", "CYBER-PUNK", "NEO", "LOGIC", " Turing"];
+        const teamNames = ["ALPHA", "CYBER-PUNK", "NEO", "LOGIC", "TURING"];
         document.getElementById("team-id").innerText =
           "#" +
           teamNames[Math.floor(Math.random() * teamNames.length)] +

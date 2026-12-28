@@ -1225,6 +1225,44 @@ footer p {
   }
 }
 
+/* Énigmes sur petit écran */
+.enigma-warning strong {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .nav-buttons,
+  .enigma-header {
+    flex-wrap: wrap;
+  }
+
+  .response-form,
+  .answer-form,
+  .choice-buttons,
+  .study-header {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .response-form input,
+  .answer-form input,
+  .choice-buttons button {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  #conteneur-profils {
+    gap: 12px !important;
+  }
+
+  .carte,
+  .profil {
+    box-sizing: border-box;
+    width: 145px !important;
+    font-size: 0.9rem !important;
+  }
+}
+
 /* ===== NOTIFICATIONS ===== */
 .game-notification {
   position: fixed;

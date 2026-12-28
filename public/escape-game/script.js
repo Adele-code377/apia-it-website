@@ -218,6 +218,7 @@ window.addPoints = function (points) {
  * @param {"validée"|"perdue"} etat
  */
 window.setEnigmaState = function (lienEnigme, etat) {
+  if (departEnCours) return;
   EnigmeDejaFaite[lienEnigme] = etat;
   saveGameState();
   window.updateProgressBar();
@@ -329,7 +330,18 @@ function determinerFin() {
 }
 
 // ===== VALIDATION D'ÉNIGME =====
+// Vrai entre la réussite et le changement de page : un second clic ne doit
+// ni recompter les points ni changer le résultat.
+let departEnCours = false;
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) departEnCours = false;
+});
+
 window.validateEnigma = function (points, iaImpact, nextPage = null) {
+  if (departEnCours)
+    return { points: gameState.points, ia: gameState.iaGoodness };
+  if (nextPage) departEnCours = true;
+
   addPoints(points);
   changeIa(iaImpact);
 
@@ -417,6 +429,7 @@ window.initEnigma = function (cheminEnigme) {
     const fresh = btnSkip.cloneNode(true);
     btnSkip.parentNode.replaceChild(fresh, btnSkip);
     fresh.addEventListener("click", () => {
+      if (departEnCours) return;
       const etat = EnigmeDejaFaite[path] || "non faite";
 
       if (etat === "validée" || etat === "perdue") {

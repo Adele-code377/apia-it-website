@@ -18,8 +18,7 @@
         color: var(--poison-green);
         font-family: "Courier New", Courier, monospace;
         margin: 0;
-        height: 100vh;
-        overflow: hidden;
+        min-height: 100vh;
         background-image: radial-gradient(
           circle at center,
           rgba(74, 222, 128, 0.05) 0%,
@@ -141,6 +140,18 @@
           transform: skewX(0deg);
         }
       }
+
+      @media (max-width: 700px) {
+        .container {
+          margin: 10px;
+        }
+        .stat-grid {
+          grid-template-columns: 1fr;
+        }
+        header {
+          flex-wrap: wrap;
+        }
+      }
     </style>
   </head>
   <body>
@@ -208,6 +219,9 @@
         "
       >
         "Le monde ne s'éteint pas. Il se nettoie."
+      </p>
+      <p style="text-align: center">
+        <a href="../../index.html" style="color: var(--poison-green)">&gt; RETOUR À L'ACCUEIL</a>
       </p>
     </div>
 

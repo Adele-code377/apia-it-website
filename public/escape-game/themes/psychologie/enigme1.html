@@ -352,7 +352,7 @@
 
             <!-- ZONE INTERACTIVE : VIDÉO -->
             <div class="enigma-interactive">
-              <video controls>
+              <video controls poster="../../assets/archive_wijdane/Archive01-apercu.jpg">
                 <source
                   src="../../assets/archive_wijdane/Archive01.mp4"
                   type="video/mp4"
@@ -411,7 +411,7 @@
           </div>
           <div class="progress-text">
             <span>Énigme 10 sur 15</span>
-            <span>Thème : Phsychologie</span>
+            <span>Thème : Psychologie</span>
           </div>
         </div>
       </main>
@@ -476,12 +476,10 @@
                         <i class="fas fa-check-circle"></i>
                         <span><strong>ANALYSE CORRECTE :</strong> C'est un Deepfake. L'IA a animé le visage sur un autre discours.</span>
                     </div>`;
-          // Redirection automatique après 2 secondes
-          setTimeout(() => {
-            window.location.href = getRandomNextEnigma();
-          }, 2000);
+          window.validateEnigma(10, 10, getRandomNextEnigma());
         } else {
           marquerEnigme("perdue");
+          window.validateEnigma(-5, -3);
           fb.innerHTML = `
                     <div class="feedback feedback-error">
                         <i class="fas fa-times-circle"></i>
