@@ -1,11 +1,11 @@
-//import logo from "./logo.svg";
-//import "./App.css";
-// src/App.jsx
+// src/App.js
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { MainLayout } from "./layouts/MainLayout";
 import { HomePage } from "./pages/HomePage/HomePage";
+import { AboutPage } from "./pages/AboutPage/AboutPage";
 import { ProjectsPage } from "./pages/ProjectsPage/ProjectsPage";
 import { ContactPage } from "./pages/ContactPage/ContactPage";
+import { NotFoundPage } from "./pages/NotFoundPage/NotFoundPage";
 
 function App() {
   return (
@@ -13,8 +13,10 @@ function App() {
       <Routes>
         <Route path="/" element={<MainLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="association" element={<AboutPage />} />
           <Route path="projets" element={<ProjectsPage />} />
           <Route path="contact" element={<ContactPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
@@ -22,24 +24,3 @@ function App() {
 }
 
 export default App;
-/*
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
-}*/

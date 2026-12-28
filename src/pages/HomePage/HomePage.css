@@ -1,137 +1,147 @@
 /* src/pages/HomePage/HomePage.css */
 
-.homepage {
-  background-color: #000; /* Fond noir global comme sur l'image */
-  color: white;
-  min-height: 100vh;
+/* Missions : verbes en grand sur fond lilas */
+.missions {
+  background-color: var(--lilas);
+  color: var(--nuit);
 }
 
-/* Header avec l'image cyberpunk */
-.homepage__header {
+.missions__inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--section) var(--gutter);
+}
+
+.missions__title {
+  max-width: 18ch;
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  font-size: var(--text-title);
+}
+
+.missions__list {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  list-style: none;
+}
+
+.missions__item {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 0.75rem 3rem;
+  align-items: start;
+}
+
+.missions__verb {
+  color: var(--ultra);
+  font-size: clamp(2.5rem, 6.4vw, 5.75rem);
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 0.95;
+}
+
+.missions__subject {
+  margin-bottom: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.missions__text {
+  max-width: 60ch;
+}
+
+/* Mission 2125 */
+.alpha {
   position: relative;
-  width: 100%;
-  height: 140vh; /* Ajuste la hauteur du bandeau d'image */
   display: flex;
-  align-items: center; /* Centrage vertical */
-  justify-content: center; /* Centrage horizontal */
+  align-items: center;
+  min-height: min(46rem, 90vh);
   overflow: hidden;
+  background-color: var(--nuit);
 }
 
-/* Effet de fondu vers le noir en bas */
-.homepage__fade-overlay {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 50%; /* Le fondu commence à la moitié de l'image */
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, #000 100%);
-  z-index: 2;
-}
-
-.homepage__background-container {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.homepage__background-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: brightness(0.7);
-}
-
-/* Superposition de l'ordinateur sur l'image */
-.homepage__header-overlay {
+.alpha__image {
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 75%;
+  width: auto;
+  max-width: none;
+  height: min(94%, 50vw);
   transform: translate(-50%, -50%);
-  text-align: center;
+  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent);
+  mask-image: radial-gradient(closest-side, #000 80%, transparent);
+}
+
+.alpha__content {
+  position: relative;
   width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--section) var(--gutter);
 }
 
-.homepage__main-laptop img {
-  width: 300px; /* Taille de l'ordi central */
-  max-width: 80%;
-  filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.5));
+.alpha__title {
+  max-width: 5em;
+  margin-bottom: 1.25rem;
+  font-size: clamp(3rem, 7.5vw, 6.75rem);
+  font-stretch: 112%;
+  line-height: 0.95;
+}
+
+.alpha__text {
+  max-width: min(42ch, 42vw);
   margin-bottom: 2rem;
-  align: center;
+  font-size: 1.1875rem;
 }
 
-.homepage__main-title {
-  font-family: "Orbitron", sans-serif; /* Style futuriste */
-  font-size: 3rem;
-  letter-spacing: 0.5rem;
-  margin-top: 2rem;
-  color: #00f2ff;
-  text-shadow: 0 0 10px #00f2ff;
+.alpha__content .button {
+  margin-left: 0.5rem;
 }
 
-/* Grille des missions */
-.homepage__missions {
-  padding: 4rem 2rem;
-  max-width: 1400px;
-  margin: -50px auto 0; /* Chevauche légèrement l'image si désiré */
-  position: relative;
-  z-index: 10;
-  position: relative;
-  z-index: 3;
-  text-align: center;
+/* Quiz */
+.reflexes {
+  background-color: var(--prune);
 }
 
-.homepage__missions-grid {
+.reflexes__inner {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-  position: relative;
-  z-index: 3;
-  text-align: center;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 2.5rem 5rem;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--section) var(--gutter);
 }
 
-/* Section du bas (Association en IA) */
-.homepage__footer-info {
-  background-color: #000;
-  padding: 6rem 2rem;
-  text-align: center;
+.reflexes__title {
+  margin-bottom: 1rem;
+  font-size: var(--text-title);
 }
 
-.homepage__footer-title {
-  font-size: 3.5rem;
-  font-weight: 800;
-  margin: 0;
-  letter-spacing: 2px;
+.reflexes__text {
+  max-width: 34ch;
+  color: var(--texte-doux);
 }
 
-.homepage__footer-subtitle {
-  font-size: 2.5rem;
-  font-weight: 600;
-  margin: 0.5rem 0;
-}
-
-.homepage__footer-large-text {
-  font-size: 4rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  margin: 0;
-  line-height: 1.1;
-}
-
-/* Responsive */
-@media (max-width: 1024px) {
-  .homepage__missions-grid {
-    grid-template-columns: repeat(2, 1fr);
+@media (max-width: 860px) {
+  .missions__item,
+  .reflexes__inner {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .homepage__footer-large-text {
-    font-size: 2.5rem;
+  .alpha {
+    display: block;
   }
-}
-
-@media (max-width: 600px) {
-  .homepage__missions-grid {
-    grid-template-columns: 1fr;
+  .alpha__image {
+    position: relative;
+    top: 0;
+    left: 50%;
+    height: 24rem;
+    transform: translateX(-50%);
   }
-  .homepage__footer-title {
-    font-size: 2rem;
+  .alpha__content {
+    padding-top: 0;
+  }
+  .alpha__text {
+    max-width: 42ch;
   }
 }

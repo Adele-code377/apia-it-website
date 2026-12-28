@@ -1,16 +1,16 @@
+// src/index.js
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "./index.css";
-import App from "./App";
-import reportWebVitals from "./reportWebVitals";
 
-// Import des polices
-import "./assets/fonts/Inconsolata/inconsolata.css";
+// Polices hébergées avec le site (aucun appel à Google Fonts)
+import "@fontsource-variable/saira/wdth.css";
+import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 
-// Import des styles globaux
+// Styles globaux, avant ceux des composants
 import "./styles/variables.css";
 import "./styles/global.css";
-import "./styles/animations.css";
+
+import App from "./App";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
@@ -18,9 +18,3 @@ root.render(
     <App />
   </React.StrictMode>
 );
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
-// src/index.js

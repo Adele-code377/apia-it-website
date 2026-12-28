@@ -1,0 +1,138 @@
+/* src/components/HeroPrediction/HeroPrediction.css */
+
+.hero {
+  overflow: hidden;
+  background: linear-gradient(
+    168deg,
+    var(--ultra) 0%,
+    #4a16c4 38%,
+    var(--nuit) 88%
+  );
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(2rem, 5vh, 4rem) clamp(2rem, 6vw, 6rem);
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: clamp(2.5rem, 7vh, 5rem) var(--gutter) clamp(3rem, 8vh, 5.5rem);
+}
+
+.hero__title {
+  grid-column: 1 / -1;
+  font-size: clamp(3.1rem, 11.4vw, 10.5rem);
+  font-weight: 700;
+  font-stretch: 112%;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.hero__word {
+  display: block;
+}
+
+.hero__lead {
+  max-width: 32ch;
+  min-height: 6.2em;
+  font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+  line-height: 1.5;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  padding-left: 0.5rem;
+}
+
+.hero__demo-title {
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.hero__options {
+  display: grid;
+  gap: 0.6rem;
+}
+
+/* Chaque barre a la largeur de sa probabilité et déborde vers la droite. */
+.hero__option {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: calc(42% + var(--score) * 1.4%);
+  min-height: 3.5rem;
+  padding: 0.4rem 1.75rem;
+  color: var(--texte);
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  font-weight: 600;
+  text-align: left;
+}
+
+.hero__option::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: rgba(199, 154, 255, 0.24);
+  transform: skewX(var(--slant));
+  transform-origin: left;
+  transition: background-color var(--transition);
+  animation: hero-bar 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.hero__option:hover::before {
+  background-color: rgba(199, 154, 255, 0.42);
+}
+
+.hero__option[aria-pressed="true"] {
+  color: var(--nuit);
+}
+.hero__option[aria-pressed="true"]::before {
+  background-color: var(--lilas);
+}
+
+.hero__option-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__note {
+  max-width: 62ch;
+  margin-top: 1.25rem;
+  color: var(--texte-doux);
+  font-size: 0.9688rem;
+}
+
+@keyframes hero-bar {
+  from {
+    transform: skewX(var(--slant)) scaleX(0);
+  }
+}
+
+@media (max-width: 860px) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero__title {
+    font-size: clamp(2.4rem, 14vw, 7rem);
+  }
+  /* La démonstration suit le titre, pour le voir changer. */
+  .hero__intro {
+    order: 1;
+  }
+  .hero__option {
+    padding: 0.4rem 1.25rem;
+  }
+  .hero__lead {
+    max-width: 40ch;
+    min-height: 0;
+    margin-bottom: 1.5rem;
+  }
+}

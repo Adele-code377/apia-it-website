@@ -1,57 +1,68 @@
 // src/components/Navigation/Navigation.jsx
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { ASSOCIATION_INFO, NAVIGATION_ITEMS } from "../../utils/constants";
+import monogram from "../../assets/images/logo/monogramme-apia.png";
 import "./Navigation.css";
-import logoApia from "../../assets/images/logo/LogoApia_blanc.png";
-
-const NAVIGATION_ITEMS = [
-  { id: 1, label: "Accueil", path: "/" },
-  { id: 2, label: "Projets réalisés", path: "/projets" },
-  { id: 3, label: "Contacts", path: "/contact" },
-];
 
 export const Navigation = () => {
+  const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
+  useEffect(() => setIsOpen(false), [location]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [isOpen]);
+
   return (
-    <nav
-      className="navigation"
-      role="navigation"
-      aria-label="Navigation principale"
-    >
-      <div className="navigation__container">
-        {/* Cadre du Logo (Gauche) */}
-        <div className="navigation__left">
-          <Link to="/" className="navigation__logo-frame">
-            <img
-              src={logoApia}
-              alt="Logo APIA"
-              className="navigation__logo-img"
-            />
-          </Link>
-        </div>
+    <header className="navigation">
+      <div className="navigation__inner">
+        <Link
+          to="/"
+          className="navigation__brand"
+          aria-label={`${ASSOCIATION_INFO.name}, accueil`}
+        >
+          <img src={monogram} alt="" width="52" height="49" />
+          <span>{ASSOCIATION_INFO.name}</span>
+        </Link>
 
-        {/* Menu (Centre) */}
-        <div className="navigation__center">
-          {NAVIGATION_ITEMS.map((item) => {
-            const isActive = location.pathname === item.path;
-            return (
-              <Link
-                key={item.id}
-                to={item.path}
-                className={`navigation__item ${
-                  isActive ? "navigation__item--active" : ""
-                }`}
-                aria-current={isActive ? "page" : undefined}
-              >
-                <span className="navigation__label">{item.label}</span>
-              </Link>
-            );
-          })}
-        </div>
+        <button
+          type="button"
+          className="navigation__toggle"
+          aria-expanded={isOpen}
+          aria-controls="menu-principal"
+          onClick={() => setIsOpen((open) => !open)}
+        >
+          {isOpen ? "Fermer" : "Menu"}
+        </button>
 
-        {/* Spacer (Droite) pour équilibrer le centrage */}
-        <div className="navigation__right"></div>
+        <nav
+          id="menu-principal"
+          className={`navigation__menu ${
+            isOpen ? "navigation__menu--open" : ""
+          }`}
+          aria-label="Navigation principale"
+        >
+          {NAVIGATION_ITEMS.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end
+              className={({ isActive }) =>
+                `navigation__item ${isActive ? "navigation__item--active" : ""}`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
       </div>
-    </nav>
+    </header>
   );
 };

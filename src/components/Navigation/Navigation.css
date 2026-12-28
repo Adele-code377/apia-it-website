@@ -1,159 +1,94 @@
 /* src/components/Navigation/Navigation.css */
 
-/* ==========================================================================
-   1. STRUCTURE DE LA BARRE (CONTAINER)
-   ========================================================================== */
 .navigation {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  right: 0;
   z-index: var(--z-fixed);
-  background-color: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(15px);
-  padding: 0.75rem 2rem;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.1);
+  background-color: var(--nuit);
 }
 
-.navigation__container {
-  max-width: auto;
-  margin: 0 auto;
+.navigation__inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  max-width: var(--page-width);
+  height: var(--nav-height);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
-/* Équilibre visuel pour centrer le menu si nécessaire */
-.navigation__logo-link,
-.navigation__spacer {
-  flex: 1;
+.navigation__brand {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-stretch: 112%;
 }
 
-.navigation__spacer {
-  justify-content: flex-end;
-}
-
-/* ==========================================================================
-   2. LE LOGO (CADRE ET IMAGE)
-   ========================================================================== */
-.navigation__logo-frame {
-  width: 180px;
-  height: 70px;
-  overflow: hidden; /* Pour l'effet de zoom interne */
+.navigation__menu {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 8px;
-  position: relative;
-  transition: transform 0.3s ease;
-}
-
-.navigation__logo-img {
-  height: 160%; /* Taille augmentée pour permettre le recadrage/zoom */
-  width: auto;
-  object-fit: contain;
-  transform: scale(1.2);
-  transition: transform 0.4s ease;
-}
-
-/* Interactions Logo */
-.navigation__logo-frame:hover {
-  transform: scale(1.05); /* Légère impulsion du cadre */
-}
-
-.navigation__logo-frame:hover .navigation__logo-img {
-  transform: scale(1.35); /* Zoom interne */
-}
-
-/* ==========================================================================
-   3. NAVIGATION (LIENS)
-   ========================================================================== */
-/* Modifiez ou ajoutez ceci dans Navigation.css */
-.navigation__center {
-  display: flex;
-  align-items: center;
-  gap: 20rem; /* Augmenté de 2rem à 4rem pour plus d'espace */
-}
-
-.navigation__links {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
+  gap: 0.5rem;
 }
 
 .navigation__item {
   position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.5rem 1.2rem;
-  border-radius: var(--radius-full);
-  color: var(--text-primary);
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  isolation: isolate;
+  padding: 0.6rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 500;
 }
 
-.navigation__label {
-  font-size: var(--font-lg);
-  font-weight: 400;
-  white-space: nowrap;
-  position: relative;
-  transition: all 0.3s ease;
+.navigation__item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skewX(var(--slant));
+  transition: background-color var(--transition);
 }
-
-/* ==========================================================================
-   4. ÉTATS (HOVER & ACTIVE)
-   ========================================================================== */
-
-/* Hover global sur l'item */
-.navigation__item:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 5px 15px rgba(168, 85, 247, 0.3);
-}
-
 .navigation__item:hover::before {
-  opacity: 1; /* Assure-toi que ton ::before est défini ailleurs ou ici */
+  background-color: var(--prune);
+}
+.navigation__item--active::before,
+.navigation__item--active:hover::before {
+  background-color: var(--ultra);
 }
 
-/* État Actif */
-.navigation__item--active {
-  background: linear-gradient(
-    135deg,
-    rgba(168, 85, 247, 0.15),
-    rgba(59, 130, 246, 0.15)
-  );
-  border: 1px solid rgba(168, 85, 247, 0.3);
+.navigation__toggle {
+  display: none;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  margin-right: -0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 
-.navigation__item--active .navigation__label {
-  font-weight: 700;
-  color: rgba(168, 85, 247, 1);
-}
-
-/* ==========================================================================
-   5. RESPONSIVE
-   ========================================================================== */
-@media (max-width: 768px) {
-  .navigation {
-    padding: 0.5rem 1rem;
+@media (max-width: 760px) {
+  .navigation__toggle {
+    display: block;
   }
-
-  .navigation__container {
-    gap: 0.5rem;
+  .navigation__menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0;
+    height: calc(100dvh - var(--nav-height));
+    padding: 1.5rem var(--gutter);
+    background-color: var(--nuit);
   }
-
-  .navigation__logo-frame {
-    width: 120px; /* Réduit pour mobile */
-    height: 45px;
+  .navigation__menu--open {
+    display: flex;
   }
-
-  .navigation__links {
-    gap: 0.5rem;
-  }
-
-  .navigation__label {
-    font-size: 0.9rem;
+  .navigation__item {
+    padding: 0.9rem 1.25rem;
+    font-size: 1.75rem;
+    font-weight: 600;
   }
 }

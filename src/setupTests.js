@@ -3,3 +3,7 @@
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
 import '@testing-library/jest-dom';
+
+// jsdom ne fournit pas TextEncoder, dont React Router 7 a besoin.
+import { TextEncoder } from "util";
+global.TextEncoder = TextEncoder;
