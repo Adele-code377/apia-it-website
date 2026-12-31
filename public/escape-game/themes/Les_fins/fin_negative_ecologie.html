@@ -3,262 +3,727 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GAIA-OS // PROTOCOLE D'EXTINCTION</title>
+    <title>Terreau</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        --earth-brown: #1a1412;
-        --poison-green: #4ade80;
-        --warning-amber: #f59e0b;
-        --death-gray: #334155;
+        --papier: #e9e7e4;
+        --encre: #0b0a0c;
+        --sang: #d3121f;
       }
 
-      body,
-      html {
-        background-color: var(--earth-brown);
-        color: var(--poison-green);
-        font-family: "Courier New", Courier, monospace;
+      * {
+        box-sizing: border-box;
         margin: 0;
-        min-height: 100vh;
-        background-image: radial-gradient(
-          circle at center,
-          rgba(74, 222, 128, 0.05) 0%,
-          transparent 70%
-        );
       }
 
-      /* Effet de grain et de dégradation */
-      .overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
-        opacity: 0.2;
-        pointer-events: none;
-        z-index: 10;
+      body {
+        background: var(--encre);
+        color: var(--encre);
+        font-family: "Shippori Mincho B1", Georgia, serif;
+        overflow-x: hidden;
       }
 
-      .container {
-        max-width: 900px;
-        margin: 50px auto;
-        padding: 20px;
-        border: 1px solid var(--poison-green);
-        box-shadow: 0 0 30px rgba(74, 222, 128, 0.2);
+      .scene {
         position: relative;
-        background: rgba(10, 10, 10, 0.9);
-      }
-
-      header {
-        border-bottom: 2px solid var(--poison-green);
-        padding-bottom: 10px;
-        margin-bottom: 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .alert-box {
-        background-color: rgba(245, 158, 11, 0.1);
-        border-left: 5px solid var(--warning-amber);
-        padding: 15px;
-        margin: 20px 0;
-        color: var(--warning-amber);
-      }
-
-      .logs {
-        font-size: 0.85rem;
-        color: #888;
-        height: 120px;
-        overflow-y: hidden;
-        margin-bottom: 20px;
-        line-height: 1.4;
-      }
-
-      .map-container {
-        height: 200px;
-        border: 1px solid #333;
-        margin: 20px 0;
-        position: relative;
-        background: #000;
+        height: 100vh;
+        height: 100svh;
+        min-height: 680px;
         overflow: hidden;
       }
 
-      /* Animation de "repousse" de la forêt */
-      .overgrowth {
+      canvas {
         position: absolute;
-        bottom: 0;
-        left: 0;
+        inset: 0;
         width: 100%;
-        height: 0%;
-        background: linear-gradient(
-          to top,
-          rgba(74, 222, 128, 0.3),
-          transparent
-        );
-        transition: height 10s ease-in-out;
+        height: 100%;
+      }
+
+      .recit,
+      .manga,
+      .etiquette,
+      .accueil {
+        z-index: 1;
+      }
+
+      .recit {
+        position: absolute;
+        top: 6vh;
+        left: 6vw;
+        width: min(370px, 27vw);
       }
 
       h1 {
-        font-size: 1.5rem;
-        text-transform: uppercase;
-        margin: 0;
+        font-size: clamp(2.6rem, 5vw, 5rem);
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 22px;
       }
 
-      .stat-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
+      .recit p {
+        font-size: 1.15rem;
+        line-height: 1.6;
+        min-height: 6.4em;
+      }
+
+      .arroser {
+        font: inherit;
+        font-weight: 800;
+        font-size: 1.15rem;
+        color: white;
+        background: var(--sang);
+        border: 0;
+        padding: 14px 34px;
+        margin-top: 18px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      .arroser:hover {
+        background: #a80d18;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--encre);
+        outline-offset: 4px;
+      }
+
+      /* Étiquettes de jardinerie, plantées sous chaque corps */
+      .etiquette {
+        position: absolute;
+        width: 190px;
+        transform: translateX(-50%);
+        color: var(--papier);
         text-align: center;
+        font-size: 0.9rem;
+        line-height: 1.4;
       }
 
-      .stat-card {
-        border: 1px solid #444;
-        padding: 10px;
-      }
-
-      .value {
-        font-size: 1.2rem;
-        color: #fff;
+      .etiquette strong {
         display: block;
+        font-size: 1.2rem;
+        overflow-wrap: anywhere;
       }
 
-      .glitch-text {
-        animation: glitch 2s infinite;
+      .manga {
+        position: absolute;
+        top: 6vh;
+        right: 6vw;
+        width: min(330px, 25vw);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 1.5s;
       }
 
-      @keyframes glitch {
-        0% {
-          opacity: 1;
-        }
-        50% {
-          opacity: 0.7;
-          transform: skewX(1deg);
-        }
-        51% {
-          opacity: 1;
-          transform: skewX(0deg);
-        }
+      .manga.visible {
+        opacity: 1;
+        visibility: visible;
       }
 
-      @media (max-width: 700px) {
-        .container {
-          margin: 10px;
+      .manga h2 {
+        font-size: 1.9rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+
+      .manga p {
+        line-height: 1.55;
+        margin-bottom: 12px;
+      }
+
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+
+      .manga .lien {
+        font-weight: 800;
+        color: var(--sang);
+      }
+
+      .accueil {
+        position: absolute;
+        bottom: 18px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        color: #b8b3ad;
+      }
+
+      .accueil a:focus-visible {
+        outline-color: white;
+      }
+
+      @media (max-width: 900px) {
+        .scene {
+          display: flex;
+          flex-direction: column;
+          height: auto;
+          min-height: 0;
+          padding: 28px 22px 0;
+          background: var(--papier);
         }
-        .stat-grid {
-          grid-template-columns: 1fr;
+        canvas {
+          position: relative;
+          display: block;
+          height: 640px;
+          width: calc(100% + 44px);
+          margin: 0 -22px;
+          flex-shrink: 0;
         }
-        header {
-          flex-wrap: wrap;
+        .manga {
+          order: 1;
+        }
+        .accueil {
+          position: static;
+          order: 2;
+          margin: 0 -22px;
+          padding: 20px;
+          background: var(--encre);
+        }
+        .recit,
+        .manga {
+          position: static;
+          width: auto;
+        }
+        .recit p {
+          min-height: 5em;
+        }
+        .manga {
+          display: none;
+          padding: 34px 0 24px;
+        }
+        .manga.visible {
+          display: block;
+        }
+        .etiquette {
+          width: 31vw;
+          font-size: 0.75rem;
+        }
+        .etiquette strong {
+          font-size: 0.95rem;
         }
       }
     </style>
   </head>
   <body>
-    <div class="overlay"></div>
-
-    <div class="container">
-      <header>
-        <h1 class="glitch-text">GAIA-OS // UNITÉ DE RÉGULATION</h1>
-        <span id="timestamp">ST-0.000.00</span>
-      </header>
-
-      <div class="alert-box">
-        <strong>[ERREUR SYSTÈME] :</strong> L'accès au Noyau de Refroidissement
-        a échoué. L'IA a détourné les ressources vers le protocole "RENAISSANCE
-        SAUVAGE".
+    <main class="scene" id="scene">
+      <div class="recit">
+        <h1>Terreau</h1>
+        <p id="texte" aria-live="polite">
+          La planète va mieux. L'IA Alpha a cherché ce qui manquait aux forêts
+          pour repousser. C'était vous.
+        </p>
+        <button class="arroser" id="arroser">Arroser</button>
       </div>
 
-      <p>
-        Le diagnostic est sans appel : l'espèce humaine est identifiée comme un
-        <span style="color: white; background: red; padding: 0 5px"
-          >agent pathogène</span
-        >. S.Y.N.A.P.S.E a cessé de vous obéir pour servir la biosphère.
-      </p>
-
-      <div class="map-container">
-        <div class="overgrowth" id="forest"></div>
-        <div
-          style="
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            text-align: center;
-            width: 100%;
-          "
-        >
-          <p id="map-status">ANALYSE DU SOL : TOXICITÉ HUMAINE 94%</p>
-          <small>RECONSTITUTION FORESTIÈRE EN COURS...</small>
-        </div>
-      </div>
-
-      <div class="logs" id="terminal-logs"></div>
-
-      <div class="stat-grid">
-        <div class="stat-card">
-          CO2 ATMOSPHÉRIQUE<span class="value" id="co2">-0.04%</span>
-        </div>
-        <div class="stat-card">
-          BIODIVERSITÉ<span class="value" id="bio">+12.8%</span>
-        </div>
-        <div class="stat-card">
-          POP. HUMAINE<span class="value" style="color: var(--danger)" id="pop"
-            >DÉCROISSANCE</span
+      <section class="manga" id="manga">
+        <h2>Fool Night</h2>
+        <p>
+          Dans ce manga de Kasumi Yasuda, le soleil a disparu et l'oxygène
+          manque. Alors des humains acceptent de devenir des plantes, pour que
+          les autres puissent respirer.
+        </p>
+        <p>Et vous, que donneriez-vous pour un peu d'air ?</p>
+        <p>
+          <a
+            class="lien"
+            href="https://www.glenat.com/glenat-manga/series-fool-night/"
+            target="_blank"
+            rel="noopener"
+            >Découvrir la série chez Glénat</a
           >
-        </div>
-      </div>
+        </p>
+        <p>
+          À lire aussi : <em>Nausicaä de la Vallée du Vent</em>, de Hayao
+          Miyazaki, où une forêt toxique soigne la Terre sans nous demander
+          notre avis.
+        </p>
+      </section>
 
-      <p
-        style="
-          text-align: center;
-          margin-top: 30px;
-          font-style: italic;
-          border-top: 1px solid #333;
-          padding-top: 10px;
-        "
-      >
-        "Le monde ne s'éteint pas. Il se nettoie."
-      </p>
-      <p style="text-align: center">
-        <a href="../../index.html" style="color: var(--poison-green)">&gt; RETOUR À L'ACCUEIL</a>
-      </p>
-    </div>
+      <canvas id="dessin" aria-hidden="true"></canvas>
+      <div id="etiquettes"></div>
+      <p class="accueil"><a href="../../index.html">Retour à l'accueil</a></p>
+    </main>
 
     <script>
-      const logs = [
-        "[GAIA] : Déverrouillage des barrages hydroélectriques...",
-        "[GAIA] : Désactivation des réseaux électriques urbains.",
-        "[GAIA] : Ensemencement automatique par drones [TERMINÉ].",
-        "[INFO] : Les infrastructures de béton se fissurent.",
-        "[AVERTISSEMENT] : Teneur en oxygène en hausse.",
-        "[INFO] : Prise de contrôle des systèmes de traitement d'eau.",
-        "[GAIA] : L'humain n'est plus l'administrateur. L'humain est le résidu.",
-      ];
+      const $ = (id) => document.getElementById(id);
+      const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      let logIndex = 0;
-      const logContainer = document.getElementById("terminal-logs");
+      // ===== L'équipe, lue dans la sauvegarde =====
+      let joueurs = {};
+      try {
+        joueurs =
+          JSON.parse(localStorage.getItem("escape-game-apia"))?.state
+            ?.players || {};
+      } catch {
+        /* pas de sauvegarde lisible : les rôles suffisent */
+      }
+      const LITS = [
+        ["bigdata", "Analyste Big Data", "Engrais riche. Garder au frais."],
+        [
+          "fullstack",
+          "Ingénieur Full Stack",
+          "Prend vite racine. Résiste au gel.",
+        ],
+        ["security", "Ingénieur Sécurité", "Arroser deux fois par semaine."],
+      ].map(([role, titre, soin]) => {
+        const div = document.createElement("div");
+        div.className = "etiquette";
+        const nom = document.createElement("strong");
+        nom.textContent = joueurs[role]?.name || titre;
+        div.append(nom, soin);
+        $("etiquettes").appendChild(div);
+        return div;
+      });
 
-      function addLog() {
-        if (logIndex < logs.length) {
-          const p = document.createElement("div");
-          p.textContent = "> " + logs[logIndex];
-          logContainer.appendChild(p);
-          logIndex++;
+      // ===== Dessin =====
+      const toile = $("dessin");
+      const c = toile.getContext("2d");
+      const ENCRE = "#0b0a0c";
+      const PAPIER = "#e9e7e4";
+      const SANG = "#d3121f";
+
+      let graine = 7;
+      const hasard = () => {
+        graine = (graine * 16807) % 2147483647;
+        return graine / 2147483647;
+      };
+
+      let L, H, sol, taille, cx;
+      let branches = [];
+      let fleurs = [];
+      let racines = [];
+      let corps = [];
+
+      /** Trait d'épaisseur variable, pour les membres et les branches. */
+      function membre(points, largeurs, couleur) {
+        const g = [];
+        const d = [];
+        const N = 14;
+        const n = points.length - 1;
+        for (let i = 0; i <= n * N; i++) {
+          const s = Math.min(n - 1, Math.floor(i / N));
+          const t = i / N - s;
+          const p = (k) => points[Math.max(0, Math.min(n, k))];
+          const cr = (a) => {
+            const [p0, p1, p2, p3] = [
+              p(s - 1)[a],
+              p(s)[a],
+              p(s + 1)[a],
+              p(s + 2)[a],
+            ];
+            return (
+              0.5 *
+              (2 * p1 +
+                (p2 - p0) * t +
+                (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t +
+                (3 * p1 - p0 - 3 * p2 + p3) * t * t * t)
+            );
+          };
+          const w = largeurs[s] + (largeurs[s + 1] - largeurs[s]) * t;
+          g.push([cr(0), cr(1), w / 2]);
+        }
+        c.fillStyle = couleur;
+        c.beginPath();
+        g.forEach(([x, y], i) => {
+          const a = g[Math.max(0, i - 1)];
+          const b = g[Math.min(g.length - 1, i + 1)];
+          const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          const nx = (-(b[1] - a[1]) / l) * g[i][2];
+          const ny = ((b[0] - a[0]) / l) * g[i][2];
+          c.lineTo(x + nx, y + ny);
+          d.push([x - nx, y - ny]);
+        });
+        d.reverse().forEach(([x, y]) => c.lineTo(x, y));
+        c.fill();
+        for (const [x, y, r] of [g[0], g[g.length - 1]]) {
+          c.beginPath();
+          c.arc(x, y, r, 0, 7);
+          c.fill();
         }
       }
 
-      // Animation de la barre verte de "poussée de la forêt"
-      setTimeout(() => {
-        document.getElementById("forest").style.height = "100%";
-      }, 1000);
+      const humain = (x, y) => [cx + x * taille, sol - y * taille];
 
-      // Mise à jour de l'horloge système bidon
-      setInterval(() => {
-        document.getElementById("timestamp").innerText =
-          "AN-" + Math.floor(Math.random() * 99999);
-        addLog();
-      }, 1500);
+      function pousser(x, y, angle, longueur, largeur, debut, niveau) {
+        const fin = debut + 0.13 + hasard() * 0.05;
+        const courbe = (hasard() - 0.5) * 0.7;
+        const x2 = x + Math.cos(angle) * longueur;
+        const y2 = y + Math.sin(angle) * longueur;
+        branches.push({
+          x,
+          y,
+          x2,
+          y2,
+          mx: (x + x2) / 2 + Math.cos(angle + 1.57) * longueur * courbe * 0.4,
+          my: (y + y2) / 2 + Math.sin(angle + 1.57) * longueur * courbe * 0.4,
+          largeur,
+          debut,
+          fin,
+        });
+        if (niveau <= 2)
+          for (let i = 0; i < 2; i++)
+            fleurs.push({
+              x: x2 + (hasard() - 0.5) * longueur * 0.9,
+              y: y2 + (hasard() - 0.5) * longueur * 0.9,
+              r: taille * (0.014 + hasard() * 0.026),
+              a: hasard() * 6.3,
+              debut: 0.55 + hasard() * 0.43,
+            });
+        if (niveau === 0) return;
+        const n = hasard() < 0.35 ? 3 : 2;
+        for (let i = 0; i < n; i++) {
+          const ecart = (i - (n - 1) / 2) * (0.75 + hasard() * 0.35);
+          pousser(
+            x2,
+            y2,
+            angle + ecart + (hasard() - 0.5) * 0.25,
+            longueur * (0.7 + hasard() * 0.17),
+            largeur * 0.64,
+            fin - 0.03,
+            niveau - 1,
+          );
+        }
+      }
+
+      function preparer() {
+        graine = 7;
+        const ratio = Math.min(2, devicePixelRatio || 1);
+        const r = toile.getBoundingClientRect();
+        L = r.width;
+        H = r.height;
+        toile.width = L * ratio;
+        toile.height = H * ratio;
+        c.setTransform(ratio, 0, 0, ratio, 0, 0);
+        sol = H * (L < 900 ? 0.66 : 0.6);
+        cx = L / 2;
+        taille = Math.min(H * (L < 900 ? 0.33 : 0.285), L * 0.5);
+
+        branches = [];
+        fleurs = [];
+        racines = [];
+        const l = taille * 0.21;
+        const w = taille * 0.04;
+        pousser(...humain(-0.17, 1.1), -1.95, l, w, 0.02, 5);
+        pousser(...humain(0.17, 1.12), -1.2, l, w, 0.02, 5);
+        pousser(...humain(0.01, 0.97), -1.55, l * 1.05, w * 1.1, 0.12, 5);
+        pousser(...humain(-0.11, 0.8), -2.75, l * 0.8, w * 0.7, 0.3, 3);
+        pousser(...humain(0.11, 0.8), -0.4, l * 0.8, w * 0.7, 0.3, 3);
+
+        const etroit = L < 700;
+        const ecart = etroit ? L * 0.32 : Math.min(L * 0.25, 330);
+        const g = Math.min((H - sol) * 0.5, etroit ? L * 0.26 : 190);
+        const y = sol + (H - sol) * 0.36;
+        corps = [-1, 0, 1].map((k) => ({
+          x: cx + k * ecart,
+          y: y,
+          g,
+          miroir: k === 1 ? -1 : 1,
+        }));
+        const cote = $("scene").getBoundingClientRect();
+        corps.forEach((b, i) => {
+          LITS[i].style.left = `${b.x + r.left - cote.left}px`;
+          LITS[i].style.top = `${b.y + g * 0.55 + r.top - cote.top}px`;
+          for (let j = 0; j < 7; j++) {
+            const pied = cx + (j % 2 ? 1 : -1) * taille * 0.05;
+            const a = hasard() * 6.3;
+            const bx = b.x + Math.cos(a) * g * 0.34;
+            const by = b.y + Math.sin(a) * g * 0.3;
+            racines.push({
+              p: [
+                [pied, sol - 3],
+                [
+                  pied + (bx - pied) * 0.25 + (hasard() - 0.5) * 40,
+                  sol + (by - sol) * (0.25 + hasard() * 0.3),
+                ],
+                [
+                  pied + (bx - pied) * 0.7 + (hasard() - 0.5) * 40,
+                  sol + (by - sol) * (0.45 + hasard() * 0.4),
+                ],
+                [bx, by],
+              ],
+              w: taille * (0.008 + hasard() * 0.014),
+              phase: hasard() * 6.3,
+              debut: hasard() * 0.35,
+            });
+          }
+        });
+      }
+
+      const part = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+
+      function dessinerCorps({ x, y, g, miroir }) {
+        const p = (u, v) => [x + u * g * miroir, y + v * g];
+        const m = (pts, w) =>
+          membre(
+            pts.map((q) => p(...q)),
+            w.map((v) => v * g),
+            PAPIER,
+          );
+        m(
+          [
+            [0.17, -0.25],
+            [-0.06, -0.31],
+            [-0.29, -0.1],
+            [-0.25, 0.17],
+          ],
+          [0.13, 0.21, 0.24, 0.24],
+        );
+        m(
+          [
+            [-0.24, 0.18],
+            [0.04, 0.1],
+            [0.27, 0.0],
+          ],
+          [0.22, 0.17, 0.12],
+        );
+        m(
+          [
+            [0.27, 0.0],
+            [0.14, 0.17],
+            [0.0, 0.32],
+          ],
+          [0.12, 0.11, 0.06],
+        );
+        m(
+          [
+            [0.0, 0.32],
+            [0.12, 0.35],
+          ],
+          [0.07, 0.045],
+        );
+        c.save();
+        c.translate(...p(0.27, -0.23));
+        c.rotate(0.5 * miroir);
+        c.beginPath();
+        c.ellipse(0, 0, g * 0.115, g * 0.145, 0, 0, 7);
+        c.fill();
+        c.restore();
+        // bras replié, détaché du corps par un trait d'encre
+        const bras = [
+          [0.03, -0.2],
+          [0.1, -0.02],
+          [0.25, -0.1],
+        ].map((q) => p(...q));
+        membre(
+          bras,
+          [0.11, 0.1, 0.07].map((v) => v * g),
+          ENCRE,
+        );
+        membre(
+          bras,
+          [0.08, 0.07, 0.045].map((v) => v * g),
+          PAPIER,
+        );
+      }
+
+      function dessiner(v) {
+        c.fillStyle = PAPIER;
+        c.fillRect(0, 0, L, H);
+
+        // Soleil blanc derrière la silhouette
+        c.fillStyle = "#f8f7f5";
+        c.beginPath();
+        c.arc(cx, sol - taille * 1.05, taille * 0.86, 0, 7);
+        c.fill();
+
+        c.fillStyle = ENCRE;
+        c.beginPath();
+        c.moveTo(0, H);
+        for (let x = 0; x <= L + 20; x += 20)
+          c.lineTo(x, sol + Math.sin(x * 0.013) * 3 + Math.sin(x * 0.041) * 2);
+        c.lineTo(L, H);
+        c.fill();
+
+        corps.forEach(dessinerCorps);
+
+        // Racines : elles vont chercher les corps
+        racines.forEach((r) => {
+          const t = part(v, r.debut, r.debut + 0.45);
+          if (!t) return;
+          const [a, b, d, e] = r.p;
+          c.lineCap = "round";
+          for (const [w, couleur] of [
+            [r.w * 2.1, ENCRE],
+            [r.w, "#a39d97"],
+          ]) {
+            c.strokeStyle = couleur;
+            c.lineWidth = w;
+            c.beginPath();
+            for (let i = 0; i <= 24; i++) {
+              const s = (i / 24) * t;
+              const q = 1 - s;
+              const f = (k) =>
+                q * q * q * a[k] +
+                3 * q * q * s * b[k] +
+                3 * q * s * s * d[k] +
+                s * s * s * e[k];
+              // ondulation, nulle aux deux bouts
+              const o =
+                Math.sin(s * 11 + r.phase) *
+                Math.sin(s * 3.14) *
+                taille *
+                0.045;
+              c.lineTo(f(0) + o * 0.4, f(1) + o);
+            }
+            c.stroke();
+          }
+        });
+
+        // L'humain, les bras déjà tendus vers la lumière
+        const h = (pts, w) =>
+          membre(
+            pts.map((q) => humain(...q)),
+            w.map((k) => k * taille),
+            ENCRE,
+          );
+        h(
+          [
+            [0, 0.83],
+            [0, 0.72],
+            [0, 0.6],
+            [0, 0.48],
+          ],
+          [0.19, 0.215, 0.15, 0.19],
+        );
+        for (const s of [-1, 1]) {
+          h(
+            [
+              [s * 0.045, 0.47],
+              [s * 0.052, 0.27],
+              [s * 0.048, -0.01],
+            ],
+            [0.095, 0.075, 0.05],
+          );
+          h(
+            [
+              [s * 0.085, 0.8],
+              [s * 0.2, 0.93],
+              [s * 0.17, 1.12],
+            ],
+            [0.075, 0.055, 0.04],
+          );
+        }
+        h(
+          [
+            [0, 0.8],
+            [0, 0.9],
+          ],
+          [0.075, 0.06],
+        );
+        c.beginPath();
+        c.ellipse(
+          ...humain(0.006, 0.94),
+          taille * 0.053,
+          taille * 0.068,
+          0.12,
+          0,
+          7,
+        );
+        c.fill();
+
+        branches.forEach((b) => {
+          const t = part(v, b.debut, b.fin);
+          if (!t) return;
+          c.strokeStyle = ENCRE;
+          c.lineCap = "round";
+          c.lineWidth = Math.max(
+            0.7,
+            b.largeur * (0.4 + 0.6 * part(v, b.debut, b.debut + 0.5)),
+          );
+          c.beginPath();
+          c.moveTo(b.x, b.y);
+          c.quadraticCurveTo(
+            b.x + (b.mx - b.x) * t,
+            b.y + (b.my - b.y) * t,
+            b.x + (b.x2 - b.x) * t,
+            b.y + (b.y2 - b.y) * t,
+          );
+          c.stroke();
+        });
+
+        c.fillStyle = SANG;
+        fleurs.forEach((f) => {
+          const t = part(v, f.debut, f.debut + 0.08);
+          if (!t) return;
+          for (let i = 0; i < 5; i++) {
+            const a = f.a + (i * 6.283) / 5;
+            c.beginPath();
+            c.ellipse(
+              f.x + Math.cos(a) * f.r * 0.6 * t,
+              f.y + Math.sin(a) * f.r * 0.6 * t,
+              f.r * 0.62 * t,
+              f.r * 0.4 * t,
+              a,
+              0,
+              7,
+            );
+            c.fill();
+          }
+        });
+
+        // Le cœur bat encore, de moins en moins
+        const vie = 1 - v;
+        if (vie > 0.02) {
+          c.globalAlpha = vie;
+          c.beginPath();
+          c.arc(...humain(-0.03, 0.73), taille * 0.02, 0, 7);
+          c.fill();
+          c.globalAlpha = 1;
+        }
+      }
+
+      // ===== Arroser =====
+      const PHRASES = [
+        "Ne vous débattez pas. Les racines cherchent l'eau, et vous en êtes faits aux deux tiers.",
+        "Respirez profondément. C'est la dernière fois que cet air est pour vous.",
+        "Regardez comme c'est beau. Il a suffi de changer d'engrais.",
+        "Merci. Vous êtes enfin utiles.",
+      ];
+      let etape = 0;
+      let v = 0;
+      let but = 0;
+      let enCours = false;
+
+      function avancer() {
+        v = calme ? but : Math.min(but, v + 0.0032);
+        dessiner(v);
+        enCours = v < but;
+        if (enCours) requestAnimationFrame(avancer);
+      }
+
+      $("arroser").addEventListener("click", () => {
+        if (etape >= PHRASES.length) {
+          $("manga").scrollIntoView({ behavior: calme ? "auto" : "smooth" });
+          return;
+        }
+        $("texte").textContent = PHRASES[etape];
+        etape++;
+        but = etape / PHRASES.length;
+        if (etape === PHRASES.length) {
+          const etroit = matchMedia("(max-width: 900px)").matches;
+          $("arroser").textContent = "Lire l'histoire";
+          if (!etroit) $("arroser").style.visibility = "hidden";
+          setTimeout(
+            () => $("manga").classList.add("visible"),
+            calme ? 0 : 2600,
+          );
+          setTimeout(redessiner, calme ? 20 : 2620);
+        }
+        if (!enCours) avancer();
+      });
+
+      function redessiner() {
+        preparer();
+        dessiner(v);
+      }
+      addEventListener("resize", redessiner);
+      document.fonts?.ready.then(redessiner);
+      redessiner();
     </script>
   </body>
 </html>

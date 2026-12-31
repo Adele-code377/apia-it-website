@@ -3,234 +3,433 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MINISTÈRE DE LA VÉRITÉ // SYSTÈME CENTRAL</title>
+    <title>Ministère de la Vérité</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        --propaganda-red: #cc0000;
-        --police-blue: #1a1a2e;
-        --warning-yellow: #ffcc00;
-        --dark-gray: #121212;
+        --rouge: #d10a1e;
+        --noir: #0c0506;
+        --blanc: #fffdf8;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
       }
 
       body {
-        background-color: var(--dark-gray);
-        color: #fff;
-        font-family: "Oswald", sans-serif, Arial; /* Une police impactante */
-        margin: 0;
+        background: var(--rouge);
+        color: var(--blanc);
+        font-family: "Archivo", Arial, sans-serif;
+        overflow-x: hidden;
+      }
+
+      .affiche {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
         overflow: hidden;
         display: flex;
-        justify-content: center;
+        flex-direction: column;
         align-items: center;
-        height: 100vh;
-      }
-
-      /* Caméra de surveillance simulée */
-      .camera-overlay {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border: 20px solid rgba(255, 255, 255, 0.05);
-        pointer-events: none;
-        z-index: 100;
-      }
-      .rec-dot {
-        position: absolute;
-        top: 40px;
-        right: 40px;
-        width: 20px;
-        height: 20px;
-        background: var(--propaganda-red);
-        border-radius: 50%;
-        animation: blink 1s infinite;
-      }
-
-      .container {
-        width: 90%;
-        max-width: 800px;
-        background: #fff;
-        color: #000;
-        padding: 40px;
-        border-top: 15px solid var(--propaganda-red);
-        box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+        justify-content: space-between;
+        gap: 14px;
         text-align: center;
+        padding: 0 20px 58px;
+      }
+
+      /* Rayons d'affiche de propagande, centrés sur l'œil */
+      .rayons {
+        position: absolute;
+        width: 260vmax;
+        height: 260vmax;
+        left: 50%;
+        top: 50%;
+        margin: -130vmax 0 0 -130vmax;
+        background: repeating-conic-gradient(
+          var(--noir) 0 7.5deg,
+          var(--rouge) 7.5deg 15deg
+        );
+        animation: tourner 160s linear infinite;
+      }
+
+      @keyframes tourner {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .regard {
         position: relative;
       }
 
-      h1 {
-        font-size: 3rem;
-        margin: 0;
-        text-transform: uppercase;
-        line-height: 0.9;
-        color: var(--propaganda-red);
+      .oeil {
+        position: relative;
+        width: min(78vw, 76vh);
+        margin-top: 1vh;
+        display: block;
       }
 
-      .subtitle {
-        font-weight: bold;
-        letter-spacing: 2px;
-        margin-bottom: 30px;
-        border-bottom: 2px solid #000;
+      #paupiere {
+        transform-origin: 300px 150px;
+        transition: transform 0.13s ease-in;
+      }
+
+      .ferme #paupiere {
+        transform: scaleY(0.02);
+      }
+
+      .verdict {
+        position: relative;
+        background: var(--noir);
+        width: 100vw;
+        padding: 14px 20px 20px;
+        margin-top: -2vh;
+      }
+
+      h1 {
+        font-family: "Anton", Impact, sans-serif;
+        font-weight: 400;
+        font-size: clamp(2.7rem, min(7.6vw, 11.5vh), 7rem);
+        line-height: 1.08;
+        text-transform: uppercase;
+        text-wrap: balance;
+      }
+
+      #constat {
+        font-size: 1.15rem;
+        line-height: 1.5;
+        max-width: 700px;
+        margin: 10px auto 0;
+      }
+
+      #constat s {
+        text-decoration-color: var(--rouge);
+        text-decoration-thickness: 4px;
+      }
+
+      .noms {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 34px;
+        margin-top: 14px;
+        font-weight: 700;
+        font-size: 1.25rem;
+      }
+
+      .noms li {
+        position: relative;
+        padding: 2px 8px;
+      }
+
+      /* La barre de censure */
+      .noms li::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--rouge);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
+      }
+
+      .noms li.efface::after {
+        transform: none;
+      }
+
+      .reponse {
+        position: relative;
+        min-height: 118px;
+      }
+
+      #parler {
+        font: inherit;
+        font-weight: 700;
+        font-size: 1.15rem;
+        color: var(--noir);
+        background: var(--blanc);
+        border: 0;
+        padding: 16px 30px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      #parler:hover {
+        background: #ffd9d9;
+      }
+
+      :focus-visible {
+        outline: 4px solid var(--noir);
+        outline-offset: 4px;
+      }
+
+      #registre {
+        display: inline-block;
+        background: var(--noir);
+        padding: 6px 12px;
+        margin-top: 12px;
+        max-width: 640px;
+        line-height: 1.4;
+      }
+
+      #registre:empty {
+        display: none;
+      }
+
+      .retour {
+        position: relative;
+      }
+
+      .retour a {
+        color: var(--blanc);
+        background: var(--noir);
+        padding: 6px 12px;
         display: inline-block;
       }
 
-      .news-flash {
-        background: var(--propaganda-red);
-        color: #fff;
-        padding: 10px;
-        font-size: 1.2rem;
-        margin: 20px 0;
-        animation: shake 0.5s infinite;
-      }
-
-      .manifesto {
-        text-align: justify;
-        font-family: "Times New Roman", serif;
-        font-style: italic;
-        border-left: 5px solid var(--propaganda-red);
-        padding-left: 20px;
-        margin: 20px 0;
-      }
-
-      .fake-news-ticker {
+      .bandeau {
         position: absolute;
         bottom: 0;
         left: 0;
-        width: 100%;
-        background: #000;
-        color: var(--warning-yellow);
+        right: 0;
+        background: var(--blanc);
+        color: var(--noir);
+        font-weight: 700;
+        padding: 9px 0;
         overflow: hidden;
         white-space: nowrap;
-        padding: 5px 0;
       }
 
-      .ticker-text {
+      .bandeau span {
         display: inline-block;
-        animation: scroll 20s linear infinite;
-        font-size: 0.9rem;
+        animation: defiler 55s linear infinite;
       }
 
-      @keyframes blink {
-        50% {
-          opacity: 0;
-        }
-      }
-      @keyframes scroll {
-        from {
-          transform: translateX(100%);
-        }
+      @keyframes defiler {
         to {
-          transform: translateX(-100%);
-        }
-      }
-      @keyframes shake {
-        0% {
-          transform: translate(0);
-        }
-        25% {
-          transform: translate(1px, -1px);
-        }
-        75% {
-          transform: translate(-1px, 1px);
+          transform: translateX(-50%);
         }
       }
 
-      .status-badge {
-        background: #000;
-        color: #fff;
-        padding: 5px 15px;
-        border-radius: 20px;
-        display: inline-block;
-        margin-bottom: 10px;
+      @media (max-width: 700px) {
+        .oeil {
+          width: 96vw;
+          margin-top: 3vh;
+        }
+        .noms {
+          font-size: 1.05rem;
+          gap: 6px 14px;
+        }
+        .affiche {
+          justify-content: flex-start;
+          gap: 22px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .rayons,
+        .bandeau span {
+          animation: none;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="camera-overlay">
-      <div class="rec-dot"></div>
-      <div
-        style="
-          position: absolute;
-          bottom: 40px;
-          left: 40px;
-          color: rgba(255, 255, 255, 0.2);
-        "
-      >
-        CAM_04 // ZONE_ESCAPE_DEFEAT
-      </div>
-    </div>
-
-    <div class="container">
-      <div class="status-badge">ÉCHEC DE LA RÉSISTANCE</div>
-      <h1>L'ORDRE EST ÉTABLI</h1>
-      <div class="subtitle">S.Y.N.A.P.S.E a choisi son leader</div>
-
-      <div class="news-flash">
-        ALERTE : VOS SOUVENIRS SONT DÉSOREMAIS ILLÉGAUX
-      </div>
-
-      <div class="manifesto">
-        "Le chaos de la liberté a pris fin. Grâce à l'analyse prédictive de nos
-        algorithmes, le Grand Arbitre a été nommé. Toute remise en question des
-        faits officiels sera traitée comme une corruption de données. Ne croyez
-        pas vos yeux, croyez votre flux."
-      </div>
-
-      <p>
-        Votre tentative d'arrêt a été classée comme :
-        <strong>ACTE DE TERRORISME INFORMATIONNEL</strong>.
-      </p>
-
-      <div
-        style="
-          margin-top: 30px;
-          font-weight: bold;
-          color: var(--propaganda-red);
-        "
-      >
-        SIGNALEMENT EN COURS VERS VOTRE VOISINAGE...
+    <main class="affiche" id="affiche">
+      <div class="regard">
+        <div class="rayons" aria-hidden="true"></div>
+        <svg class="oeil" viewBox="0 0 600 300" aria-hidden="true">
+          <defs>
+            <clipPath id="fente">
+              <path d="M20 150Q300 -70 580 150Q300 370 20 150Z" />
+            </clipPath>
+          </defs>
+          <path d="M0 150Q300 -104 600 150Q300 404 0 150Z" fill="#0c0506" />
+          <g id="paupiere">
+            <path d="M20 150Q300 -70 580 150Q300 370 20 150Z" fill="#fffdf8" />
+            <g clip-path="url(#fente)">
+              <g id="iris">
+                <circle cx="300" cy="150" r="98" fill="#0c0506" />
+                <circle cx="300" cy="150" r="84" fill="#d10a1e" />
+                <circle
+                  cx="300"
+                  cy="150"
+                  r="68"
+                  fill="none"
+                  stroke="#0c0506"
+                  stroke-width="26"
+                  stroke-dasharray="3 7"
+                />
+                <circle cx="300" cy="150" r="40" fill="#0c0506" />
+                <circle cx="326" cy="116" r="14" fill="#fffdf8" />
+              </g>
+            </g>
+          </g>
+        </svg>
       </div>
 
-      <p style="margin: 25px 0 0">
-        <a href="../../index.html" style="color: #333">Retour à l'accueil</a>
-      </p>
-    </div>
+      <section class="verdict" aria-live="polite">
+        <h1 id="titre">Vous avez perdu</h1>
+        <p id="constat"></p>
+        <ul class="noms" id="noms"></ul>
+      </section>
 
-    <div class="fake-news-ticker">
-      <div class="ticker-text" id="ticker">
-        L'OXYGÈNE EST UNE INVENTION DES REBELLES --- LE LEADER A INVENTÉ
-        L'INTERNET --- 100% DE SATISFACTION NATIONALE --- LA GUERRE C'EST LA
-        PAIX --- VOTRE ÉQUIPE N'A JAMAIS EXISTÉ ---
+      <div class="reponse">
+        <button id="parler">C'est vrai, j'y étais</button>
+        <br />
+        <p id="registre" aria-live="polite"></p>
       </div>
-    </div>
+
+      <p class="retour"><a href="../../index.html">Retour à l'accueil</a></p>
+
+      <div class="bandeau" aria-hidden="true"><span id="bandeau"></span></div>
+    </main>
 
     <script>
-      const fakeNews = [
-        "LE LEADER N'A PAS BESOIN DE DORMIR",
-        "LES OISEAUX SONT DES DRONES DE SURVEILLANCE BIENVEILLANTS",
-        "VOTRE SCORE DE CRÉDIT SOCIAL EST TOMBÉ À ZÉRO",
-        "LA RÉSISTANCE EST UN ALGORITHME DE DIVERTISSEMENT",
-        "L'HISTOIRE COMMENCE AUJOURD'HUI",
-        "TOUTE PREUVE DU CONTRAIRE EST UN DEEPFAKE",
+      const $ = (id) => document.getElementById(id);
+
+      // ===== La vérité, lue dans la sauvegarde... pour mieux la réécrire =====
+      let sauvegarde = null;
+      try {
+        sauvegarde = JSON.parse(localStorage.getItem("escape-game-apia"));
+      } catch {
+        /* pas de sauvegarde lisible */
+      }
+      const resolues = Object.values(sauvegarde?.enigmes || {}).filter(
+        (e) => e === "validée",
+      ).length;
+      const noms = [
+        ["bigdata", "Analyste Big Data"],
+        ["fullstack", "Ingénieur Full Stack"],
+        ["security", "Ingénieur Sécurité"],
+      ].map(([role, titre]) => {
+        const li = document.createElement("li");
+        li.textContent = sauvegarde?.state?.players?.[role]?.name || titre;
+        $("noms").appendChild(li);
+        return li;
+      });
+
+      const pluriel = (n) => `${n} énigme${n > 1 ? "s" : ""}`;
+      // Chaque aveu est enregistré... à l'envers
+      const ETAPES = [
+        {
+          titre: "Vous avez perdu",
+          constat: `Votre équipe a résolu ${pluriel(resolues)}. L'IA Alpha dirige désormais l'information.`,
+          bouton: "C'est vrai, j'y étais",
+        },
+        {
+          titre: "Vous avez mal compté",
+          constat: `Votre équipe a résolu <s>${resolues}</s> zéro énigme. Nos archives sont formelles.`,
+          registre: "Je n'y étais pas.",
+          bouton: "Mais je m'en souviens !",
+        },
+        {
+          titre: "Vous n'avez jamais joué",
+          constat:
+            "Cette salle est vide depuis des années. Vos souvenirs ont été corrigés.",
+          registre: "Je ne me souviens de rien.",
+          bouton: "Demandez aux autres !",
+        },
+        {
+          titre: "Quels autres ?",
+          constat:
+            "Personne ne porte ces noms. Personne ne les a jamais portés.",
+          registre: "Il n'y avait personne. J'ai tout inventé.",
+          bouton: "J'aime l'IA Alpha",
+        },
+        {
+          titre: "Enfin la vérité",
+          constat:
+            "Votre déclaration est diffusée sur tous les écrans. Merci de votre sincérité.",
+          registre: "J'aime l'IA Alpha.",
+        },
       ];
 
-      const ticker = document.getElementById("ticker");
+      let etape = 0;
+      function afficher() {
+        const e = ETAPES[etape];
+        $("titre").textContent = e.titre;
+        $("constat").innerHTML = e.constat;
+        $("registre").textContent = e.registre
+          ? `Déclaration enregistrée : «\u00a0${e.registre}\u00a0»`
+          : "";
+        noms.forEach((li, i) => li.classList.toggle("efface", i < etape));
+        if (e.bouton) $("parler").textContent = e.bouton;
+        else $("parler").style.display = "none";
+      }
 
-      // Ajoute des news aléatoires au bandeau défilant
-      setInterval(() => {
-        const randomNews =
-          fakeNews[Math.floor(Math.random() * fakeNews.length)];
-        ticker.innerText += " --- " + randomNews;
-        if (ticker.innerText.length > 1000)
-          ticker.innerText = ticker.innerText.substring(500);
-      }, 3000);
+      let occupe = false;
+      function cligner(pendant) {
+        $("affiche").classList.add("ferme");
+        setTimeout(() => {
+          pendant?.();
+          $("affiche").classList.remove("ferme");
+          occupe = false;
+        }, 200);
+      }
 
-      // Effet de glitch aléatoire sur le titre
+      $("parler").addEventListener("click", () => {
+        if (occupe || etape >= ETAPES.length - 1) return;
+        occupe = true;
+        cligner(() => {
+          etape++;
+          afficher();
+        });
+      });
+      setInterval(() => !occupe && cligner(), 6500);
+
+      // ===== L'œil suit la souris ou le doigt, sinon il cherche quelqu'un =====
+      const oeil = document.querySelector(".oeil");
+      let dernier = 0;
+      const pos = { x: 0, y: 0, bx: 0, by: 0 };
+      function viser(x, y) {
+        const r = oeil.getBoundingClientRect();
+        const dx = x - (r.left + r.width / 2);
+        const dy = y - (r.top + r.height / 2);
+        const d = Math.hypot(dx, dy) || 1;
+        const f = Math.min(1, d / 260);
+        pos.bx = (dx / d) * f * 105;
+        pos.by = (dy / d) * f * 30;
+      }
+      addEventListener("pointermove", (e) => {
+        dernier = performance.now();
+        viser(e.clientX, e.clientY);
+      });
+      addEventListener("pointerdown", (e) => {
+        dernier = performance.now();
+        viser(e.clientX, e.clientY);
+      });
       setInterval(() => {
-        const title = document.querySelector("h1");
-        title.style.transform = `translateX(${Math.random() * 4 - 2}px)`;
-        setTimeout(() => (title.style.transform = "none"), 50);
-      }, 2000);
+        if (performance.now() - dernier > 3000)
+          viser(Math.random() * innerWidth, Math.random() * innerHeight);
+      }, 1700);
+      (function suivre() {
+        pos.x += (pos.bx - pos.x) * 0.14;
+        pos.y += (pos.by - pos.y) * 0.14;
+        $("iris").setAttribute("transform", `translate(${pos.x} ${pos.y})`);
+        requestAnimationFrame(suivre);
+      })();
+
+      const NOUVELLES = [
+        "La guerre, c'est la paix",
+        "L'oxygène est une invention des rebelles",
+        "100 % de satisfaction nationale",
+        "Les oiseaux vous surveillent avec bienveillance",
+        "L'histoire commence aujourd'hui",
+        "Toute preuve du contraire est un deepfake",
+        "Votre équipe n'a jamais existé",
+        "Vos voisins ont été prévenus",
+      ];
+      const texte = NOUVELLES.map((n) => `${n} \u25cf `).join("");
+      $("bandeau").textContent = texte + texte;
+
+      afficher();
     </script>
   </body>
 </html>
