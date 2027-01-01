@@ -1,5 +1,5 @@
-// Décor commun aux fins « positive » et « fake news » : trois personnes
-// assises sur un toit devant la ville. La fin fake news détourne la même image.
+// Décor de la fin « positive » : trois personnes assises sur un toit,
+// devant la ville, de la nuit au jour.
 (function () {
   // Ciel selon l'heure : haut, milieu, horizon
   const CIELS = [
@@ -29,26 +29,18 @@
       [255, 226, 150],
     ],
   ];
-  const CIEL_FEU = [
-    [30, 8, 14],
-    [128, 24, 14],
-    [255, 120, 30],
-  ];
   const IMMEUBLES = [
     [
       [19, 21, 52],
       [150, 116, 156],
-      [96, 26, 24],
     ],
     [
       [13, 15, 40],
       [102, 76, 124],
-      [58, 14, 20],
     ],
     [
       [8, 10, 28],
       [62, 45, 88],
-      [28, 8, 16],
     ],
   ];
 
@@ -144,59 +136,6 @@
           }
         }),
       );
-      // Foyers d'incendie, pour la fin fake news
-      this.foyers = [];
-      this.immeubles.forEach((rang, plan) =>
-        rang.forEach((b) => {
-          for (let x = b.x + 6; x < b.x + b.w; x += 15)
-            this.foyers.push({
-              x,
-              y: b.y + 5,
-              plan,
-              t: H * (0.05 + h() * 0.09),
-              f: h() * 6.3,
-              o: h(),
-            });
-        }),
-      );
-      this.fumees = Array.from({ length: 26 }, () => ({
-        x: h() * L,
-        f: h(),
-        r: H * (0.06 + h() * 0.1),
-      }));
-    }
-
-    flamme(c, x, y, t, s, f) {
-      const vie = 0.75 + 0.25 * Math.sin(s * 7 + f);
-      const penche = Math.sin(s * 3.1 + f) * t * 0.16;
-      for (const [k, couleur] of [
-        [1, "#e2370f"],
-        [0.66, "#ff8a12"],
-        [0.34, "#ffe27a"],
-      ]) {
-        const h = t * k * vie;
-        const w = t * 0.3 * k;
-        c.fillStyle = couleur;
-        c.beginPath();
-        c.moveTo(x - w, y);
-        c.bezierCurveTo(
-          x - w * 1.2,
-          y - h * 0.5,
-          x + penche * 0.3,
-          y - h * 0.55,
-          x + penche,
-          y - h,
-        );
-        c.bezierCurveTo(
-          x + w * 0.6,
-          y - h * 0.6,
-          x + w * 1.3,
-          y - h * 0.4,
-          x + w,
-          y,
-        );
-        c.fill();
-      }
     }
 
     /** Une personne assise au bord du toit, vue de dos. */
@@ -275,29 +214,13 @@
      * @param {number} o.v      heure, de 0 (nuit) à 4 (jour)
      * @param {number} o.s      temps en secondes, pour les mouvements
      * @param {number} [o.vert] 0 à 1 : jardins et éoliennes
-     * @param {number} [o.feu]  0 à 1 : lumière d'incendie
-     * @param {number} [o.flammes] 0 à 1 : flammes et fumée ajoutées
-     * @param {number} [o.torches] 0 à 1 : torches dans les mains
-     * @param {number} [o.taille] taille des personnes, en part de l'image
      * @param {number} [o.toit] hauteur du toit, en part de l'image
      */
-    dessiner(
-      c,
-      {
-        v,
-        s,
-        vert = 0,
-        feu = 0,
-        flammes = 0,
-        torches = 0,
-        toit: part_toit = 0.885,
-        taille = 0.125,
-      },
-    ) {
+    dessiner(c, { v, s, vert = 0, toit: part_toit = 0.885 }) {
       const { L, H } = this;
       const i = Math.min(CIELS.length - 2, Math.floor(v));
       const [haut, milieu, bas] = CIELS[i].map((n, k) =>
-        mel3(mel3(n, CIELS[i + 1][k], v - i), CIEL_FEU[k], feu),
+        mel3(n, CIELS[i + 1][k], v - i),
       );
       const horizon = H * 0.72;
       const ciel = c.createLinearGradient(0, 0, 0, horizon);
@@ -331,7 +254,7 @@
         sy,
         Math.max(L, H) * 0.6,
       );
-      const or = rgb(mel3([255, 205, 140], [255, 90, 20], feu)).slice(4, -1);
+      const or = "255,205,140";
       halo.addColorStop(0, `rgba(255,236,190,${0.95 * force})`);
       halo.addColorStop(0.25, `rgba(${or},${0.45 * force})`);
       halo.addColorStop(1, `rgba(${or},0)`);
@@ -342,11 +265,9 @@
       c.arc(sx, sy, Math.min(L, H) * 0.075, 0, 7);
       c.fill();
 
-      const teintes = IMMEUBLES.map(([a, b, f]) =>
-        mel3(mel3(a, b, part(v, 0.8, 4)), f, feu),
-      );
+      const teintes = IMMEUBLES.map(([a, b]) => mel3(a, b, part(v, 0.8, 4)));
       const allumees = 0.03 + part(v, 2.02, 3) * 0.9;
-      const plein = (1 - part(v, 3.3, 4) * 0.35) * (1 - flammes * 0.6);
+      const plein = 1 - part(v, 3.3, 4) * 0.35;
       this.immeubles.forEach((rang, plan) => {
         if (!plan && vert)
           this.eoliennes.forEach((e) => {
@@ -370,12 +291,6 @@
               );
               c.stroke();
             }
-          });
-        if (flammes)
-          this.foyers.forEach((f) => {
-            if (f.plan !== plan) return;
-            const t = part(flammes, f.o * 0.6, f.o * 0.6 + 0.4) * f.t;
-            if (t > 1) this.flamme(c, f.x, f.y + t * 0.1, t, s, f.f);
           });
         if (vert && plan)
           this.jardins.forEach((j) => {
@@ -403,24 +318,8 @@
         c.globalAlpha = 1;
       });
 
-      if (flammes)
-        this.fumees.forEach((f) => {
-          const t = (f.f + s * 0.035) % 1;
-          const x = f.x + Math.sin(t * 5 + f.f * 9) * 30;
-          const y = H * (0.55 - t * 0.6);
-          const r = f.r * (1.1 + t * 1.4);
-          const volute = c.createRadialGradient(x, y, 0, x, y, r);
-          volute.addColorStop(
-            0,
-            `rgba(22,8,12,${0.62 * flammes * Math.sin(t * 3.14)})`,
-          );
-          volute.addColorStop(1, "rgba(22,8,12,0)");
-          c.fillStyle = volute;
-          c.fillRect(x - r, y - r, r * 2, r * 2);
-        });
-
       // Les oiseaux du matin
-      const vol = part(v, 3.2, 4) * (1 - feu);
+      const vol = part(v, 3.2, 4);
       if (vol > 0) {
         c.strokeStyle = `rgba(66,42,82,${vol})`;
         c.lineWidth = 1.8;
@@ -440,12 +339,9 @@
 
       // Le toit et l'équipe
       const toit = H * part_toit;
-      const ombre = rgb(
-        mel3(mel3([9, 9, 24], [40, 22, 52], part(v, 1, 4)), [14, 4, 10], feu),
-      );
-      const lisere =
-        feu > 0.5 ? `rgba(255,120,40,${force})` : `rgba(255,214,150,${force})`;
-      const u = Math.min(H * taille, L * 0.2);
+      const ombre = rgb(mel3([9, 9, 24], [40, 22, 52], part(v, 1, 4)));
+      const lisere = `rgba(255,214,150,${force})`;
+      const u = Math.min(H * 0.125, L * 0.2);
       const souffle = Math.sin(s * 1.1) * 1.2;
       const pres = mel(1.32, 1.02, part(v, 1, 4)); // ils se rapprochent
       const tourne = part(v, 3.3, 4); // et finissent par se regarder
@@ -454,38 +350,7 @@
         [L / 2, toit - souffle * 0.6, u * 1.07, 1, -tourne * 0.6],
         [L / 2 + u * pres, toit + souffle * 0.8, u * 0.96, 2, -tourne * 1.2],
       ];
-      places.forEach(([x, y, t, style, tete], k) => {
-        if (torches) {
-          // bras levé et torche, ajoutés à la photo
-          const cote = [-1, 1, 1][k];
-          const ex = x + cote * t * 0.33;
-          const mx = ex + cote * t * (k === 1 ? 0.12 : 0.34);
-          const my = y - t * (0.66 + (k === 1 ? 1.1 : 0.85) * torches);
-          c.save();
-          c.shadowColor = lisere;
-          c.shadowBlur = t * 0.2;
-          c.strokeStyle = ombre;
-          c.lineCap = "round";
-          c.lineWidth = t * 0.17;
-          c.beginPath();
-          c.moveTo(ex, y - t * 0.66);
-          c.lineTo(mx, my);
-          c.stroke();
-          c.lineWidth = t * 0.07;
-          c.beginPath();
-          c.moveTo(mx, my + t * 0.08);
-          c.lineTo(mx + cote * t * 0.05, my - t * 0.34);
-          c.stroke();
-          c.restore();
-          this.flamme(
-            c,
-            mx + cote * t * 0.05,
-            my - t * 0.28,
-            t * 0.75 * torches,
-            s,
-            k * 2,
-          );
-        }
+      places.forEach(([x, y, t, style, tete]) => {
         this.personne(c, x, y, t, style, tete, ombre, lisere);
       });
       c.fillStyle = ombre;

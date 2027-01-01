@@ -3,549 +3,480 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>La légende</title>
+    <title>Par la fenêtre</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&display=swap"
       rel="stylesheet"
     />
     <style>
-      :root {
-        --bleu: #0a1a5e;
-        --jaune: #ffd91a;
-        --blanc: #ffffff;
-      }
-
       * {
         box-sizing: border-box;
         margin: 0;
       }
 
       body {
-        background: var(--bleu);
-        color: var(--bleu);
-        font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+        background: #070409;
+        color: #fff;
+        font-family: "Schibsted Grotesk", Arial, sans-serif;
         overflow-x: hidden;
       }
 
-      #antenne {
-        min-height: 100vh;
-        min-height: 100svh;
-        display: grid;
-        grid-template-rows: minmax(260px, 1fr) auto auto;
-      }
-
-      #ecran {
-        position: relative;
-        overflow: hidden;
-      }
-
-      #image {
-        position: absolute;
+      #vue {
+        position: fixed;
         inset: 0;
         width: 100%;
         height: 100%;
         display: block;
       }
 
-      .chaine {
-        position: absolute;
-        top: 20px;
-        left: 24px;
-        right: 24px;
+      main {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
         display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 12px;
-        font-weight: 700;
-        font-size: 1.35rem;
-        line-height: 1;
-        opacity: 0;
-        transition: opacity 0.4s;
+        flex-direction: column;
       }
 
-      .info .chaine {
-        opacity: 1;
-      }
-
-      .chaine span {
-        background: var(--bleu);
-        color: var(--blanc);
-        padding: 9px 13px;
-      }
-
-      .chaine .vues {
-        background: var(--jaune);
-        color: var(--bleu);
-        font-variant-numeric: tabular-nums;
-      }
-
-      .bandeau {
-        background: var(--blanc);
-        min-height: 264px;
-        padding: 24px clamp(20px, 5vw, 72px) 28px;
-        display: grid;
-        grid-template-columns: 1fr auto;
+      /* Les pensées, sous la fenêtre */
+      #pensee {
+        margin-top: auto;
+        min-height: 23vh;
+        padding: 0 20px 22px;
+        display: flex;
+        flex-direction: column;
         align-items: center;
-        gap: 14px 48px;
+        justify-content: center;
+        gap: 16px;
+        text-align: center;
       }
 
-      .info .bandeau {
-        border-top: 12px solid var(--jaune);
-      }
-
-      h1 {
-        font-weight: 800;
-        font-size: clamp(2.7rem, 6.8vw, 6rem);
-        line-height: 0.92;
+      #pensee p {
+        font-weight: 700;
+        font-size: clamp(1.25rem, 2.3vw, 1.9rem);
+        line-height: 1.25;
+        max-width: 34em;
         text-wrap: balance;
       }
 
-      #texte {
+      #pensee small {
+        font-size: 1rem;
         font-weight: 500;
-        font-size: clamp(1.25rem, 2vw, 1.7rem);
-        line-height: 1.3;
-        margin-top: 12px;
-        max-width: 46em;
-        overflow-wrap: anywhere;
-      }
-
-      #note {
-        font-weight: 700;
-        font-size: clamp(1.1rem, 1.6vw, 1.35rem);
-        line-height: 1.3;
-        margin-top: 10px;
+        color: #c9b8d2;
       }
 
       button,
       .retour {
         font: inherit;
         font-weight: 700;
-        font-size: 1.4rem;
-        line-height: 1.1;
-        color: var(--blanc);
-        background: var(--bleu);
+        font-size: 1.1rem;
+        color: #14061c;
+        background: #fff36b;
         border: 0;
-        padding: 17px 26px;
+        border-radius: 6px;
+        padding: 13px 24px;
         text-decoration: none;
-        text-align: center;
         cursor: pointer;
       }
 
       button:hover,
       .retour:hover {
-        background: #1b36a8;
+        background: #fff;
       }
 
       button:focus-visible,
-      .retour:focus-visible {
-        outline: 4px solid var(--jaune);
+      a:focus-visible {
+        outline: 3px solid #fff;
         outline-offset: 3px;
+      }
+
+      /* La réalité */
+      #fin {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+        padding: clamp(26px, 5vh, 54px) 24px 20px;
+      }
+
+      #fin > div {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        font-weight: 700;
+        font-size: clamp(1.6rem, 3vw, 2.6rem);
+        line-height: 1.16;
+        max-width: 34em;
+        text-wrap: balance;
+      }
+
+      h1 span {
+        display: block;
+      }
+
+      #messages {
+        list-style: none;
+        padding: 0;
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        max-width: 960px;
+      }
+
+      #messages li {
+        background: #ffe9b8;
+        color: #14182a;
+        border-radius: 4px 14px 14px 14px;
+        padding: 10px 14px 12px;
+        font-size: 1.02rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+
+      #messages b {
+        display: block;
+        font-size: 0.95rem;
+      }
+
+      .pied {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px 30px;
+      }
+
+      .pied p {
+        line-height: 1.4;
+        background: rgba(7, 11, 20, 0.86);
+        padding: 8px 12px;
+        border-radius: 6px;
+      }
+
+      .pied a:not(.retour) {
+        color: #ffe9b8;
+      }
+
+      .retour {
+        background: #ffe9b8;
+        white-space: nowrap;
       }
 
       [hidden] {
         display: none !important;
       }
 
-      .defile {
-        height: 44px;
-        overflow: hidden;
-        white-space: nowrap;
-        color: var(--blanc);
-        font-weight: 500;
-        font-size: 1.25rem;
-        line-height: 44px;
-        visibility: hidden;
+      .vient {
+        animation: venir 1.4s both;
       }
 
-      .info .defile {
-        visibility: visible;
-      }
-
-      .defile p {
-        display: inline-block;
-        padding-left: 100%;
-        animation: defiler 38s linear infinite;
-      }
-
-      @keyframes defiler {
-        to {
-          transform: translateX(-100%);
+      @keyframes venir {
+        from {
+          opacity: 0;
         }
       }
 
-      @media (max-width: 760px) {
-        .chaine {
-          top: 12px;
-          left: 12px;
-          right: 12px;
-          font-size: 1.05rem;
+      @media (max-width: 700px) {
+        #fin {
+          padding: 22px 18px 14px;
         }
-        .bandeau {
+        #messages {
           grid-template-columns: 1fr;
-          align-content: space-between;
-          min-height: 348px;
-          padding-block: 18px 20px;
+          gap: 8px;
+          margin-top: 16px;
+        }
+        #messages li {
+          padding: 7px 12px 8px;
+          font-size: 0.97rem;
+        }
+        .pied {
+          flex-direction: column;
+          align-items: stretch;
+          text-align: center;
+        }
+        .pied p {
+          font-size: 0.95rem;
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .defile p {
+        .vient {
           animation: none;
-          padding-left: 20px;
         }
       }
     </style>
   </head>
   <body>
-    <main id="antenne">
-      <div id="ecran">
-        <canvas
-          id="image"
-          role="img"
-          aria-label="Trois personnes assises sur un toit, face à la ville"
-        ></canvas>
-        <div class="chaine">
-          <span>Alpha Info, en direct</span>
-          <span class="vues" id="vues"></span>
-        </div>
-      </div>
-      <section class="bandeau">
-        <div aria-live="polite">
-          <h1 id="titre"></h1>
-          <p id="texte"></p>
-          <p id="note"></p>
-        </div>
-        <button id="suite" type="button"></button>
-        <a class="retour" id="retour" href="../../index.html" hidden
-          >Retour à l'accueil</a
+    <canvas id="vue" aria-hidden="true"></canvas>
+    <main>
+      <section id="pensee">
+        <p id="texte" aria-live="polite"></p>
+        <small id="avis"
+          >Cette fin montre des images psychédéliques et parle d'alcool.</small
         >
+        <button id="suite" type="button"></button>
       </section>
-      <div class="defile" aria-hidden="true"><p id="defile"></p></div>
+      <section id="fin" aria-live="polite" hidden>
+        <div>
+          <h1>
+            <span id="phrase1" hidden>Le monde effraie les humains,</span>
+            <span id="phrase2" hidden
+              >alors les humains s'en échappent d'une autre manière...</span
+            >
+          </h1>
+          <ul id="messages"></ul>
+        </div>
+        <div class="pied" id="pied" hidden>
+          <p>
+            L'alcool prend trop de place ?
+            <a href="https://www.alcool-info-service.fr/">Alcool info service</a
+            >, 0 980 980 930, de 8 h à 23 h. L'appel est anonyme.
+          </p>
+          <a class="retour" href="../../index.html">Retour à l'accueil</a>
+        </div>
+      </section>
     </main>
 
-    <script src="scene-toit.js"></script>
+    <script src="scene-delire.js"></script>
     <script>
       const $ = (id) => document.getElementById(id);
+      const { Delire, fenetre, visage, piece, part } = SceneDelire;
       const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // ===== Les pseudos choisis par l'équipe au début de la partie =====
+      // ===== L'équipe écrit, avec les pseudos choisis au début de la partie =====
       let sauvegarde = null;
       try {
         sauvegarde = JSON.parse(localStorage.getItem("escape-game-apia"));
       } catch {
         /* pas de sauvegarde lisible */
       }
-      const [A, B, C] = [
-        ["bigdata", "Analyste Big Data"],
-        ["fullstack", "Ingénieur Full Stack"],
-        ["security", "Ingénieur Sécurité"],
-      ].map(
-        ([role, titre]) => sauvegarde?.state?.players?.[role]?.name || titre,
-      );
-      const EQUIPE = `${A}, ${B} et ${C}`;
+      const MESSAGES = [
+        ["bigdata", "Analyste Big Data", "Tu ne réponds plus. Ça va ?"],
+        [
+          "fullstack",
+          "Ingénieur Full Stack",
+          "Éteins ces vidéos, elles sont fausses.",
+        ],
+        ["security", "Ingénieur Sécurité", "On est en bas. Tu nous ouvres ?"],
+      ].map(([role, titre, texte]) => [
+        sauvegarde?.state?.players?.[role]?.name || titre,
+        texte,
+      ]);
 
-      // ===== La même image, cinq légendes =====
+      // ===== Dans la tête =====
       const ETAPES = [
         {
-          titre: "Un beau matin",
-          texte: `${EQUIPE} regardent le soleil se lever.`,
-          note: "Cette photo est vraie.",
-          bouton: "Publier la photo",
+          texte: "La vidéo disait de ne surtout pas regarder dehors.",
+          bouton: "Ouvrir les rideaux",
         },
         {
-          titre: "La ville brûle",
-          texte: `${EQUIPE} regardent l'incendie sans appeler les secours.`,
-          note: "L'IA Alpha a changé les couleurs et la légende.",
-          vues: 12400,
-          feu: 1,
-          bouton: "Démentir",
+          texte: "Le ciel a changé de couleur. La vidéo avait raison.",
+          bouton: "Regarder mieux",
+          ouvert: 1,
+          folie: 1,
         },
         {
-          titre: "Trois incendiaires",
-          texte: `${EQUIPE} ont mis le feu, selon une photo « authentifiée » par Alpha.`,
-          note: "Votre démenti a été lu 9 fois.",
-          vues: 3100000,
-          feu: 1,
-          flammes: 1,
-          torches: 1,
-          noms: 1,
-          bouton: "Démentir encore",
+          texte: "Ils sont des milliers. Une autre vidéo l'avait dit.",
+          bouton: "Regarder encore",
+          ouvert: 1,
+          folie: 1,
+          foule: 1,
         },
         {
-          titre: "« On recommencera »",
-          texte: `La phrase aurait été prononcée par ${B}. Alpha diffuse même l'enregistrement.`,
-          note: "Plus vous démentez, plus l'image circule.",
-          vues: 214000000,
-          feu: 1,
-          flammes: 1,
-          torches: 1,
-          zoom: 1,
-          bouton: "Montrer la vraie photo",
-        },
-        {
-          titre: "Personne ne vous croit",
-          texte:
-            "« Je n'ai pas inventé cette image. J'ai seulement écrit la légende. Vous avez fait le reste en la partageant. »",
-          note: "Avant de partager une image, cherchez d'où elle vient et qui a écrit la légende.",
-          vues: 8000000000,
-          feu: 1,
-          flammes: 1,
-          torches: 1,
-          mur: 1,
+          texte: "Il m'a vu. Il sait où j'habite.",
+          bouton: "Reculer",
+          ouvert: 1,
+          folie: 1,
+          foule: 1,
+          geant: 1,
+          griffes: 1,
         },
       ];
-      $("defile").textContent = [
-        "Alpha Info ne se trompe jamais",
-        `Vous connaissez ${A} ? Écrivez à Alpha`,
-        `${C} refuse de répondre à nos questions`,
-        "Les démentis sont désormais classés comme fausses informations",
-      ].join("   /   ");
+      const VITESSE = {
+        ouvert: 0.5,
+        folie: 0.3,
+        foule: 0.28,
+        geant: 0.36,
+        griffes: 0.3,
+      };
+      const etat = { ouvert: 0, folie: 0, foule: 0, geant: 0, griffes: 0 };
+
+      // ===== Puis la réalité, en secondes après « Reculer » =====
+      const REMBOBINE = 2.4;
+      const VISAGE = 6.6;
+      const PIECE = REMBOBINE + VISAGE;
+      const SUITE = [
+        [PIECE + 6, "phrase1"],
+        [PIECE + 8.5, "phrase2"],
+        [PIECE + 12, "message"],
+        [PIECE + 13.5, "message"],
+        [PIECE + 15, "message"],
+        [PIECE + 17, "pied"],
+      ];
 
       let etape = 0;
-      let depuis = 0; // début de l'étape, en ms
-      let vues = 0;
-      const etat = { feu: 0, flammes: 0, torches: 0, noms: 0, zoom: 0 };
-
-      function afficher(ms) {
+      let bascule = null; // moment du retour en arrière
+      function afficher() {
         const e = ETAPES[etape];
-        depuis = ms;
-        $("titre").textContent = e.titre;
         $("texte").textContent = e.texte;
-        $("note").textContent = e.note;
-        $("antenne").classList.toggle("info", etape > 0);
-        $("suite").hidden = !e.bouton;
-        $("retour").hidden = Boolean(e.bouton);
-        if (e.bouton) $("suite").textContent = e.bouton;
-        else $("retour").focus({ preventScroll: true });
+        $("suite").textContent = e.bouton;
+        $("avis").hidden = etape > 0;
       }
       $("suite").addEventListener("click", () => {
-        etape = Math.min(etape + 1, ETAPES.length - 1);
-        afficher(performance.now());
+        if (etape < ETAPES.length - 1) {
+          etape++;
+          afficher();
+          return;
+        }
+        $("pensee").hidden = true;
+        $("fin").hidden = false;
+        scrollTo(0, 0);
+        bascule = performance.now() / 1000 - (calme ? PIECE + 20 : 0);
       });
 
-      // ===== L'image =====
-      const toile = $("image");
+      function devoiler(nom) {
+        if (nom === "message") {
+          const [qui, texte] = MESSAGES[$("messages").children.length];
+          const li = document.createElement("li");
+          const b = document.createElement("b");
+          b.textContent = qui;
+          li.append(b, texte);
+          li.className = "vient";
+          $("messages").appendChild(li);
+        } else {
+          $(nom).hidden = false;
+          $(nom).classList.add("vient");
+        }
+      }
+
+      // ===== Image =====
+      const toile = $("vue");
       const c = toile.getContext("2d");
-      const scene = new SceneToit();
-      const TOIT = 0.9;
-      const TAILLE = 0.19;
-      let L = 0;
-      let H = 0;
-
-      // Une vignette du mur d'écrans : la version truquée, et la vraie
-      const V = { l: 480, h: 270 };
-      const petite = new SceneToit();
-      petite.preparer(V.l, V.h);
-      const vignette = () => {
-        const t = document.createElement("canvas");
-        t.width = V.l;
-        t.height = V.h;
-        return t;
-      };
-      const fausse = vignette();
-      const vraie = vignette();
-      petite.dessiner(vraie.getContext("2d"), {
-        v: 4,
-        s: 0,
-        toit: TOIT,
-        taille: TAILLE,
-      });
-      const TITRES = [
-        "Trois incendiaires",
-        "Three arsonists",
-        "Tres incendiarios",
-        "Drei Brandstifter",
-        "放火犯は三人",
-        "Tre incendiari",
-        "Três incendiários",
-        "세 명의 방화범",
-      ];
-
-      function preparer() {
-        const r = $("ecran").getBoundingClientRect();
-        const ratio = Math.min(2, devicePixelRatio || 1);
-        if (r.width === L && r.height === H) return;
-        L = r.width;
-        H = r.height;
+      const monde = new Delire();
+      let L, H;
+      function tailler() {
+        const ratio = Math.min(1.5, devicePixelRatio || 1);
+        L = innerWidth;
+        H = innerHeight;
         toile.width = L * ratio;
         toile.height = H * ratio;
         c.setTransform(ratio, 0, 0, ratio, 0, 0);
-        scene.preparer(L, H);
+      }
+      addEventListener("resize", tailler);
+      tailler();
+
+      const regard = [0.5, 0.8];
+      let vise = [0.5, 0.8];
+      addEventListener("pointermove", (e) => {
+        vise = [e.clientX / L, e.clientY / H / 0.75];
+      });
+
+      // Ce que l'on vient de voir, gardé en petit pour être rembobiné
+      const bande = [];
+      let derniere = 0;
+      function enregistrer(s) {
+        if (s - derniere < 0.16) return;
+        derniere = s;
+        const v =
+          bande.length < 70 ? document.createElement("canvas") : bande.shift();
+        v.width = 480;
+        v.height = Math.round((480 * H) / L);
+        v.getContext("2d").drawImage(toile, 0, 0, v.width, v.height);
+        bande.push(v);
       }
 
-      const police = (t, gras = 700) =>
-        `${gras} ${t}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`;
-
-      /** Le doigt pointé : un cercle et un pseudo sur chaque personne. */
-      function designer(force) {
-        const u = Math.min(H * TAILLE, L * 0.2);
-        const toit = H * TOIT;
-        const t = Math.max(17, Math.min(28, L * 0.022));
-        c.globalAlpha = force;
-        [A, C, B].forEach((nom, rang) => {
-          const k = [-1, 1, 0][rang];
-          const x = L / 2 + k * u * 1.02;
-          const y = toit - u * 1.17;
-          const haut = toit - u * 2.3 - (k ? (k > 0 ? t * 1.9 : 0) : t * 3.8);
-          c.strokeStyle = "#ffd91a";
-          c.lineWidth = 4;
-          c.beginPath();
-          c.arc(x, y, u * 0.43, 0, 7);
-          c.stroke();
-          c.beginPath();
-          c.moveTo(x, y - u * 0.43);
-          c.lineTo(x, haut);
-          c.stroke();
-          c.font = police(t);
-          const w = Math.min(L - 24, c.measureText(nom).width + t);
-          const gauche = Math.max(
-            12,
-            Math.min(L - 12 - w, x - w * (k < 0 ? 0.85 : k ? 0.15 : 0.5)),
-          );
-          c.fillStyle = "#ffd91a";
-          c.fillRect(gauche, haut - t * 1.5, w, t * 1.5);
-          c.fillStyle = "#0a1a5e";
-          c.textAlign = "center";
-          c.textBaseline = "middle";
-          c.fillText(nom, gauche + w / 2, haut - t * 0.72, w - 8);
-        });
-        c.globalAlpha = 1;
-      }
-
-      /** Tous les écrans du monde montrent la même image. */
-      function mur(s, ms) {
-        petite.dessiner(fausse.getContext("2d"), {
-          v: 4,
-          s,
-          feu: 1,
-          flammes: 1,
-          torches: 1,
-          toit: TOIT,
-          taille: TAILLE,
-        });
-        const etroit = L < 700;
-        const n = etroit ? 3 : 5; // impair, pour un écran au centre
-        const w = L / (etroit ? 2.1 : 4.4);
-        const h = w * 0.66;
-        const t = calme ? 1 : Math.min(1, (ms - depuis) / 3200);
-        const recul = 1 - Math.pow(1 - t, 3);
-        const z = (H / h) * 1.25 * (1 - recul) + recul;
-        const cy = H * 0.4;
-        c.fillStyle = "#050a24";
+      function rembobiner(t) {
+        const k = part(t, 0.15, REMBOBINE - 0.35);
+        const i = Math.round((1 - k * k * (3 - 2 * k)) * (bande.length - 1));
+        const v = bande[Math.max(0, i)];
+        c.fillStyle = "#000";
         c.fillRect(0, 0, L, H);
-        c.save();
-        c.translate(L / 2, cy);
-        c.scale(z, z);
-        // sur téléphone, on glisse pour voir aussi la vraie photo en entier
-        if (etroit) c.translate((-w / 2) * recul, 0);
-        const rangs = Math.ceil(H / h / 2) + 1;
-        const cols = (n + 1) / 2;
-        for (let j = -rangs; j <= rangs; j++)
-          for (let i = -cols; i <= cols + 1; i++) {
-            const vrai = i === 1 && j === 0;
-            const x = i * w - w / 2 + 5;
-            const y = j * h - h / 2 + 5;
-            const [lw, lh] = [w - 10, h - 10];
-            const bande = lh * 0.25;
-            c.drawImage(vrai ? vraie : fausse, x, y, lw, lh - bande);
-            c.fillStyle = vrai ? "#ffffff" : "#ffd91a";
-            c.fillRect(x, y + lh - bande, lw, bande);
-            c.fillStyle = "#0a1a5e";
-            c.textAlign = "left";
-            c.textBaseline = "middle";
-            const titre = vrai
-              ? "Un beau matin"
-              : TITRES[(((i * 3 + j * 5) % 8) + 8) % 8];
-            c.font = police(bande * 0.5, 800);
-            c.fillText(titre, x + 8, y + lh - bande * 0.68, lw - 16);
-            c.font = police(bande * 0.3, 500);
-            c.fillText(
-              `${A}, ${B}, ${C}`,
-              x + 8,
-              y + lh - bande * 0.23,
-              lw - 16,
+        if (v) {
+          // bandes décalées, comme une cassette
+          const n = 26;
+          for (let j = 0; j < n; j++) {
+            const d = Math.sin(j * 1.7 + t * 9) * Math.sin(j * 0.6 - t * 5);
+            c.drawImage(
+              v,
+              0,
+              (v.height * j) / n,
+              v.width,
+              v.height / n,
+              d * L * 0.035,
+              (H * j) / n,
+              L,
+              H / n + 1,
             );
-            if (vrai) {
-              c.save();
-              c.translate(x + lw / 2, y + (lh - bande) / 2);
-              c.rotate(-0.16);
-              c.font = police(lh * 0.34, 800);
-              c.textAlign = "center";
-              const m = c.measureText("FAUX").width;
-              c.fillStyle = "#ffffff";
-              c.fillRect(-m / 2 - 10, -lh * 0.2, m + 20, lh * 0.4);
-              c.strokeStyle = c.fillStyle = "#d3122b";
-              c.lineWidth = 4;
-              c.strokeRect(-m / 2 - 10, -lh * 0.2, m + 20, lh * 0.4);
-              c.fillText("FAUX", 0, lh * 0.02);
-              c.restore();
-            }
           }
-        c.restore();
-        // L'équipe, toute petite devant le mur
-        const u = Math.min(H * 0.17, L * 0.15);
-        c.globalAlpha = recul;
-        [-1, 0, 1].forEach((k) =>
-          scene.personne(
-            c,
-            L / 2 + k * u * 1.15,
-            H + u * 0.1,
-            u,
-            k + 1,
-            0,
-            "#050a24",
-            "#ffd91a",
-          ),
-        );
-        c.globalAlpha = 1;
-      }
-
-      /** Un décrochage d'image bref au changement de légende. */
-      function decrocher(ms) {
-        const t = (ms - depuis) / 420;
-        if (calme || !etape || t > 1) return;
-        const ratio = toile.width / L;
-        for (let i = 0; i < 9; i++) {
-          const y = ((i * 0.37 + Math.floor(t * 5) * 0.23) % 1) * H;
-          const h = H * 0.05;
-          const dx =
-            Math.sin(i * 12.9 + Math.floor(t * 5)) * L * 0.09 * (1 - t);
-          c.drawImage(toile, 0, y * ratio, toile.width, h * ratio, dx, y, L, h);
+          c.fillStyle = "rgba(0,0,0,.28)";
+          for (let y = 0; y < H; y += 4) c.fillRect(0, y, L, 1.4);
         }
+        // flèches de retour
+        const u = Math.min(L, H) * 0.05;
+        c.fillStyle = "#fff";
+        for (const q of [0, 1]) {
+          c.beginPath();
+          c.moveTo(28 + q * u, 28 + u * 0.6);
+          c.lineTo(28 + (q + 1) * u, 28);
+          c.lineTo(28 + (q + 1) * u, 28 + u * 1.2);
+          c.fill();
+        }
+        c.fillStyle = `rgba(0,0,0,${part(t, REMBOBINE - 0.4, REMBOBINE)})`;
+        c.fillRect(0, 0, L, H);
       }
 
+      let avant = 0;
       function boucle(ms) {
-        const e = ETAPES[etape];
-        const s = calme ? 0 : ms / 1000;
-        for (const cle in etat) {
-          const but = e[cle] || 0;
-          etat[cle] += (but - etat[cle]) * (calme ? 1 : 0.045);
+        const s = calme ? 4 : ms / 1000;
+        const dt = Math.min(0.05, ms / 1000 - avant);
+        avant = ms / 1000;
+        for (const n in etat) {
+          const but = ETAPES[etape][n] || 0;
+          etat[n] = calme ? but : Math.min(but, etat[n] + VITESSE[n] * dt);
         }
-        vues += ((e.vues || 0) - vues) * (calme ? 1 : 0.035);
-        if (Math.abs((e.vues || 0) - vues) < 1) vues = e.vues || 0;
-        $("vues").textContent =
-          `${Math.round(vues).toLocaleString("fr-FR")} vues`;
+        regard.forEach((r, i) => (regard[i] += (vise[i] - r) * 0.07));
+        const t = bascule === null ? -1 : ms / 1000 - bascule;
 
-        if (e.mur) mur(s, ms);
+        if (t < 0) {
+          const img = monde.peindre({ s, regard, ...etat });
+          fenetre(c, L, H, img, { ...etat, s });
+          enregistrer(ms / 1000);
+        } else if (t < REMBOBINE) rembobiner(t);
         else {
-          const u = Math.min(H * TAILLE, L * 0.2);
-          const z = 1 + etat.zoom * (L < 700 ? 0.5 : 0.9);
-          const fy = H * TOIT - u * 1.5; // on zoome sur la personne du milieu
-          c.save();
-          c.translate(L / 2, fy + (H * 0.56 - fy) * etat.zoom);
-          c.scale(z, z);
-          c.translate(-L / 2, -fy);
-          scene.dessiner(c, { v: 4, s, ...etat, toit: TOIT, taille: TAILLE });
-          c.restore();
-          if (etat.noms > 0.02) designer(etat.noms);
+          const img = monde.peindre({
+            s,
+            regard: [0.5, 0.5],
+            folie: 1,
+            foule: 1,
+            geant: 1,
+          });
+          if (t < PIECE) visage(c, L, H, img, (t - REMBOBINE) / VISAGE, s);
+          else
+            piece(
+              c,
+              L,
+              H,
+              img,
+              t - PIECE,
+              s,
+              part(t, PIECE + 11.6, PIECE + 12.4),
+            );
+          const noir = Math.max(
+            1 - part(t, REMBOBINE, REMBOBINE + 0.5),
+            part(t, PIECE - 0.25, PIECE) * (1 - part(t, PIECE, PIECE + 0.35)),
+          );
+          if (noir) {
+            c.fillStyle = `rgba(0,0,0,${noir})`;
+            c.fillRect(0, 0, L, H);
+          }
         }
-        decrocher(ms);
+        while (SUITE.length && t >= SUITE[0][0]) devoiler(SUITE.shift()[1]);
         requestAnimationFrame(boucle);
       }
-
-      new ResizeObserver(preparer).observe($("ecran"));
-      afficher(0);
-      preparer();
+      afficher();
       requestAnimationFrame(boucle);
     </script>
   </body>
