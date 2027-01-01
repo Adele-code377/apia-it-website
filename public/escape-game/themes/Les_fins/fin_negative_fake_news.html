@@ -246,7 +246,7 @@
       const { Delire, fenetre, visage, piece, part } = SceneDelire;
       const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // ===== L'équipe écrit, avec les pseudos choisis au début de la partie =====
+      // ===== L'équipe y croit aussi, et écrit avec les pseudos choisis au début de la partie =====
       let sauvegarde = null;
       try {
         sauvegarde = JSON.parse(localStorage.getItem("escape-game-apia"));
@@ -254,13 +254,21 @@
         /* pas de sauvegarde lisible */
       }
       const MESSAGES = [
-        ["bigdata", "Analyste Big Data", "Tu ne réponds plus. Ça va ?"],
+        [
+          "bigdata",
+          "Analyste Big Data",
+          "T'as vu les infos ? Ils sont partout !",
+        ],
         [
           "fullstack",
           "Ingénieur Full Stack",
-          "Éteins ces vidéos, elles sont fausses.",
+          "Ne sors surtout pas de chez toi !",
         ],
-        ["security", "Ingénieur Sécurité", "On est en bas. Tu nous ouvres ?"],
+        [
+          "security",
+          "Ingénieur Sécurité",
+          "Regarde cette vidéo, tout est vrai !",
+        ],
       ].map(([role, titre, texte]) => [
         sauvegarde?.state?.players?.[role]?.name || titre,
         texte,
