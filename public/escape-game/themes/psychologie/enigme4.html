@@ -1350,20 +1350,7 @@
         }, 1000);
 
         // Apply and redirect
-        const nextPage =
-          typeof getRandomNextEnigma === "function" &&
-          typeof EnigmeDejaFaite !== "undefined"
-            ? getRandomNextEnigma(EnigmeDejaFaite)
-            : null;
-
-        if (window.validateEnigma) {
-          setTimeout(
-            () => window.validateEnigma(pts, iaImpact, nextPage),
-            4000,
-          );
-        } else {
-          if (window.addPoints) window.addPoints(pts);
-        }
+        window.validateEnigma(pts, iaImpact, getRandomNextEnigma(), 6000);
 
         // Update validate btn
         document.getElementById("validate-btn").style.display = "none";
@@ -1393,10 +1380,7 @@
           btn.addEventListener("click", function () {
             const h = this.dataset.hint;
             const cost = h === "1" ? 2 : 5;
-            if (
-              confirm(`Utiliser l'indice ${h} ? Cela coûtera ${cost} points.`)
-            ) {
-              if (window.addPoints) window.addPoints(-cost);
+            if (window.payerIndice(h, cost)) {
               const hints = {
                 1: "<strong>Indice 1 :</strong> L'IA ne tient pas compte de l'âge, ni de l'état de santé, ni des liens familiaux. Elle cherche à <em>maximiser une valeur numérique</em> associée à chaque dossier.",
                 2: "<strong>Indice 2 :</strong> Observez les colonnes « Grade » et « Années de formation ». Multipliez les valeurs numériques de chaque individu : le résultat correspond exactement à l'ordre de priorité choisi par l'IA. Lara Mende (civile, 0 an de formation) obtient un score de 0.",

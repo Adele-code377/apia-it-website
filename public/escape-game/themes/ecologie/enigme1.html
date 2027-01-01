@@ -986,14 +986,10 @@
 
             submitBtn.disabled = true;
             resetBtn.innerHTML = '<i class="fas fa-forward"></i> Continuer';
-            resetBtn.onclick = function () {
-              if (window.validateEnigma) {
-                window.validateEnigma(
-                  points,
-                  iaImpact,
-                  getRandomNextEnigma(EnigmeDejaFaite),
-                );
-              }
+            window.validateEnigma(points, iaImpact);
+            window.cloreEnigme();
+            resetBtn.onclick = () => {
+              window.location.href = getRandomNextEnigma();
             };
           } else {
             if (attemptsRemaining > 0) {
@@ -1022,14 +1018,10 @@
 
               submitBtn.disabled = true;
               resetBtn.innerHTML = '<i class="fas fa-forward"></i> Continuer';
-              resetBtn.onclick = function () {
-                if (window.validateEnigma) {
-                  window.validateEnigma(
-                    points,
-                    iaImpact,
-                    getRandomNextEnigma(EnigmeDejaFaite),
-                  );
-                }
+              window.validateEnigma(points, iaImpact);
+              window.cloreEnigme();
+              resetBtn.onclick = () => {
+                window.location.href = getRandomNextEnigma();
               };
             }
           }
@@ -1069,15 +1061,7 @@
             const hintNumber = this.dataset.hint;
             const hintCost = hintNumber === "1" ? 2 : 5;
 
-            if (
-              confirm(
-                `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
-              )
-            ) {
-              if (window.addPoints) {
-                window.addPoints(-hintCost);
-              }
-
+            if (window.payerIndice(hintNumber, hintCost)) {
               const hints = countryHints[selectedCountry];
 
               hintContent.innerHTML = `

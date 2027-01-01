@@ -1167,13 +1167,7 @@
           btn.addEventListener("click", function () {
             const hintNum = this.dataset.hint;
             const cost = hintNum === "1" ? 2 : 5;
-            if (
-              confirm(
-                `Utiliser l'indice ${hintNum} ? Cela coûtera ${cost} points.`,
-              )
-            ) {
-              if (window.addPoints) window.addPoints(-cost);
-
+            if (window.payerIndice(hintNum, cost)) {
               const hints = {
                 1: "Méfiez-vous des descriptions qui citent une loi, un décret ou une institution officielle : c'est une technique classique pour donner de la crédibilité à une fausse information. Vérifiez toujours si la mesure décrite existe vraiment.",
                 2: "Les 5 vraies informations sont : l'interdiction des plastiques à usage unique (loi AGEC), la collecte de données par les applis gratuites (rapports Sénat US), les traces de drogues sur les billets (Forensic Science International), la loi sur les excès de vitesse +50 km/h = délit depuis le 29 déc. 2025, et le scandale Pegasus (Forbidden Stories / Amnesty International).",
@@ -1268,23 +1262,7 @@
           )
           .join("");
 
-        if (
-          typeof getRandomNextEnigma === "function" &&
-          typeof EnigmeDejaFaite !== "undefined"
-        ) {
-          const nextPage = getRandomNextEnigma(EnigmeDejaFaite);
-          if (window.validateEnigma) {
-            setTimeout(() => {
-              window.validateEnigma(points, iaImpact, nextPage);
-            }, 2500);
-          }
-        } else if (window.validateEnigma) {
-          setTimeout(() => {
-            window.validateEnigma(points, iaImpact);
-          }, 2500);
-        } else {
-          if (window.addPoints) window.addPoints(points);
-        }
+        window.validateEnigma(points, iaImpact, getRandomNextEnigma(), 4500);
 
         document.getElementById("validate-btn").disabled = true;
         document.getElementById("validate-btn").textContent =

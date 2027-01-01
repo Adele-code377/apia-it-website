@@ -714,7 +714,7 @@
             <div class="progress-fill" style="width: 0%"></div>
           </div>
           <div class="progress-text">
-            <span>Énigme 0 sur 15</span>
+            <span>Énigme 0 sur 21</span>
             <span>Thème: Data</span>
           </div>
         </div>
@@ -912,14 +912,17 @@
               validateBtn.innerHTML =
                 '<i class="fas fa-lock"></i> Accès bloqué';
 
+              window.validateEnigma(
+                -20,
+                -20,
+                window.getRandomNextEnigma(),
+                7000,
+              );
               setTimeout(() => {
                 window.showNotification?.(
                   "🚨 Données personnelles divulguées → Arrestation de l'équipe",
                   "error",
                 );
-                setTimeout(() => {
-                  window.validateEnigma(-20, -20, window.getRandomNextEnigma());
-                }, 3000);
               }, 2000);
             }
           }
@@ -945,13 +948,7 @@
             const hintNumber = this.dataset.hint;
             const hintCost = hintNumber === "1" ? 2 : 5;
 
-            if (
-              confirm(
-                `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
-              )
-            ) {
-              window.addPoints(-hintCost);
-
+            if (window.payerIndice(hintNumber, hintCost)) {
               const hints = {
                 1: "Le code secret est caché dans une constante. Il est composé de 4 chiffres.",
                 2: "Cherchez les commentaires qui disent 'À trouver'.",

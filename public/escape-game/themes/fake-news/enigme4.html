@@ -720,22 +720,13 @@
           1: "La date à retenir est celle de la première parution, pas celle du dernier partage.",
           2: "La plupart des réseaux sociaux effacent les métadonnées de toutes les photos, vraies ou fausses.",
         };
-        const indicesPayes = new Set();
 
         hintButtons.forEach((btn) => {
           btn.addEventListener("click", function () {
             const hintNumber = this.dataset.hint;
             const hintCost = hintNumber === "1" ? 2 : 5;
 
-            if (
-              indicesPayes.has(hintNumber) ||
-              confirm(
-                `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
-              )
-            ) {
-              if (!indicesPayes.has(hintNumber)) addPoints(-hintCost);
-              indicesPayes.add(hintNumber);
-
+            if (window.payerIndice(hintNumber, hintCost)) {
               hintContent.innerHTML = `
                 <div class="hint-revealed">
                   <strong>Indice ${hintNumber} :</strong>

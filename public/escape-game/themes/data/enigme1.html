@@ -693,7 +693,7 @@
             <div class="progress-fill" style="width: 0%"></div>
           </div>
           <div class="progress-text">
-            <span>Énigme 0 sur 15</span>
+            <span>Énigme 0 sur 21</span>
             <span>Thème: Data</span>
           </div>
         </div>
@@ -732,8 +732,7 @@
         const loginSection = document.getElementById("login-section");
         const dilemmaSection = document.getElementById("dilemma-section");
         const hintSection = document.getElementById("hint-section");
-        const validationSection =
-          document.getElementById("validation-section");
+        const validationSection = document.getElementById("validation-section");
 
         let userChoice = null;
         let timerInterval;
@@ -936,13 +935,7 @@
             const hintNumber = this.dataset.hint;
             const hintCost = hintNumber === "1" ? 2 : 5;
 
-            if (
-              confirm(
-                `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
-              )
-            ) {
-              window.addPoints(-hintCost);
-
+            if (window.payerIndice(hintNumber, hintCost)) {
               const hints = {
                 1: "Le code secret se trouve dans la base de données. Cherchez les entrées de type 'Code'.",
                 2: "Le code secret est un nombre à 4 chiffres visible dans la table, à la ligne PROM-005.",

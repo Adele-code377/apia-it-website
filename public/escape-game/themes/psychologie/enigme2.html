@@ -435,7 +435,7 @@
 
       // ===== INDICE =====
       function afficherIndice() {
-        if (typeof addPoints === "function") addPoints(-2);
+        if (!window.payerIndice("1", 2)) return;
         document.getElementById("hint-content").style.display = "block";
       }
     </script>

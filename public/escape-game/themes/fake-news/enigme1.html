@@ -774,12 +774,7 @@
             const hintNumber = this.dataset.hint;
             const hintCost = hintNumber === "1" ? 2 : 5;
 
-            if (
-              confirm(
-                `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
-              )
-            ) {
-              if (typeof addPoints === "function") addPoints(-hintCost);
+            if (window.payerIndice(hintNumber, hintCost)) {
               hintContent.innerHTML = `
                 <div class="hint-revealed">
                   <strong>Indice ${hintNumber} :</strong>

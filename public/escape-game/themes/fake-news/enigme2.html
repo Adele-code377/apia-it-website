@@ -880,35 +880,21 @@
         }
 
         // ===== FIX 2 : INDICES =====
-        // Utilisation de addEventListener avec vérification de window.addPoints
         hintButtons.forEach((btn) => {
           btn.addEventListener("click", function () {
             const hintNumber = this.dataset.hint;
             const hintCost = hintNumber === "1" ? 2 : 5;
 
-            const confirmed = confirm(
-              `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
-            );
-
-            if (confirmed) {
-              // Appliquer la pénalité de points si la fonction existe
-              if (typeof window.addPoints === "function") {
-                window.addPoints(-hintCost);
-              } else if (typeof window.validateEnigma === "function") {
-                // Fallback : utiliser validateEnigma pour déduire les points sans rediriger
-                window.validateEnigma(-hintCost, 0);
-              }
-
+            if (window.payerIndice(hintNumber, hintCost)) {
               const hints = {
                 1: "Le code est caché dans des documents physiques.",
                 2: "Demandez un indice à l'un des créateurs du jeu (cette énigme est physique et change constamment).",
               };
 
-              // Afficher l'indice (accumulation des indices déjà révélés)
-              const existingContent = hintContent.innerHTML;
-              hintContent.innerHTML =
-                existingContent +
-                `
+              if (hintContent.textContent.includes(`Indice ${hintNumber} :`))
+                return;
+              // Les indices déjà révélés restent affichés
+              hintContent.innerHTML += `
                 <div class="hint-revealed">
                   <strong>Indice ${hintNumber} :</strong>
                   <p>${hints[hintNumber]}</p>

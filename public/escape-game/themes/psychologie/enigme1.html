@@ -352,7 +352,10 @@
 
             <!-- ZONE INTERACTIVE : VIDÉO -->
             <div class="enigma-interactive">
-              <video controls poster="../../assets/archive_wijdane/Archive01-apercu.jpg">
+              <video
+                controls
+                poster="../../assets/archive_wijdane/Archive01-apercu.jpg"
+              >
                 <source
                   src="../../assets/archive_wijdane/Archive01.mp4"
                   type="video/mp4"
@@ -490,7 +493,7 @@
 
       // ===== INDICE =====
       function afficherIndice() {
-        if (typeof addPoints === "function") addPoints(-2);
+        if (!window.payerIndice("1", 2)) return;
         document.getElementById("hint-content").style.display = "block";
       }
     </script>

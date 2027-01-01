@@ -286,7 +286,7 @@
             <div class="progress-fill" style="width: 0%"></div>
           </div>
           <div class="progress-text">
-            <span>Énigme 0 sur 15</span>
+            <span>Énigme 0 sur 21</span>
             <span>Thème: Data</span>
           </div>
         </div>
@@ -406,11 +406,7 @@
             messageResultat.style.display = "block";
 
             window.setEnigmaState(enigmePath, "perdue");
-            window.validateEnigma(-10, -5);
-
-            setTimeout(() => {
-              window.location.href = window.getRandomNextEnigma();
-            }, 10000);
+            window.validateEnigma(-10, -5, window.getRandomNextEnigma(), 10000);
           }
         });
 

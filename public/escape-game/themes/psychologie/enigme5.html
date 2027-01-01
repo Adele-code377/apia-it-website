@@ -1571,10 +1571,7 @@
           btn.addEventListener("click", function () {
             const h = this.dataset.hint;
             const cost = h === "1" ? 2 : 5;
-            if (
-              confirm(`Utiliser l'indice ${h} ? Cela coûtera ${cost} points.`)
-            ) {
-              if (window.addPoints) window.addPoints(-cost);
+            if (window.payerIndice(h, cost)) {
               const hints = {
                 1: "<strong>Indice 1 (Étape 1) :</strong> Méfiez-vous des sources inexistantes ou trop récentes pour avoir été évaluées par les pairs. Les études qui prétendent que la technologie augmente le QI ou les compétences de manière passive sont généralement trop belles pour être vraies. La recherche sérieuse est toujours plus nuancée.",
                 2: "<strong>Indice 2 (Étape 2) :</strong> Pour déchiffrer le code, rappel : 9=I, 14=N, 5=E, 18=R, 20=T, 5=E. Cherchez le mot formé par ces six lettres — il décrit parfaitement l'état cognitif d'un humain ayant tout délégué à une machine.",
@@ -1688,18 +1685,12 @@
         </div>
       `;
 
-        const nextPage =
-          typeof getRandomNextEnigma === "function" &&
-          typeof EnigmeDejaFaite !== "undefined"
-            ? getRandomNextEnigma(EnigmeDejaFaite)
-            : null;
-
-        if (window.validateEnigma) {
-          setTimeout(
-            () => window.validateEnigma(totalPoints, totalIa, nextPage),
-            4000,
-          );
-        }
+        window.validateEnigma(
+          totalPoints,
+          totalIa,
+          getRandomNextEnigma(),
+          6000,
+        );
       }
 
       // Fallback display

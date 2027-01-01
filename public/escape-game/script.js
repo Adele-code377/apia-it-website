@@ -1,5 +1,8 @@
 // Dossier où le jeu est installé ("" à la racine, "/escape-game" sur le site).
-const BASE_JEU = new URL(".", document.currentScript.src).pathname.replace(/\/$/, "");
+const BASE_JEU = new URL(".", document.currentScript.src).pathname.replace(
+  /\/$/,
+  "",
+);
 
 // ===== ÉTAT GLOBAL DU JEU =====
 const gameState = {
@@ -18,6 +21,8 @@ const gameState = {
   gameStarted: false,
   startTime: null,
   elapsedTime: 0,
+  closes: {}, // énigmes terminées, déjà comptées : { chemin: true }
+  indices: {}, // indices déjà payés : { chemin: ["1", "2"] }
 };
 
 // ===== CATALOGUE COMPLET DES ÉNIGMES =====
@@ -81,6 +86,10 @@ function loadGameState() {
 
     if (!gameState.players) gameState.players = {};
     remplacerProgression(saveData.enigmes || {}, saveData.historique || []);
+    // Parties commencées avant l'ajout de "closes"
+    Object.entries(EnigmeDejaFaite).forEach(([lien, etat]) => {
+      if (etat === "validée") gameState.closes[lien] = true;
+    });
 
     updateIaBar();
     updatePoints();
@@ -107,6 +116,8 @@ function resetGameState() {
   gameState.gameStarted = false;
   gameState.startTime = null;
   gameState.elapsedTime = 0;
+  gameState.closes = {};
+  gameState.indices = {};
 
   remplacerProgression({}, []);
 
@@ -218,7 +229,7 @@ window.addPoints = function (points) {
  * @param {"validée"|"perdue"} etat
  */
 window.setEnigmaState = function (lienEnigme, etat) {
-  if (departEnCours) return;
+  if (departEnCours || gameState.closes[lienEnigme]) return;
   EnigmeDejaFaite[lienEnigme] = etat;
   saveGameState();
   window.updateProgressBar();
@@ -251,20 +262,14 @@ function getRandomNextEnigma() {
 
   const chosen = nonFaites[Math.floor(Math.random() * nonFaites.length)];
 
-  if (!EnigmeDejaFaite[chosen]) {
-    EnigmeDejaFaite[chosen] = "non faite";
-  }
-  historiqueEnigmes.push(chosen);
-  saveGameState();
-
+  // L'historique est tenu par initEnigma, quand la page s'ouvre vraiment
   return chosen;
 }
 
 /** Retourne l'énigme précédente dans l'historique. */
 function backEnigma() {
-  if (historiqueEnigmes.length > 1) {
-    return historiqueEnigmes[historiqueEnigmes.length - 2];
-  }
+  const ici = historiqueEnigmes.indexOf(enigmeCourante);
+  if (ici > 0) return historiqueEnigmes[ici - 1];
   return `${BASE_JEU}/game.html`;
 }
 
@@ -337,29 +342,71 @@ window.addEventListener("pageshow", (e) => {
   if (e.persisted) departEnCours = false;
 });
 
-window.validateEnigma = function (points, iaImpact, nextPage = null) {
-  if (departEnCours)
-    return { points: gameState.points, ia: gameState.iaGoodness };
+/**
+ * Compte le résultat de l'énigme courante, tout de suite et une seule fois.
+ * @param {number} points
+ * @param {number} iaImpact
+ * @param {string|null} [nextPage] - Page suivante : l'énigme est terminée.
+ *   Sans page, l'équipe reste sur l'énigme et peut réessayer.
+ * @param {number} [delai] - Temps pour lire le résultat avant de partir, en ms
+ */
+window.validateEnigma = function (
+  points,
+  iaImpact,
+  nextPage = null,
+  delai = 2000,
+) {
+  const bilan = () => ({ points: gameState.points, ia: gameState.iaGoodness });
+  if (departEnCours) return bilan();
   if (nextPage) departEnCours = true;
 
-  addPoints(points);
-  changeIa(iaImpact);
+  if (gameState.closes[enigmeCourante]) {
+    showNotification("Énigme déjà comptée : le score ne change pas.", "info");
+  } else {
+    const iaAvant = gameState.iaGoodness;
+    addPoints(points);
+    changeIa(iaImpact);
+    const reussie = EnigmeDejaFaite[enigmeCourante] === "validée";
+    if (reussie || nextPage) cloreEnigme();
 
-  const msg =
-    points > 0
-      ? `✅ Énigme réussie ! +${points} pts | IA: ${iaImpact >= 0 ? "+" : ""}${iaImpact}%`
-      : `❌ Énigme échouée | ${points} pts | IA: ${iaImpact >= 0 ? "+" : ""}${iaImpact}%`;
-
-  showNotification(msg, points > 0 ? "success" : "error");
+    const signe = (n) => (n > 0 ? `+${n}` : `${n}`);
+    const ecart = gameState.iaGoodness - iaAvant;
+    showNotification(
+      `${reussie ? "✅ Énigme réussie" : "❌ Énigme échouée"} | ${signe(points)} pts` +
+        (ecart ? ` | IA: ${signe(ecart)}%` : ""),
+      !reussie ? "error" : points > 0 ? "success" : "warning",
+    );
+  }
 
   if (nextPage) {
     // La fin dépend de la bonté de l'IA : on la choisit après l'avoir modifiée
     const destination =
       compterEnigmesFaites() >= TOTAL_ENIGMES ? determinerFin() : nextPage;
-    setTimeout(() => (window.location.href = destination), 2000);
+    setTimeout(() => (window.location.href = destination), delai);
   }
 
-  return { points: gameState.points, ia: gameState.iaGoodness };
+  return bilan();
+};
+
+/** L'énigme courante est terminée : y revenir ne changera plus le score. */
+window.cloreEnigme = function () {
+  if (!enigmeCourante) return;
+  gameState.closes[enigmeCourante] = true;
+  saveGameState();
+};
+
+/**
+ * Fait payer un indice, une seule fois par énigme.
+ * @returns {boolean} faux si l'équipe renonce
+ */
+window.payerIndice = function (numero, cout) {
+  const payes = (gameState.indices[enigmeCourante] ??= []);
+  if (gameState.closes[enigmeCourante] || payes.includes(numero)) return true;
+  if (!confirm(`Utiliser l'indice ${numero} ? Cela coûtera ${cout} points.`))
+    return false;
+  payes.push(numero);
+  addPoints(-cout);
+  return true;
 };
 
 // ===== RÉSULTAT DE L'ÉNIGME COURANTE =====
@@ -390,11 +437,9 @@ window.initEnigma = function (cheminEnigme) {
   // Enregistrer l'énigme si absente du dictionnaire
   if (!(path in EnigmeDejaFaite)) {
     EnigmeDejaFaite[path] = "non faite";
-    if (!historiqueEnigmes.includes(path)) {
-      historiqueEnigmes.push(path);
-    }
-    saveGameState();
   }
+  if (!historiqueEnigmes.includes(path)) historiqueEnigmes.push(path);
+  saveGameState();
 
   window.updateProgressBar();
 
@@ -504,8 +549,10 @@ function startGameTimer() {
 }
 
 function startGameMission() {
+  // Revenir à la configuration en cours de partie ne remet pas le chrono à zéro
+  if (!gameState.gameStarted || !gameState.startTime)
+    gameState.startTime = Date.now();
   gameState.gameStarted = true;
-  gameState.startTime = Date.now();
   startGameTimer();
   saveGameState();
 }
