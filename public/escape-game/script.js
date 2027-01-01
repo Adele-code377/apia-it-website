@@ -1,5 +1,8 @@
 // Dossier où le jeu est installé ("" à la racine, "/escape-game" sur le site).
-const BASE_JEU = new URL(".", document.currentScript.src).pathname.replace(/\/$/, "");
+const BASE_JEU = new URL(".", document.currentScript.src).pathname.replace(
+  /\/$/,
+  "",
+);
 
 // ===== ÉTAT GLOBAL DU JEU =====
 const gameState = {
@@ -18,14 +21,16 @@ const gameState = {
   gameStarted: false,
   startTime: null,
   elapsedTime: 0,
+  closes: {}, // énigmes terminées, déjà comptées : { chemin: true }
+  indices: {}, // indices déjà payés : { chemin: ["1", "2"] }
 };
 
 // ===== CATALOGUE COMPLET DES ÉNIGMES =====
 const ENIGMES_CATALOGUE = {
   data: 4,
-  ecologie: 2,
-  psychologie: 6,
-  "fake-news": 3,
+  ecologie: 5,
+  psychologie: 7,
+  "fake-news": 5,
 };
 
 // Chemins des énigmes décisives (énigme 1 de chaque thème)
@@ -43,8 +48,16 @@ const TOTAL_ENIGMES = Object.values(ENIGMES_CATALOGUE).reduce(
 
 // ===== DICTIONNAIRE ET HISTORIQUE DES ÉNIGMES =====
 // { "/themes/data/enigme1.html": "non faite" | "validée" | "perdue" }
-let EnigmeDejaFaite = {};
-let historiqueEnigmes = [];
+// Toujours les mêmes objets, modifiés sur place : les pages les lisent
+// aussi par window.EnigmeDejaFaite et window.historiqueEnigmes.
+const EnigmeDejaFaite = {};
+const historiqueEnigmes = [];
+
+function remplacerProgression(enigmes, historique) {
+  Object.keys(EnigmeDejaFaite).forEach((k) => delete EnigmeDejaFaite[k]);
+  Object.assign(EnigmeDejaFaite, enigmes);
+  historiqueEnigmes.splice(0, historiqueEnigmes.length, ...historique);
+}
 
 // ===== SAUVEGARDE / CHARGEMENT =====
 function saveGameState() {
@@ -72,8 +85,11 @@ function loadGameState() {
     });
 
     if (!gameState.players) gameState.players = {};
-    if (saveData.enigmes) EnigmeDejaFaite = saveData.enigmes;
-    if (saveData.historique) historiqueEnigmes = saveData.historique;
+    remplacerProgression(saveData.enigmes || {}, saveData.historique || []);
+    // Parties commencées avant l'ajout de "closes"
+    Object.entries(EnigmeDejaFaite).forEach(([lien, etat]) => {
+      if (etat === "validée") gameState.closes[lien] = true;
+    });
 
     updateIaBar();
     updatePoints();
@@ -100,9 +116,10 @@ function resetGameState() {
   gameState.gameStarted = false;
   gameState.startTime = null;
   gameState.elapsedTime = 0;
+  gameState.closes = {};
+  gameState.indices = {};
 
-  EnigmeDejaFaite = {};
-  historiqueEnigmes = [];
+  remplacerProgression({}, []);
 
   localStorage.removeItem("escape-game-apia");
 }
@@ -212,6 +229,7 @@ window.addPoints = function (points) {
  * @param {"validée"|"perdue"} etat
  */
 window.setEnigmaState = function (lienEnigme, etat) {
+  if (departEnCours || gameState.closes[lienEnigme]) return;
   EnigmeDejaFaite[lienEnigme] = etat;
   saveGameState();
   window.updateProgressBar();
@@ -232,7 +250,7 @@ function getAllEnigmaPaths() {
 
 /**
  * Choisit aléatoirement une énigme parmi celles non encore réalisées.
- * Retourne "/index.html" si toutes sont terminées.
+ * Retourne la page de fin si toutes sont terminées.
  */
 function getRandomNextEnigma() {
   const all = getAllEnigmaPaths();
@@ -240,32 +258,32 @@ function getRandomNextEnigma() {
     (path) => !EnigmeDejaFaite[path] || EnigmeDejaFaite[path] === "non faite",
   );
 
-  if (nonFaites.length === 0) return `${BASE_JEU}/index.html`;
+  if (nonFaites.length === 0) return determinerFin();
 
   const chosen = nonFaites[Math.floor(Math.random() * nonFaites.length)];
 
-  if (!EnigmeDejaFaite[chosen]) {
-    EnigmeDejaFaite[chosen] = "non faite";
-  }
-  historiqueEnigmes.push(chosen);
-  saveGameState();
-
+  // L'historique est tenu par initEnigma, quand la page s'ouvre vraiment
   return chosen;
 }
 
 /** Retourne l'énigme précédente dans l'historique. */
 function backEnigma() {
-  if (historiqueEnigmes.length > 1) {
-    return historiqueEnigmes[historiqueEnigmes.length - 2];
-  }
+  const ici = historiqueEnigmes.indexOf(enigmeCourante);
+  if (ici > 0) return historiqueEnigmes[ici - 1];
   return `${BASE_JEU}/game.html`;
+}
+
+/** Nombre d'énigmes validées ou perdues. */
+function compterEnigmesFaites() {
+  return getAllEnigmaPaths().filter(
+    (path) =>
+      EnigmeDejaFaite[path] === "validée" || EnigmeDejaFaite[path] === "perdue",
+  ).length;
 }
 
 // ===== BARRE DE PROGRESSION =====
 window.updateProgressBar = function () {
-  const faites = Object.values(EnigmeDejaFaite).filter(
-    (etat) => etat === "validée" || etat === "perdue",
-  ).length;
+  const faites = compterEnigmesFaites();
 
   const pourcentage = Math.min(Math.round((faites / TOTAL_ENIGMES) * 100), 100);
 
@@ -277,16 +295,6 @@ window.updateProgressBar = function () {
   );
   if (progressText) {
     progressText.textContent = `Énigme ${faites} sur ${TOTAL_ENIGMES}`;
-  }
-
-  // Toutes les énigmes terminées → redirection vers la fin
-  if (faites >= TOTAL_ENIGMES) {
-    const pageFin = determinerFin();
-    showNotification(
-      "🏁 Mission terminée ! Calcul du résultat final...",
-      "success",
-    );
-    setTimeout(() => (window.location.href = pageFin), 2500);
   }
 };
 
@@ -327,22 +335,86 @@ function determinerFin() {
 }
 
 // ===== VALIDATION D'ÉNIGME =====
-window.validateEnigma = function (points, iaImpact, nextPage = null) {
-  addPoints(points);
-  changeIa(iaImpact);
+// Vrai entre la réussite et le changement de page : un second clic ne doit
+// ni recompter les points ni changer le résultat.
+let departEnCours = false;
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) departEnCours = false;
+});
 
-  const msg =
-    points > 0
-      ? `✅ Énigme réussie ! +${points} pts | IA: ${iaImpact >= 0 ? "+" : ""}${iaImpact}%`
-      : `❌ Énigme échouée | ${points} pts | IA: ${iaImpact >= 0 ? "+" : ""}${iaImpact}%`;
+/**
+ * Compte le résultat de l'énigme courante, tout de suite et une seule fois.
+ * @param {number} points
+ * @param {number} iaImpact
+ * @param {string|null} [nextPage] - Page suivante : l'énigme est terminée.
+ *   Sans page, l'équipe reste sur l'énigme et peut réessayer.
+ * @param {number} [delai] - Temps pour lire le résultat avant de partir, en ms
+ */
+window.validateEnigma = function (
+  points,
+  iaImpact,
+  nextPage = null,
+  delai = 2000,
+) {
+  const bilan = () => ({ points: gameState.points, ia: gameState.iaGoodness });
+  if (departEnCours) return bilan();
+  if (nextPage) departEnCours = true;
 
-  showNotification(msg, points > 0 ? "success" : "error");
+  if (gameState.closes[enigmeCourante]) {
+    showNotification("Énigme déjà comptée : le score ne change pas.", "info");
+  } else {
+    const iaAvant = gameState.iaGoodness;
+    addPoints(points);
+    changeIa(iaImpact);
+    const reussie = EnigmeDejaFaite[enigmeCourante] === "validée";
+    if (reussie || nextPage) cloreEnigme();
 
-  if (nextPage) {
-    setTimeout(() => (window.location.href = nextPage), 2000);
+    const signe = (n) => (n > 0 ? `+${n}` : `${n}`);
+    const ecart = gameState.iaGoodness - iaAvant;
+    showNotification(
+      `${reussie ? "✅ Énigme réussie" : "❌ Énigme échouée"} | ${signe(points)} pts` +
+        (ecart ? ` | IA: ${signe(ecart)}%` : ""),
+      !reussie ? "error" : points > 0 ? "success" : "warning",
+    );
   }
 
-  return { points: gameState.points, ia: gameState.iaGoodness };
+  if (nextPage) {
+    // La fin dépend de la bonté de l'IA : on la choisit après l'avoir modifiée
+    const destination =
+      compterEnigmesFaites() >= TOTAL_ENIGMES ? determinerFin() : nextPage;
+    setTimeout(() => (window.location.href = destination), delai);
+  }
+
+  return bilan();
+};
+
+/** L'énigme courante est terminée : y revenir ne changera plus le score. */
+window.cloreEnigme = function () {
+  if (!enigmeCourante) return;
+  gameState.closes[enigmeCourante] = true;
+  saveGameState();
+};
+
+/**
+ * Fait payer un indice, une seule fois par énigme.
+ * @returns {boolean} faux si l'équipe renonce
+ */
+window.payerIndice = function (numero, cout) {
+  const payes = (gameState.indices[enigmeCourante] ??= []);
+  if (gameState.closes[enigmeCourante] || payes.includes(numero)) return true;
+  if (!confirm(`Utiliser l'indice ${numero} ? Cela coûtera ${cout} points.`))
+    return false;
+  payes.push(numero);
+  addPoints(-cout);
+  return true;
+};
+
+// ===== RÉSULTAT DE L'ÉNIGME COURANTE =====
+let enigmeCourante = null; // définie par initEnigma
+
+/** À appeler dès que le résultat est connu, avant getRandomNextEnigma. */
+window.marquerEnigme = function (etat) {
+  if (enigmeCourante) window.setEnigmaState(enigmeCourante, etat);
 };
 
 // ===== INITIALISATION COMMUNE DES ÉNIGMES =====
@@ -355,18 +427,19 @@ window.validateEnigma = function (points, iaImpact, nextPage = null) {
  * @returns {string} Le chemin de l'énigme courante
  */
 window.initEnigma = function (cheminEnigme) {
-  const path = cheminEnigme || window.location.pathname;
+  let path = cheminEnigme || decodeURI(window.location.pathname);
+  // Certains hébergeurs retirent ".html" de l'adresse
+  if (!path.endsWith(".html")) path += ".html";
+  enigmeCourante = path;
 
   loadGameState();
 
   // Enregistrer l'énigme si absente du dictionnaire
   if (!(path in EnigmeDejaFaite)) {
     EnigmeDejaFaite[path] = "non faite";
-    if (!historiqueEnigmes.includes(path)) {
-      historiqueEnigmes.push(path);
-    }
-    saveGameState();
   }
+  if (!historiqueEnigmes.includes(path)) historiqueEnigmes.push(path);
+  saveGameState();
 
   window.updateProgressBar();
 
@@ -401,6 +474,7 @@ window.initEnigma = function (cheminEnigme) {
     const fresh = btnSkip.cloneNode(true);
     btnSkip.parentNode.replaceChild(fresh, btnSkip);
     fresh.addEventListener("click", () => {
+      if (departEnCours) return;
       const etat = EnigmeDejaFaite[path] || "non faite";
 
       if (etat === "validée" || etat === "perdue") {
@@ -475,8 +549,10 @@ function startGameTimer() {
 }
 
 function startGameMission() {
+  // Revenir à la configuration en cours de partie ne remet pas le chrono à zéro
+  if (!gameState.gameStarted || !gameState.startTime)
+    gameState.startTime = Date.now();
   gameState.gameStarted = true;
-  gameState.startTime = Date.now();
   startGameTimer();
   saveGameState();
 }
@@ -577,6 +653,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const startBtn = document.getElementById("start-game");
   if (startBtn) {
     startBtn.addEventListener("click", () => {
+      // Partie précédente terminée : on repart de zéro
+      if (compterEnigmesFaites() >= TOTAL_ENIGMES) resetGameState();
       saveGameState();
       window.location.href = "game.html";
     });

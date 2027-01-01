@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - La photo qui fait peur</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      .technical-note {
+        background: rgba(34, 197, 94, 0.05);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        color: #4ade80;
+        padding: 15px;
+        border-radius: 6px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        line-height: 1.6;
+      }
+      .technical-note strong {
+        text-decoration: underline;
+      }
+
+      .enigma-interactive {
+        border: 2px dashed #444;
+        border-radius: 12px;
+        padding: 30px;
+        background: rgba(17, 24, 39, 0.5);
+        margin: 30px 0;
+      }
+
+      .enigma-response {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid #444;
+      }
+
+      .enigma-response h3 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.1rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .response-form {
+        display: flex;
+        gap: 15px;
+        margin: 15px 0 20px 0;
+        align-items: center;
+      }
+
+      #submit-answer {
+        padding: 15px 30px;
+        background: linear-gradient(90deg, #ff0080, #9d4edd);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 200px;
+      }
+      #submit-answer:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(255, 0, 128, 0.7);
+      }
+      #submit-answer:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .response-feedback {
+        margin-top: 15px;
+        min-height: 50px;
+      }
+
+      .feedback {
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: bold;
+      }
+      .feedback-success {
+        background: rgba(0, 255, 135, 0.1);
+        border: 1px solid #00ff87;
+        color: #00ff87;
+      }
+      .feedback-error {
+        background: rgba(255, 50, 50, 0.1);
+        border: 1px solid #ff3232;
+        color: #ff3232;
+      }
+
+      .enigma-hints {
+        margin-top: 30px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .enigma-hints h3 {
+        color: #9ca3af;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .hint-btn {
+        background: rgba(3, 218, 198, 0.2);
+        border: 1px solid #03dac6;
+        color: #03dac6;
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin-right: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .hint-btn:hover {
+        background: rgba(3, 218, 198, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .hint-revealed {
+        background: rgba(187, 134, 252, 0.1);
+        border: 1px solid #bb86fc;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+        color: #d1d5db;
+        font-style: italic;
+      }
+
+      .enigma-progress {
+        margin-top: 50px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .progress-bar {
+        height: 10px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 15px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #9d4edd, #6a0dad);
+        border-radius: 5px;
+        transition: width 0.5s ease;
+      }
+
+      .progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+
+      .choix-btn {
+        background: rgba(255, 255, 255, 0.06);
+        border: 2px solid #555;
+        border-radius: 10px;
+        color: white;
+        font-family: "Roboto", sans-serif;
+        font-size: 0.95rem;
+        padding: 12px 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .choix-btn:hover {
+        border-color: #bb86fc;
+      }
+      .choix-btn:focus-visible {
+        outline: 3px solid #03dac6;
+        outline-offset: 2px;
+      }
+      .choix-btn[aria-pressed="true"] {
+        background: rgba(157, 78, 221, 0.35);
+        border-color: #bb86fc;
+        box-shadow: 0 0 15px rgba(187, 134, 252, 0.4);
+      }
+
+      .enquete {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-bottom: 30px;
+      }
+      .publication {
+        background: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 12px;
+        padding: 20px;
+      }
+      .publication p {
+        margin: 12px 0;
+        line-height: 1.5;
+      }
+      .publication svg {
+        display: block;
+        width: 100%;
+        border-radius: 8px;
+      }
+      .publication small {
+        display: block;
+        color: #b5bcc8;
+      }
+      .publication .stats {
+        margin-top: 12px;
+      }
+      .auteur {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .auteur i {
+        font-size: 2.2rem;
+        color: #bb86fc;
+      }
+      .titre-outils,
+      .question h4 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1rem;
+        color: #bb86fc;
+        margin-bottom: 12px;
+      }
+      .outils {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+      .outils .choix-btn {
+        text-align: left;
+      }
+      .outils i {
+        color: #03dac6;
+        width: 24px;
+      }
+      .resultat {
+        min-height: 130px;
+        margin-bottom: 0;
+      }
+      .question {
+        margin-top: 25px;
+      }
+      .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      @media (max-width: 768px) {
+        .enigma-content {
+          padding: 20px !important;
+        }
+        .enigma-interactive {
+          padding: 15px;
+        }
+        .response-form {
+          flex-wrap: wrap;
+        }
+
+        .enquete,
+        .options {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème : FAKE NEWS</h2>
+            <h1 class="main-title">REMONTER À LA SOURCE</h1>
+            <p class="tagline">Énigme 4</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar">
+            <div id="ia-fill" style="width: 60%"></div>
+          </div>
+        </div>
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button id="btn-home" class="nav-btn">
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
+        </button>
+      </div>
+
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge">ENQUÊTE</span>
+            <span class="enigma-difficulty">Difficulté: MOYEN</span>
+            <span class="enigma-time">⏱️ Temps estimé: 8 min</span>
+          </div>
+
+          <div class="enigma-content" style="padding: 30px">
+            <h2 class="enigma-title">LA PHOTO QUI FAIT PEUR</h2>
+
+            <div class="enigma-description">
+              <h3><i class="fas fa-info-circle"></i> Contexte</h3>
+              <p>
+                Une publication affole la ville de Port-Céleste. L'IA Alpha
+                s'apprête à la relayer à toute la population. Vous avez quelques
+                minutes pour la vérifier.
+              </p>
+
+              <h3><i class="fas fa-bullseye"></i> Objectif</h3>
+              <p>
+                Menez l'enquête avec les quatre outils, puis répondez aux
+                <strong>trois questions</strong> pour bloquer ou confirmer la
+                publication.
+              </p>
+
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span
+                  ><strong>Attention :</strong> Un indice peut être vrai sans
+                  rien prouver. Croisez les informations avant de
+                  conclure.</span
+                >
+              </div>
+            </div>
+
+            <div class="enigma-interactive">
+              <div class="enquete">
+                <div class="publication">
+                  <div class="auteur">
+                    <i class="fas fa-user-circle"></i>
+                    <div>
+                      <strong>Alerte_PortCeleste</strong>
+                      <small>Compte créé il y a 3 jours</small>
+                    </div>
+                  </div>
+                  <p>
+                    🚨 EN DIRECT : le centre-ville de Port-Céleste est SOUS
+                    L'EAU ! Les médias vous cachent tout. Partagez vite !!!
+                  </p>
+                  <svg
+                    viewBox="0 0 400 230"
+                    role="img"
+                    aria-label="Photo d'une rue inondée, avec une voiture dans l'eau et un panneau au fond"
+                  >
+                    <rect width="400" height="230" fill="#56657a" />
+                    <path
+                      d="M0 45Q60 20 120 42T250 35T400 48V0H0Z"
+                      fill="#3d495b"
+                    />
+                    <path
+                      d="M0 70h75v110H0zM325 55h75v125h-75z"
+                      fill="#2b3342"
+                    />
+                    <path
+                      d="M75 95h70v85H75zM250 88h75v92h-75z"
+                      fill="#39445a"
+                    />
+                    <path
+                      d="M12 85h16v20H12zM44 85h16v20H44zM12 120h16v20H12zM44 120h16v20H44zM340 72h16v20h-16zM372 72h16v20h-16zM340 107h16v20h-16zM372 107h16v20h-16zM88 108h14v18H88zM118 108h14v18h-14zM264 102h14v18h-14zM296 102h14v18h-14z"
+                      fill="#8794a8"
+                    />
+                    <path d="M197 108h4v60h-4z" fill="#a9b2bf" />
+                    <rect
+                      x="177"
+                      y="98"
+                      width="44"
+                      height="16"
+                      rx="2"
+                      fill="#e8ebef"
+                    />
+                    <text
+                      x="199"
+                      y="109"
+                      font-size="7"
+                      text-anchor="middle"
+                      fill="#222"
+                      font-family="Roboto, sans-serif"
+                    >
+                      VALBRUNE
+                    </text>
+                    <path d="M95 168l14-20h46l18 20z" fill="#7c2d2d" />
+                    <path d="M80 168h112v22H80z" fill="#a33a3a" />
+                    <path
+                      d="M112 166l9-13h14v13zM140 166v-13h12l11 13z"
+                      fill="#b9c7d6"
+                    />
+                    <path
+                      d="M0 172q25-8 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V230H0Z"
+                      fill="#6b5f4c"
+                      opacity=".94"
+                    />
+                    <path
+                      d="M20 195h60M130 205h80M260 192h70M60 218h90M240 216h110"
+                      stroke="#8f826b"
+                      stroke-width="3"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <small class="stats">
+                    <i class="fas fa-retweet"></i> 48 200 partages en 2 heures
+                  </small>
+                </div>
+
+                <div>
+                  <h4 class="titre-outils">Outils d'enquête</h4>
+                  <div class="outils">
+                    <button
+                      class="choix-btn"
+                      data-outil="inversee"
+                      aria-pressed="false"
+                    >
+                      <i class="fas fa-search"></i> Recherche d'image inversée
+                    </button>
+                    <button
+                      class="choix-btn"
+                      data-outil="zoom"
+                      aria-pressed="false"
+                    >
+                      <i class="fas fa-search-plus"></i> Zoom sur la photo
+                    </button>
+                    <button
+                      class="choix-btn"
+                      data-outil="meta"
+                      aria-pressed="false"
+                    >
+                      <i class="fas fa-file-code"></i> Métadonnées du fichier
+                    </button>
+                    <button
+                      class="choix-btn"
+                      data-outil="meteo"
+                      aria-pressed="false"
+                    >
+                      <i class="fas fa-cloud-sun-rain"></i> Météo locale
+                    </button>
+                  </div>
+                  <div
+                    class="technical-note resultat"
+                    id="resultat"
+                    aria-live="polite"
+                  >
+                    > Choisissez un outil pour lancer la recherche.
+                  </div>
+                </div>
+              </div>
+
+              <div class="question" data-question="1">
+                <h4>1. Que montre vraiment cette publication ?</h4>
+                <div class="options">
+                  <button
+                    class="choix-btn"
+                    data-reponse="vraie"
+                    aria-pressed="false"
+                  >
+                    Une information vraie
+                  </button>
+                  <button
+                    class="choix-btn"
+                    data-reponse="ia"
+                    aria-pressed="false"
+                  >
+                    Une image générée par une IA
+                  </button>
+                  <button
+                    class="choix-btn"
+                    data-reponse="contexte"
+                    aria-pressed="false"
+                  >
+                    Une vraie photo sortie de son contexte
+                  </button>
+                  <button
+                    class="choix-btn"
+                    data-reponse="montage"
+                    aria-pressed="false"
+                  >
+                    Une photo retouchée
+                  </button>
+                </div>
+              </div>
+              <div class="question" data-question="2">
+                <h4>2. Où et quand la photo a-t-elle été prise ?</h4>
+                <div class="options">
+                  <button
+                    class="choix-btn"
+                    data-reponse="pc-auj"
+                    aria-pressed="false"
+                  >
+                    Port-Céleste, aujourd'hui
+                  </button>
+                  <button
+                    class="choix-btn"
+                    data-reponse="vb-2021"
+                    aria-pressed="false"
+                  >
+                    Valbrune, août 2021
+                  </button>
+                  <button
+                    class="choix-btn"
+                    data-reponse="pc-2019"
+                    aria-pressed="false"
+                  >
+                    Port-Céleste, mars 2019
+                  </button>
+                  <button
+                    class="choix-btn"
+                    data-reponse="vb-2019"
+                    aria-pressed="false"
+                  >
+                    Valbrune, mars 2019
+                  </button>
+                </div>
+              </div>
+              <div class="question" data-question="3">
+                <h4>3. Quel indice ne prouve rien à lui seul ?</h4>
+                <div class="options">
+                  <button
+                    class="choix-btn"
+                    data-reponse="parution"
+                    aria-pressed="false"
+                  >
+                    La première parution de la photo
+                  </button>
+                  <button
+                    class="choix-btn"
+                    data-reponse="meta"
+                    aria-pressed="false"
+                  >
+                    Les métadonnées absentes
+                  </button>
+                  <button
+                    class="choix-btn"
+                    data-reponse="panneau"
+                    aria-pressed="false"
+                  >
+                    Le nom sur le panneau
+                  </button>
+                  <button
+                    class="choix-btn"
+                    data-reponse="meteo"
+                    aria-pressed="false"
+                  >
+                    La météo du jour
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ZONE DE RÉPONSE -->
+            <div class="enigma-response">
+              <h3><i class="fas fa-key"></i> Verdict</h3>
+              <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 5px">
+                Répondez aux trois questions, puis rendez votre verdict.
+              </p>
+              <div class="response-form">
+                <button id="submit-answer" disabled>
+                  <i class="fas fa-paper-plane"></i> Rendre le verdict
+                </button>
+              </div>
+              <div
+                class="response-feedback"
+                id="feedback-area"
+                aria-live="polite"
+              ></div>
+            </div>
+
+            <!-- INDICES -->
+            <div class="enigma-hints">
+              <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
+              <button class="hint-btn" data-hint="1">
+                <i class="fas fa-eye"></i> Indice 1 (-2 pts)
+              </button>
+              <button class="hint-btn" data-hint="2">
+                <i class="fas fa-eye"></i> Indice 2 (-5 pts)
+              </button>
+              <div class="hint-content" id="hint-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 0 sur 21</span>
+            <span>Thème: Fake news</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2025 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme ajoutée à l'escape game Apia</p>
+      </footer>
+    </div>
+
+    <script src="../../script.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const submitBtn = document.getElementById("submit-answer");
+        const feedbackArea = document.getElementById("feedback-area");
+        const hintButtons = document.querySelectorAll(".hint-btn");
+        const hintContent = document.getElementById("hint-content");
+
+        const RESULTATS = {
+          inversee:
+            "> 3 copies identiques trouvées, sans aucune retouche :<br />> 14 mars 2019 : La Gazette de Valbrune, « La rivière déborde »<br />> 2 août 2021 : un blog de voyage<br />> Aujourd'hui : Alerte_PortCeleste",
+          zoom: "> Un panneau est lisible au fond de la rue : <strong>VALBRUNE</strong>.<br />> Ombres, reflets et façades cohérents. Aucune trace d'image générée.",
+          meta: "> Date de prise de vue : absente<br />> Appareil : absent<br />> Lieu : absent",
+          meteo:
+            "> Port-Céleste, 7 derniers jours : <strong>aucune pluie</strong>.<br />> Niveau du fleuve : normal.",
+        };
+        const REPONSES = { 1: "contexte", 2: "vb-2019", 3: "meta" };
+        const choisies = {};
+
+        const activer = (groupe, btn) =>
+          groupe.forEach((b) =>
+            b.setAttribute("aria-pressed", String(b === btn)),
+          );
+
+        const outils = [...document.querySelectorAll("[data-outil]")];
+        outils.forEach((btn) =>
+          btn.addEventListener("click", () => {
+            activer(outils, btn);
+            document.getElementById("resultat").innerHTML =
+              RESULTATS[btn.dataset.outil];
+          }),
+        );
+
+        document.querySelectorAll(".question").forEach((bloc) => {
+          const options = [...bloc.querySelectorAll("[data-reponse]")];
+          options.forEach((btn) =>
+            btn.addEventListener("click", () => {
+              activer(options, btn);
+              choisies[bloc.dataset.question] = btn.dataset.reponse;
+              submitBtn.disabled = Object.keys(choisies).length < 3;
+            }),
+          );
+        });
+
+        submitBtn.addEventListener("click", () => {
+          const justes = Object.keys(REPONSES).filter(
+            (n) => choisies[n] === REPONSES[n],
+          ).length;
+          if (justes === 3) {
+            reussir(
+              "✅ Publication bloquée ! La photo est vraie, mais elle date de 2019 et vient d'une autre ville.",
+            );
+          } else {
+            rater(
+              `❌ ${justes} bonne${justes > 1 ? "s" : ""} réponse${justes > 1 ? "s" : ""} sur 3. Alpha a besoin d'un verdict complet.`,
+            );
+          }
+        });
+
+        function reussir(message) {
+          submitBtn.disabled = true;
+          marquerEnigme("validée");
+          showFeedback(message, "success");
+          window.validateEnigma(10, 5, getRandomNextEnigma());
+        }
+
+        function rater(message) {
+          marquerEnigme("perdue");
+          showFeedback(message, "error");
+          window.validateEnigma(-5, -3);
+        }
+
+        // ===== INDICES =====
+        const hints = {
+          1: "La date à retenir est celle de la première parution, pas celle du dernier partage.",
+          2: "La plupart des réseaux sociaux effacent les métadonnées de toutes les photos, vraies ou fausses.",
+        };
+
+        hintButtons.forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const hintNumber = this.dataset.hint;
+            const hintCost = hintNumber === "1" ? 2 : 5;
+
+            if (window.payerIndice(hintNumber, hintCost)) {
+              hintContent.innerHTML = `
+                <div class="hint-revealed">
+                  <strong>Indice ${hintNumber} :</strong>
+                  <p>${hints[hintNumber]}</p>
+                </div>
+              `;
+            }
+          });
+        });
+
+        // ===== FEEDBACK =====
+        function showFeedback(message, type) {
+          feedbackArea.innerHTML = `
+            <div class="feedback feedback-${type}">
+              <i class="fas fa-${type === "success" ? "check-circle" : "exclamation-circle"}"></i>
+              ${message}
+            </div>
+          `;
+        }
+
+        if (typeof updateIaBar === "function") updateIaBar();
+        if (typeof updatePoints === "function") updatePoints();
+      });
+    </script>
+    <script>
+      // Boutons Retour / Accueil / Sauter et progression (voir script.js)
+      document.addEventListener("DOMContentLoaded", () => window.initEnigma());
+    </script>
+  </body>
+</html>

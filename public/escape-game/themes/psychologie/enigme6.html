@@ -1,5 +1,4 @@
 <!doctype html>
-<link rel="stylesheet" href="style.css" />
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
@@ -336,6 +335,16 @@
         color: #aaa;
         font-size: 0.9rem;
       }
+
+      @media (max-width: 700px) {
+        .enigma-interactive {
+          padding: 10px;
+        }
+        #password-output {
+          letter-spacing: 1px;
+          font-size: 1rem;
+        }
+      }
     </style>
   </head>
   <body>
@@ -352,7 +361,7 @@
           </div>
           <div class="header-titles">
             <h2 class="subtitle">Thème: PSYCHOLOGIE</h2>
-            <h1 class="main-title">Les biais conitif de manipulation</h1>
+            <h1 class="main-title">Les biais cognitifs de manipulation</h1>
             <p class="tagline">Énigme 6</p>
           </div>
         </div>
@@ -402,7 +411,7 @@
           </div>
 
           <div class="enigma-content" style="padding: 30px">
-            <h2 class="enigma-title">LE DISCOURS TRUQUÉ</h2>
+            <h2 class="enigma-title">LE MOT TROMPEUR</h2>
 
             <!-- DESCRIPTION -->
             <div class="enigma-description">
@@ -498,7 +507,7 @@
           </div>
           <div class="progress-text">
             <span>Énigme 1 sur 3</span>
-            <span>Suivant : L'Influenceuse</span>
+            <span>Thème : Psychologie</span>
           </div>
         </div>
       </main>
@@ -521,7 +530,7 @@
 
       // ===== INDICE =====
       function afficherIndice() {
-        if (typeof addPoints === "function") addPoints(-2);
+        if (!window.payerIndice("1", 2)) return;
         document.getElementById("hint-content").style.display = "block";
       }
 
@@ -596,25 +605,24 @@
         }
 
         function victoire() {
+          marquerEnigme("validée");
           feedback.innerHTML = `
             <div class="feedback feedback-success">
               <i class="fas fa-check-circle"></i>
               <span><strong>SUCCÈS :</strong> Vous avez identifié le processus de MANIPULATION. L'IA Alpha vous fait confiance et vous débloquez l'étape suivante.</span>
             </div>`;
-          if (typeof addPoints === "function") addPoints(10);
-          setTimeout(() => {
-            window.location.href = "enigme2.html";
-          }, 2500);
+          window.validateEnigma(10, 0, getRandomNextEnigma(), 2500);
         }
 
         function defaite() {
+          marquerEnigme("perdue");
           overlay.style.display = "flex";
           feedback.innerHTML = `
             <div class="feedback feedback-error">
               <i class="fas fa-times-circle"></i>
               <span><strong>ÉCHEC :</strong> Vous avez trop cliqué au hasard. Analysez mieux les signaux d'alerte la prochaine fois.</span>
             </div>`;
-          if (typeof addPoints === "function") addPoints(-10);
+          window.validateEnigma(-10, 0);
         }
 
         function handleWordClick(clickedWord, element) {
@@ -665,16 +673,6 @@
 
         updateDisplay();
         renderChat();
-      });
-
-      // ===== SKIP BUTTON =====
-      document.getElementById("btn-skip").addEventListener("click", () => {
-        if (
-          confirm("Passer cette énigme vous fera perdre 10 points. Continuer ?")
-        ) {
-          if (typeof addPoints === "function") addPoints(-10);
-          window.location.href = "enigme2.html";
-        }
       });
     </script>
     <script>

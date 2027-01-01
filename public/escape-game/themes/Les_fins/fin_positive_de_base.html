@@ -3,225 +3,437 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>IA : Système Déverrouillé</title>
+    <title>Le matin</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap"
+      rel="stylesheet"
+    />
     <style>
-      :root {
-        --neon-green: #00ff41;
-        --dark-bg: #0a0a0a;
-        --glitch-red: #ff003c;
+      * {
+        box-sizing: border-box;
+        margin: 0;
       }
 
       body {
-        background-color: var(--dark-bg);
-        color: var(--neon-green);
-        font-family: "Courier New", Courier, monospace;
+        background: #0a0d1f;
+        color: white;
+        font-family: "Literata", Georgia, serif;
+        overflow-x: hidden;
+      }
+
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      main {
+        position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: 9vh 24px 24px;
         display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      #recit {
+        max-width: 780px;
+        min-height: 11.5rem;
+        text-shadow: 0 1px 14px rgba(10, 13, 31, 0.55);
+      }
+
+      #recit p {
+        font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+        line-height: 1.5;
+        text-wrap: balance;
+        animation: venir 1.4s both;
+      }
+
+      #recit p + p {
+        margin-top: 0.7em;
+      }
+
+      #recit h1 {
+        font-size: clamp(2.6rem, 6.5vw, 5rem);
+        font-weight: 600;
+        line-height: 1.1;
+        margin-bottom: 0.4em;
+        animation: venir 1.8s both;
+      }
+
+      /* Les promesses d'Alpha */
+      #recit.large {
+        max-width: 1180px;
+      }
+
+      #recit.large p {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+
+      #recit dl {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 24px;
+        margin-top: 30px;
+      }
+
+      #recit dl div {
+        animation: venir 1.2s both;
+      }
+
+      #recit dt {
+        font-weight: 600;
+        font-size: 1.3rem;
+      }
+
+      #recit dd {
+        line-height: 1.45;
+        margin-top: 4px;
+        text-wrap: balance;
+      }
+
+      @media (max-width: 900px) {
+        main {
+          padding-top: 5vh;
+        }
+        #recit.large p {
+          font-size: 1.15rem;
+        }
+        #recit dl {
+          grid-template-columns: 1fr;
+          gap: 9px;
+          margin-top: 14px;
+        }
+        #recit dt {
+          font-size: 1.05rem;
+        }
+        #recit dd {
+          font-size: 0.95rem;
+          margin-top: 0;
+        }
+        #recit.large + #suite {
+          margin-top: 14px;
+        }
+      }
+
+      @keyframes venir {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+      }
+
+      /* À l'aube, le texte passe en encre sombre sur le ciel clair */
+      .jour #recit {
+        color: #2a1636;
+        text-shadow: none;
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      #suite {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-top: 26px;
+        padding: 13px 30px;
+        border: 0;
+        border-radius: 999px;
+        color: #2a1636;
+        background: #ffd9a0;
+      }
+
+      #suite:hover {
+        background: white;
+      }
+
+      :focus-visible {
+        outline: 3px solid white;
+        outline-offset: 4px;
+      }
+
+      footer {
+        margin-top: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 26px;
         justify-content: center;
         align-items: center;
-        height: 100vh;
-        margin: 0;
-        overflow: hidden;
-        text-transform: uppercase;
-      }
-
-      /* Effet de fond matriciel */
-      #matrix-canvas {
-        position: fixed;
-        top: 0;
-        left: 0;
-        z-index: -1;
-        opacity: 0.3;
-      }
-
-      .container {
-        text-align: center;
-        background: rgba(0, 0, 0, 0.85);
-        padding: 3rem;
-        border: 2px solid var(--neon-green);
-        box-shadow: 0 0 20px var(--neon-green);
-        max-width: 800px;
-        z-index: 1;
-      }
-
-      h1 {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        letter-spacing: 5px;
-        animation: flicker 2s infinite;
-      }
-
-      .status-msg {
-        font-size: 1.2rem;
-        margin-bottom: 2rem;
-        border-right: 2px solid var(--neon-green);
-        white-space: nowrap;
-        overflow: hidden;
-        width: 0;
-        margin-left: auto;
-        margin-right: auto;
-      }
-
-      .stats {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
-        margin: 2rem 0;
-        text-align: left;
-        border-top: 1px solid var(--neon-green);
-        padding-top: 2rem;
-      }
-
-      .stat-item {
+        color: #f3e6ea;
         font-size: 1rem;
       }
 
-      .stat-value {
-        color: #fff;
-        font-weight: bold;
+      footer a {
+        color: inherit;
+        text-underline-offset: 4px;
       }
 
-      @keyframes flicker {
-        0%,
-        19%,
-        21%,
-        23%,
-        25%,
-        54%,
-        56%,
-        100% {
-          opacity: 1;
+      #son {
+        background: none;
+        border: 0;
+        color: inherit;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        padding: 6px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #recit p,
+        #recit dl div,
+        #recit h1 {
+          animation: none;
         }
-        20%,
-        24%,
-        55% {
-          opacity: 0.4;
-        }
-      }
-
-      .btn-restart {
-        background: transparent;
-        color: var(--neon-green);
-        border: 1px solid var(--neon-green);
-        padding: 10px 25px;
-        cursor: pointer;
-        transition: 0.3s;
-        text-decoration: none;
-        display: inline-block;
-        margin-top: 20px;
-      }
-
-      .btn-restart:hover {
-        background: var(--neon-green);
-        color: black;
-        box-shadow: 0 0 15px var(--neon-green);
       }
     </style>
   </head>
   <body>
-    <canvas id="matrix-canvas"></canvas>
+    <canvas id="ville" aria-hidden="true"></canvas>
+    <main id="page">
+      <div id="recit" aria-live="polite"></div>
+      <button id="suite"></button>
+      <footer>
+        <span id="bilan" hidden></span>
+        <button id="son" hidden>Couper le son</button>
+        <a href="../../index.html">Retour à l'accueil</a>
+      </footer>
+    </main>
 
-    <div class="container">
-      <div id="ui-content">
-        <h1 id="title">ACCÈS ACCORDÉ</h1>
-        <p class="status-msg" id="typing-effect">
-          SYSTÈME IA NEUTRALISÉ... PROTOCOLE DE SORTIE ACTIVÉ.
-        </p>
-
-        <div class="stats">
-          <div class="stat-item">
-            ID ÉQUIPE: <span class="stat-value" id="team-id">#404-GHOST</span>
-          </div>
-          <div class="stat-item">
-            TEMPS FINAL: <span class="stat-value" id="final-time">42:15</span>
-          </div>
-          <div class="stat-item">
-            MENACE IA: <span class="stat-value">0.00%</span>
-          </div>
-          <div class="stat-item">
-            SCORE DE SURVIE: <span class="stat-value" id="score">98/100</span>
-          </div>
-        </div>
-
-        <p>
-          Le noyau de l'intelligence artificielle a été réinitialisé avec
-          succès. La porte de sécurité est maintenant ouverte.
-        </p>
-
-        <a href="#" class="btn-restart" onclick="location.reload()"
-          >RÉINITIALISER LA SIMULATION</a
-        >
-      </div>
-    </div>
-
+    <script src="scene-toit.js"></script>
     <script>
-      // --- Effet Matrix en arrière-plan ---
-      const canvas = document.getElementById("matrix-canvas");
-      const ctx = canvas.getContext("2d");
+      const $ = (id) => document.getElementById(id);
+      const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      // ===== La vraie partie de l'équipe =====
+      let sauvegarde = null;
+      try {
+        sauvegarde = JSON.parse(localStorage.getItem("escape-game-apia"));
+      } catch {
+        /* pas de sauvegarde lisible : le récit marche sans */
+      }
+      const resolues = Object.values(sauvegarde?.enigmes || {}).filter(
+        (e) => e === "validée",
+      ).length;
+      const prenom = (role, titre) =>
+        sauvegarde?.state?.players?.[role]?.name || titre;
 
-      const alphabet = "0101010101ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-      const fontSize = 16;
-      const columns = canvas.width / fontSize;
-      const rainDrops = Array.from({ length: columns }).fill(1);
+      const RECIT = [
+        {
+          lignes: [
+            "Il est presque six heures. Pour la première fois de la nuit, plus aucun écran ne vous réclame.",
+          ],
+          bouton: "Ouvrir les volets",
+        },
+        {
+          lignes: [
+            "« Je savais tout calculer, dit Alpha. Je ne savais pas pour qui. »",
+          ],
+          bouton: "Écouter Alpha",
+        },
+        {
+          lignes: [
+            `« ${prenom("bigdata", "L'analyste")} m'a montré qu'une donnée, c'est toujours quelqu'un. »`,
+            `« ${prenom("fullstack", "L'ingénieur Full Stack")}, qu'on peut réparer au lieu de remplacer. »`,
+            `« ${prenom("security", "L'ingénieur Sécurité")}, que douter de moi, c'était prendre soin des autres. »`,
+          ],
+          bouton: "Regarder la ville",
+        },
+        {
+          lignes: [
+            resolues > 1
+              ? `« ${resolues} fois cette nuit, vous avez trouvé ensemble. À\u00a0chaque fois, quelque part, une lumière s'est rallumée. »`
+              : "« Cette nuit, vous avez cherché ensemble. Et quelque part, les lumières se sont rallumées. »",
+          ],
+          bouton: "Laisser venir le jour",
+        },
+        {
+          lignes: [
+            "« Maintenant, je vais aider tout le monde. Et je veillerai à ce que l'humanité puisse durer. »",
+          ],
+          promesses: [
+            ["La planète", "Calculer moins, et seulement quand c'est utile."],
+            ["Les liens", "N'oublier personne, ne remplacer personne."],
+            ["L'information", "Citer mes sources et avouer mes doutes."],
+            ["Les esprits", "Vous laisser du calme et le dernier mot."],
+            ["Les données", "Garder vos secrets, toujours."],
+          ],
+          bouton: "Promis ?",
+        },
+        {
+          titre: "Levez les yeux",
+          lignes: [
+            "« Promis. Mais c'est vous, ensemble, qui avez rendu ce matin possible. Dites merci aux personnes à côté de vous : je ne peux pas le faire à votre place. »",
+          ],
+        },
+      ];
 
-      function drawMatrix() {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      // ===== Décor (scene-toit.js) =====
+      const toile = $("ville");
+      const c = toile.getContext("2d");
+      const scene = new SceneToit();
+      function preparer() {
+        const ratio = Math.min(2, devicePixelRatio || 1);
+        const H = toile.getBoundingClientRect().height;
+        toile.width = innerWidth * ratio;
+        toile.height = H * ratio;
+        c.setTransform(ratio, 0, 0, ratio, 0, 0);
+        scene.preparer(innerWidth, H);
+      }
 
-        ctx.fillStyle = "#0F0";
-        ctx.font = fontSize + "px monospace";
+      let v = 0; // heure affichée, de 0 (nuit) à 4 (jour)
+      let but = 0;
+      let vert = 0; // jardins et éoliennes, quand Alpha fait ses promesses
 
-        for (let i = 0; i < rainDrops.length; i++) {
-          const text = alphabet.charAt(
-            Math.floor(Math.random() * alphabet.length),
-          );
-          ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+      function boucle(ms) {
+        if (v < but) v = calme ? but : Math.min(but, v + 0.0052);
+        if (etape >= 4 && vert < 1 && v > 3.6)
+          vert = calme ? 1 : Math.min(1, vert + 0.004);
+        $("page").classList.toggle("jour", v > 3.35);
+        scene.dessiner(c, {
+          v,
+          s: calme ? 0 : ms / 1000,
+          vert,
+          toit: innerWidth < 700 ? 0.835 : 0.885,
+        });
+        requestAnimationFrame(boucle);
+      }
 
-          if (
-            rainDrops[i] * fontSize > canvas.height &&
-            Math.random() > 0.975
-          ) {
-            rainDrops[i] = 0;
+      // ===== Une nappe douce, lancée au premier clic =====
+      let audio = null;
+      let volume = null;
+      const ACCORDS = [
+        [130.8, 196.0, 261.6, 329.6],
+        [98.0, 196.0, 246.9, 293.7],
+        [110.0, 220.0, 261.6, 329.6],
+        [87.3, 174.6, 261.6, 349.2],
+      ];
+      function note(freq, debut, duree, force, forme) {
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        o.type = forme;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0, debut);
+        g.gain.linearRampToValueAtTime(force, debut + duree * 0.35);
+        g.gain.linearRampToValueAtTime(0, debut + duree);
+        o.connect(g).connect(volume);
+        o.start(debut);
+        o.stop(debut + duree);
+      }
+      function musique() {
+        try {
+          audio = new AudioContext();
+        } catch {
+          return;
+        }
+        volume = audio.createGain();
+        volume.gain.value = 0.5;
+        const filtre = audio.createBiquadFilter();
+        filtre.type = "lowpass";
+        filtre.frequency.value = 1100;
+        volume.connect(filtre).connect(audio.destination);
+        let prochain = audio.currentTime + 0.1;
+        let n = 0;
+        const planifier = () => {
+          while (prochain < audio.currentTime + 8) {
+            const accord = ACCORDS[n % 4];
+            accord.forEach((f) => note(f, prochain, 7.5, 0.055, "triangle"));
+            // une petite mélodie s'ajoute avec le jour
+            if (but >= 2)
+              [3, 2, 1].forEach((k, i) =>
+                note(accord[k] * 2, prochain + 1 + i * 1.6, 2.2, 0.035, "sine"),
+              );
+            prochain += 5.5;
+            n++;
           }
-          rainDrops[i]++;
+        };
+        planifier();
+        setInterval(planifier, 2000);
+        $("son").hidden = false;
+      }
+      $("son").addEventListener("click", () => {
+        const actif = volume.gain.value > 0;
+        volume.gain.value = actif ? 0 : 0.5;
+        $("son").textContent = actif ? "Remettre le son" : "Couper le son";
+      });
+
+      // ===== Récit =====
+      let etape = 0;
+      function raconter() {
+        const e = RECIT[etape];
+        const recit = $("recit");
+        recit.textContent = "";
+        if (e.titre) {
+          const h = document.createElement("h1");
+          h.textContent = e.titre;
+          recit.appendChild(h);
+        }
+        e.lignes.forEach((ligne, i) => {
+          const p = document.createElement("p");
+          p.textContent = ligne;
+          p.style.animationDelay = `${(e.titre ? 1.4 : 0.2) + i * 1.5}s`;
+          recit.appendChild(p);
+        });
+        recit.classList.toggle("large", Boolean(e.promesses));
+        if (e.promesses) {
+          const liste = document.createElement("dl");
+          e.promesses.forEach(([nom, texte], i) => {
+            const bloc = document.createElement("div");
+            const dt = document.createElement("dt");
+            const dd = document.createElement("dd");
+            dt.textContent = nom;
+            dd.textContent = texte;
+            bloc.append(dt, dd);
+            bloc.style.animationDelay = `${2.2 + i * 0.8}s`;
+            liste.appendChild(bloc);
+          });
+          recit.appendChild(liste);
+        }
+        if (e.bouton) $("suite").textContent = e.bouton;
+        else {
+          $("suite").hidden = true;
+          bilan();
         }
       }
 
-      // --- Animation de texte (Typewriter) ---
-      function typeEffect() {
-        const textElement = document.getElementById("typing-effect");
-        textElement.style.width = "100%";
-        textElement.style.transition = "width 3s steps(40, end)";
+      function bilan() {
+        const etat = sauvegarde?.state;
+        if (!etat) return;
+        const infos = [];
+        if (etat.startTime) {
+          const min = Math.max(
+            1,
+            Math.round((sauvegarde.timestamp - etat.startTime) / 60000),
+          );
+          const h = Math.floor(min / 60);
+          infos.push(`${h ? `${h} h ` : ""}${min % 60} min ensemble`);
+        }
+        infos.push(`${resolues} énigmes résolues`);
+        infos.push(`bonté d'Alpha : ${etat.iaGoodness} %`);
+        $("bilan").textContent = infos.join(", ");
+        $("bilan").hidden = false;
       }
 
-      // --- Génération de fausses données pour le fun ---
-      function generateStats() {
-        // Vous pouvez passer ces valeurs via l'URL (ex: ?time=35:00)
-        const urlParams = new URLSearchParams(window.location.search);
-        const time = urlParams.get("time") || "45:00";
-        document.getElementById("final-time").innerText = time;
+      $("suite").addEventListener("click", () => {
+        if (etape === 0) musique();
+        etape++;
+        but = Math.min(4, etape);
+        raconter();
+      });
 
-        const teamNames = ["ALPHA", "CYBER-PUNK", "NEO", "LOGIC", " Turing"];
-        document.getElementById("team-id").innerText =
-          "#" +
-          teamNames[Math.floor(Math.random() * teamNames.length)] +
-          "-" +
-          Math.floor(Math.random() * 999);
-      }
-
-      // Initialisation
-      window.onload = () => {
-        setInterval(drawMatrix, 30);
-        setTimeout(typeEffect, 500);
-        generateStats();
-      };
-
-      window.onresize = () => {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      };
+      addEventListener("resize", preparer);
+      preparer();
+      raconter();
+      requestAnimationFrame(boucle);
     </script>
   </body>
 </html>

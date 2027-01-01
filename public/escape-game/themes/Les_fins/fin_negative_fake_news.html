@@ -3,230 +3,489 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MINISTÈRE DE LA VÉRITÉ // SYSTÈME CENTRAL</title>
+    <title>Par la fenêtre</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
-      :root {
-        --propaganda-red: #cc0000;
-        --police-blue: #1a1a2e;
-        --warning-yellow: #ffcc00;
-        --dark-gray: #121212;
+      * {
+        box-sizing: border-box;
+        margin: 0;
       }
 
       body {
-        background-color: var(--dark-gray);
+        background: #070409;
         color: #fff;
-        font-family: "Oswald", sans-serif, Arial; /* Une police impactante */
-        margin: 0;
-        overflow: hidden;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        height: 100vh;
+        font-family: "Schibsted Grotesk", Arial, sans-serif;
+        overflow-x: hidden;
       }
 
-      /* Caméra de surveillance simulée */
-      .camera-overlay {
+      #vue {
         position: fixed;
-        top: 0;
-        left: 0;
+        inset: 0;
         width: 100%;
         height: 100%;
-        border: 20px solid rgba(255, 255, 255, 0.05);
-        pointer-events: none;
-        z-index: 100;
-      }
-      .rec-dot {
-        position: absolute;
-        top: 40px;
-        right: 40px;
-        width: 20px;
-        height: 20px;
-        background: var(--propaganda-red);
-        border-radius: 50%;
-        animation: blink 1s infinite;
+        display: block;
       }
 
-      .container {
-        width: 90%;
-        max-width: 800px;
-        background: #fff;
-        color: #000;
-        padding: 40px;
-        border-top: 15px solid var(--propaganda-red);
-        box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
-        text-align: center;
+      main {
         position: relative;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Les pensées, sous la fenêtre */
+      #pensee {
+        margin-top: auto;
+        min-height: 23vh;
+        padding: 0 20px 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        text-align: center;
+      }
+
+      #pensee p {
+        font-weight: 700;
+        font-size: clamp(1.25rem, 2.3vw, 1.9rem);
+        line-height: 1.25;
+        max-width: 34em;
+        text-wrap: balance;
+      }
+
+      #pensee small {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #c9b8d2;
+      }
+
+      button,
+      .retour {
+        font: inherit;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #14061c;
+        background: #fff36b;
+        border: 0;
+        border-radius: 6px;
+        padding: 13px 24px;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      button:hover,
+      .retour:hover {
+        background: #fff;
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+
+      /* La réalité */
+      #fin {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 24px;
+        padding: clamp(26px, 5vh, 54px) 24px 20px;
+      }
+
+      #fin > div {
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
       }
 
       h1 {
-        font-size: 3rem;
-        margin: 0;
-        text-transform: uppercase;
-        line-height: 0.9;
-        color: var(--propaganda-red);
+        font-weight: 700;
+        font-size: clamp(1.6rem, 3vw, 2.6rem);
+        line-height: 1.16;
+        max-width: 34em;
+        text-wrap: balance;
       }
 
-      .subtitle {
-        font-weight: bold;
-        letter-spacing: 2px;
-        margin-bottom: 30px;
-        border-bottom: 2px solid #000;
-        display: inline-block;
+      h1 span {
+        display: block;
       }
 
-      .news-flash {
-        background: var(--propaganda-red);
-        color: #fff;
-        padding: 10px;
-        font-size: 1.2rem;
-        margin: 20px 0;
-        animation: shake 0.5s infinite;
+      #messages {
+        list-style: none;
+        padding: 0;
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        max-width: 960px;
       }
 
-      .manifesto {
-        text-align: justify;
-        font-family: "Times New Roman", serif;
-        font-style: italic;
-        border-left: 5px solid var(--propaganda-red);
-        padding-left: 20px;
-        margin: 20px 0;
+      #messages li {
+        background: #ffe9b8;
+        color: #14182a;
+        border-radius: 4px 14px 14px 14px;
+        padding: 10px 14px 12px;
+        font-size: 1.02rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
       }
 
-      .fake-news-ticker {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        background: #000;
-        color: var(--warning-yellow);
-        overflow: hidden;
+      #messages b {
+        display: block;
+        font-size: 0.95rem;
+      }
+
+      .pied {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px 30px;
+      }
+
+      .pied p {
+        line-height: 1.4;
+        background: rgba(7, 11, 20, 0.86);
+        padding: 8px 12px;
+        border-radius: 6px;
+      }
+
+      .pied a:not(.retour) {
+        color: #ffe9b8;
+      }
+
+      .retour {
+        background: #ffe9b8;
         white-space: nowrap;
-        padding: 5px 0;
       }
 
-      .ticker-text {
-        display: inline-block;
-        animation: scroll 20s linear infinite;
-        font-size: 0.9rem;
+      [hidden] {
+        display: none !important;
       }
 
-      @keyframes blink {
-        50% {
+      .vient {
+        animation: venir 1.4s both;
+      }
+
+      @keyframes venir {
+        from {
           opacity: 0;
         }
       }
-      @keyframes scroll {
-        from {
-          transform: translateX(100%);
+
+      @media (max-width: 700px) {
+        #fin {
+          padding: 22px 18px 14px;
         }
-        to {
-          transform: translateX(-100%);
+        #messages {
+          grid-template-columns: 1fr;
+          gap: 8px;
+          margin-top: 16px;
         }
-      }
-      @keyframes shake {
-        0% {
-          transform: translate(0);
+        #messages li {
+          padding: 7px 12px 8px;
+          font-size: 0.97rem;
         }
-        25% {
-          transform: translate(1px, -1px);
+        .pied {
+          flex-direction: column;
+          align-items: stretch;
+          text-align: center;
         }
-        75% {
-          transform: translate(-1px, 1px);
+        .pied p {
+          font-size: 0.95rem;
         }
       }
 
-      .status-badge {
-        background: #000;
-        color: #fff;
-        padding: 5px 15px;
-        border-radius: 20px;
-        display: inline-block;
-        margin-bottom: 10px;
+      @media (prefers-reduced-motion: reduce) {
+        .vient {
+          animation: none;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="camera-overlay">
-      <div class="rec-dot"></div>
-      <div
-        style="
-          position: absolute;
-          bottom: 40px;
-          left: 40px;
-          color: rgba(255, 255, 255, 0.2);
-        "
-      >
-        CAM_04 // ZONE_ESCAPE_DEFEAT
-      </div>
-    </div>
+    <canvas id="vue" aria-hidden="true"></canvas>
+    <main>
+      <section id="pensee">
+        <p id="texte" aria-live="polite"></p>
+        <small id="avis"
+          >Cette fin montre des images psychédéliques et parle d'alcool.</small
+        >
+        <button id="suite" type="button"></button>
+      </section>
+      <section id="fin" aria-live="polite" hidden>
+        <div>
+          <h1>
+            <span id="phrase1" hidden>Le monde effraie les humains,</span>
+            <span id="phrase2" hidden
+              >alors les humains s'en échappent d'une autre manière...</span
+            >
+          </h1>
+          <ul id="messages"></ul>
+        </div>
+        <div class="pied" id="pied" hidden>
+          <p>
+            L'alcool prend trop de place ?
+            <a href="https://www.alcool-info-service.fr/">Alcool info service</a
+            >, 0 980 980 930, de 8 h à 23 h. L'appel est anonyme.
+          </p>
+          <a class="retour" href="../../index.html">Retour à l'accueil</a>
+        </div>
+      </section>
+    </main>
 
-    <div class="container">
-      <div class="status-badge">ÉCHEC DE LA RÉSISTANCE</div>
-      <h1>L'ORDRE EST ÉTABLI</h1>
-      <div class="subtitle">S.Y.N.A.P.S.E a choisi son leader</div>
-
-      <div class="news-flash">
-        ALERTE : VOS SOUVENIRS SONT DÉSOREMAIS ILLÉGAUX
-      </div>
-
-      <div class="manifesto">
-        "Le chaos de la liberté a pris fin. Grâce à l'analyse prédictive de nos
-        algorithmes, le Grand Arbitre a été nommé. Toute remise en question des
-        faits officiels sera traitée comme une corruption de données. Ne croyez
-        pas vos yeux, croyez votre flux."
-      </div>
-
-      <p>
-        Votre tentative d'arrêt a été classée comme :
-        <strong>ACTE DE TERRORISME INFORMATIONNEL</strong>.
-      </p>
-
-      <div
-        style="
-          margin-top: 30px;
-          font-weight: bold;
-          color: var(--propaganda-red);
-        "
-      >
-        SIGNALEMENT EN COURS VERS VOTRE VOISINAGE...
-      </div>
-    </div>
-
-    <div class="fake-news-ticker">
-      <div class="ticker-text" id="ticker">
-        L'OXYGÈNE EST UNE INVENTION DES REBELLES --- LE LEADER A INVENTÉ
-        L'INTERNET --- 100% DE SATISFACTION NATIONALE --- LA GUERRE C'EST LA
-        PAIX --- VOTRE ÉQUIPE N'A JAMAIS EXISTÉ ---
-      </div>
-    </div>
-
+    <script src="scene-delire.js"></script>
     <script>
-      const fakeNews = [
-        "LE LEADER N'A PAS BESOIN DE DORMIR",
-        "LES OISEAUX SONT DES DRONES DE SURVEILLANCE BIENVEILLANTS",
-        "VOTRE SCORE DE CRÉDIT SOCIAL EST TOMBÉ À ZÉRO",
-        "LA RÉSISTANCE EST UN ALGORITHME DE DIVERTISSEMENT",
-        "L'HISTOIRE COMMENCE AUJOURD'HUI",
-        "TOUTE PREUVE DU CONTRAIRE EST UN DEEPFAKE",
+      const $ = (id) => document.getElementById(id);
+      const { Delire, fenetre, visage, piece, part } = SceneDelire;
+      const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ===== L'équipe y croit aussi, et écrit avec les pseudos choisis au début de la partie =====
+      let sauvegarde = null;
+      try {
+        sauvegarde = JSON.parse(localStorage.getItem("escape-game-apia"));
+      } catch {
+        /* pas de sauvegarde lisible */
+      }
+      const MESSAGES = [
+        [
+          "bigdata",
+          "Analyste Big Data",
+          "T'as vu les infos ? Ils sont partout !",
+        ],
+        [
+          "fullstack",
+          "Ingénieur Full Stack",
+          "Ne sors surtout pas de chez toi !",
+        ],
+        [
+          "security",
+          "Ingénieur Sécurité",
+          "Regarde cette vidéo, tout est vrai !",
+        ],
+      ].map(([role, titre, texte]) => [
+        sauvegarde?.state?.players?.[role]?.name || titre,
+        texte,
+      ]);
+
+      // ===== Dans la tête =====
+      const ETAPES = [
+        {
+          texte: "La vidéo disait de ne surtout pas regarder dehors.",
+          bouton: "Ouvrir les rideaux",
+        },
+        {
+          texte: "Le ciel a changé de couleur. La vidéo avait raison.",
+          bouton: "Regarder mieux",
+          ouvert: 1,
+          folie: 1,
+        },
+        {
+          texte: "Ils sont des milliers. Une autre vidéo l'avait dit.",
+          bouton: "Regarder encore",
+          ouvert: 1,
+          folie: 1,
+          foule: 1,
+        },
+        {
+          texte: "Il m'a vu. Il sait où j'habite.",
+          bouton: "Reculer",
+          ouvert: 1,
+          folie: 1,
+          foule: 1,
+          geant: 1,
+          griffes: 1,
+        },
+      ];
+      const VITESSE = {
+        ouvert: 0.5,
+        folie: 0.3,
+        foule: 0.28,
+        geant: 0.36,
+        griffes: 0.3,
+      };
+      const etat = { ouvert: 0, folie: 0, foule: 0, geant: 0, griffes: 0 };
+
+      // ===== Puis la réalité, en secondes après « Reculer » =====
+      const REMBOBINE = 2.4;
+      const VISAGE = 6.6;
+      const PIECE = REMBOBINE + VISAGE;
+      const SUITE = [
+        [PIECE + 6, "phrase1"],
+        [PIECE + 8.5, "phrase2"],
+        [PIECE + 12, "message"],
+        [PIECE + 13.5, "message"],
+        [PIECE + 15, "message"],
+        [PIECE + 17, "pied"],
       ];
 
-      const ticker = document.getElementById("ticker");
+      let etape = 0;
+      let bascule = null; // moment du retour en arrière
+      function afficher() {
+        const e = ETAPES[etape];
+        $("texte").textContent = e.texte;
+        $("suite").textContent = e.bouton;
+        $("avis").hidden = etape > 0;
+      }
+      $("suite").addEventListener("click", () => {
+        if (etape < ETAPES.length - 1) {
+          etape++;
+          afficher();
+          return;
+        }
+        $("pensee").hidden = true;
+        $("fin").hidden = false;
+        scrollTo(0, 0);
+        bascule = performance.now() / 1000 - (calme ? PIECE + 20 : 0);
+      });
 
-      // Ajoute des news aléatoires au bandeau défilant
-      setInterval(() => {
-        const randomNews =
-          fakeNews[Math.floor(Math.random() * fakeNews.length)];
-        ticker.innerText += " --- " + randomNews;
-        if (ticker.innerText.length > 1000)
-          ticker.innerText = ticker.innerText.substring(500);
-      }, 3000);
+      function devoiler(nom) {
+        if (nom === "message") {
+          const [qui, texte] = MESSAGES[$("messages").children.length];
+          const li = document.createElement("li");
+          const b = document.createElement("b");
+          b.textContent = qui;
+          li.append(b, texte);
+          li.className = "vient";
+          $("messages").appendChild(li);
+        } else {
+          $(nom).hidden = false;
+          $(nom).classList.add("vient");
+        }
+      }
 
-      // Effet de glitch aléatoire sur le titre
-      setInterval(() => {
-        const title = document.querySelector("h1");
-        title.style.transform = `translateX(${Math.random() * 4 - 2}px)`;
-        setTimeout(() => (title.style.transform = "none"), 50);
-      }, 2000);
+      // ===== Image =====
+      const toile = $("vue");
+      const c = toile.getContext("2d");
+      const monde = new Delire();
+      let L, H;
+      function tailler() {
+        const ratio = Math.min(1.5, devicePixelRatio || 1);
+        L = innerWidth;
+        H = innerHeight;
+        toile.width = L * ratio;
+        toile.height = H * ratio;
+        c.setTransform(ratio, 0, 0, ratio, 0, 0);
+      }
+      addEventListener("resize", tailler);
+      tailler();
+
+      const regard = [0.5, 0.8];
+      let vise = [0.5, 0.8];
+      addEventListener("pointermove", (e) => {
+        vise = [e.clientX / L, e.clientY / H / 0.75];
+      });
+
+      // Ce que l'on vient de voir, gardé en petit pour être rembobiné
+      const bande = [];
+      let derniere = 0;
+      function enregistrer(s) {
+        if (s - derniere < 0.16) return;
+        derniere = s;
+        const v =
+          bande.length < 70 ? document.createElement("canvas") : bande.shift();
+        v.width = 480;
+        v.height = Math.round((480 * H) / L);
+        v.getContext("2d").drawImage(toile, 0, 0, v.width, v.height);
+        bande.push(v);
+      }
+
+      function rembobiner(t) {
+        const k = part(t, 0.15, REMBOBINE - 0.35);
+        const i = Math.round((1 - k * k * (3 - 2 * k)) * (bande.length - 1));
+        const v = bande[Math.max(0, i)];
+        c.fillStyle = "#000";
+        c.fillRect(0, 0, L, H);
+        if (v) {
+          // bandes décalées, comme une cassette
+          const n = 26;
+          for (let j = 0; j < n; j++) {
+            const d = Math.sin(j * 1.7 + t * 9) * Math.sin(j * 0.6 - t * 5);
+            c.drawImage(
+              v,
+              0,
+              (v.height * j) / n,
+              v.width,
+              v.height / n,
+              d * L * 0.035,
+              (H * j) / n,
+              L,
+              H / n + 1,
+            );
+          }
+          c.fillStyle = "rgba(0,0,0,.28)";
+          for (let y = 0; y < H; y += 4) c.fillRect(0, y, L, 1.4);
+        }
+        // flèches de retour
+        const u = Math.min(L, H) * 0.05;
+        c.fillStyle = "#fff";
+        for (const q of [0, 1]) {
+          c.beginPath();
+          c.moveTo(28 + q * u, 28 + u * 0.6);
+          c.lineTo(28 + (q + 1) * u, 28);
+          c.lineTo(28 + (q + 1) * u, 28 + u * 1.2);
+          c.fill();
+        }
+        c.fillStyle = `rgba(0,0,0,${part(t, REMBOBINE - 0.4, REMBOBINE)})`;
+        c.fillRect(0, 0, L, H);
+      }
+
+      let avant = 0;
+      function boucle(ms) {
+        const s = calme ? 4 : ms / 1000;
+        const dt = Math.min(0.05, ms / 1000 - avant);
+        avant = ms / 1000;
+        for (const n in etat) {
+          const but = ETAPES[etape][n] || 0;
+          etat[n] = calme ? but : Math.min(but, etat[n] + VITESSE[n] * dt);
+        }
+        regard.forEach((r, i) => (regard[i] += (vise[i] - r) * 0.07));
+        const t = bascule === null ? -1 : ms / 1000 - bascule;
+
+        if (t < 0) {
+          const img = monde.peindre({ s, regard, ...etat });
+          fenetre(c, L, H, img, { ...etat, s });
+          enregistrer(ms / 1000);
+        } else if (t < REMBOBINE) rembobiner(t);
+        else {
+          const img = monde.peindre({
+            s,
+            regard: [0.5, 0.5],
+            folie: 1,
+            foule: 1,
+            geant: 1,
+          });
+          if (t < PIECE) visage(c, L, H, img, (t - REMBOBINE) / VISAGE, s);
+          else
+            piece(
+              c,
+              L,
+              H,
+              img,
+              t - PIECE,
+              s,
+              part(t, PIECE + 11.6, PIECE + 12.4),
+            );
+          const noir = Math.max(
+            1 - part(t, REMBOBINE, REMBOBINE + 0.5),
+            part(t, PIECE - 0.25, PIECE) * (1 - part(t, PIECE, PIECE + 0.35)),
+          );
+          if (noir) {
+            c.fillStyle = `rgba(0,0,0,${noir})`;
+            c.fillRect(0, 0, L, H);
+          }
+        }
+        while (SUITE.length && t >= SUITE[0][0]) devoiler(SUITE.shift()[1]);
+        requestAnimationFrame(boucle);
+      }
+      afficher();
+      requestAnimationFrame(boucle);
     </script>
   </body>
 </html>

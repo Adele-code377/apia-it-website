@@ -771,7 +771,7 @@
           </div>
           <div class="progress-text">
             <span>Énigme 9 sur 15</span>
-            <span>Thème suivant: Data & Pouvoir</span>
+            <span>Thème: Fake news</span>
           </div>
         </div>
       </main>
@@ -1167,13 +1167,7 @@
           btn.addEventListener("click", function () {
             const hintNum = this.dataset.hint;
             const cost = hintNum === "1" ? 2 : 5;
-            if (
-              confirm(
-                `Utiliser l'indice ${hintNum} ? Cela coûtera ${cost} points.`,
-              )
-            ) {
-              if (window.addPoints) window.addPoints(-cost);
-
+            if (window.payerIndice(hintNum, cost)) {
               const hints = {
                 1: "Méfiez-vous des descriptions qui citent une loi, un décret ou une institution officielle : c'est une technique classique pour donner de la crédibilité à une fausse information. Vérifiez toujours si la mesure décrite existe vraiment.",
                 2: "Les 5 vraies informations sont : l'interdiction des plastiques à usage unique (loi AGEC), la collecte de données par les applis gratuites (rapports Sénat US), les traces de drogues sur les billets (Forensic Science International), la loi sur les excès de vitesse +50 km/h = délit depuis le 29 déc. 2025, et le scandale Pegasus (Forbidden Stories / Amnesty International).",
@@ -1187,39 +1181,6 @@
               `;
             }
           });
-        });
-
-        document.getElementById("btn-home").addEventListener("click", () => {
-          if (
-            confirm("Retourner à l'accueil ? La progression sera sauvegardée.")
-          ) {
-            if (window.saveGameState) window.saveGameState();
-            window.location.href = "../../index.html";
-          }
-        });
-
-        document.getElementById("btn-back").addEventListener("click", () => {
-          if (
-            typeof backEnigma === "function" &&
-            typeof EnigmeDejaFaite !== "undefined"
-          ) {
-            window.location.href = backEnigma(EnigmeDejaFaite);
-          } else {
-            window.history.back();
-          }
-        });
-
-        document.getElementById("btn-skip").addEventListener("click", () => {
-          if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
-            const next =
-              typeof getRandomNextEnigma === "function" &&
-              typeof EnigmeDejaFaite !== "undefined"
-                ? getRandomNextEnigma(EnigmeDejaFaite)
-                : null;
-            if (window.validateEnigma) {
-              window.validateEnigma(-10, -5, next);
-            }
-          }
         });
       }
 
@@ -1256,6 +1217,8 @@
         const ratio = correct / totalCards;
         const points = Math.round(correct * 2 - wrong * 1);
         const iaImpact = Math.round((ratio - 0.5) * 20);
+
+        marquerEnigme(ratio >= 0.6 ? "validée" : "perdue");
 
         const feedbackArea = document.getElementById("feedback-area");
         let feedbackType, feedbackMsg;
@@ -1299,48 +1262,16 @@
           )
           .join("");
 
-        if (
-          typeof getRandomNextEnigma === "function" &&
-          typeof EnigmeDejaFaite !== "undefined"
-        ) {
-          const nextPage = getRandomNextEnigma(EnigmeDejaFaite);
-          if (window.validateEnigma) {
-            setTimeout(() => {
-              window.validateEnigma(points, iaImpact, nextPage);
-            }, 2500);
-          }
-        } else if (window.validateEnigma) {
-          setTimeout(() => {
-            window.validateEnigma(points, iaImpact);
-          }, 2500);
-        } else {
-          if (window.addPoints) window.addPoints(points);
-        }
+        window.validateEnigma(points, iaImpact, getRandomNextEnigma(), 4500);
 
         document.getElementById("validate-btn").disabled = true;
         document.getElementById("validate-btn").textContent =
           "Réponses validées";
       }
-
-      // ===== SIMPLE IA BAR UPDATE (fallback if script.js not loaded) =====
-      function updateIaBar() {
-        const fill = document.getElementById("ia-fill");
-        const pct = document.getElementById("ia-percent");
-        const val = (window.gameState && window.gameState.iaGoodness) || 60;
-        if (fill) fill.style.width = val + "%";
-        if (pct) pct.textContent = val + "%";
-      }
-
-      function updatePoints() {
-        const el = document.getElementById("points-value");
-        const val = (window.gameState && window.gameState.points) || 0;
-        if (el) el.textContent = val;
-      }
-
-      if (!window.loadGameState) {
-        updateIaBar();
-        updatePoints();
-      }
+    </script>
+    <script>
+      // Boutons Retour / Accueil / Sauter et progression (voir script.js)
+      document.addEventListener("DOMContentLoaded", () => window.initEnigma());
     </script>
   </body>
 </html>

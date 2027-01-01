@@ -864,7 +864,7 @@
           <div class="header-titles">
             <h2 class="subtitle">Thème : PSYCHOLOGIE COGNITIVE & PROGRÈS</h2>
             <h1 class="main-title">L'Humain qui s'efface</h1>
-            <p class="tagline">Énigme 3</p>
+            <p class="tagline">Énigme 5</p>
           </div>
         </div>
       </header>
@@ -1150,7 +1150,7 @@
           </div>
           <div class="progress-text">
             <span>Énigme 14 sur 15</span>
-            <span>Thème : Psycologie</span>
+            <span>Thème : Psychologie</span>
           </div>
         </div>
       </main>
@@ -1366,7 +1366,7 @@
 
       let p3Answers = {}; // qId -> letterIndex
       let p3Done = false;
-      let totalPoints = 0;
+      let totalPoints = 0; // cumul des 3 étapes, compté une seule fois à la fin
       let totalIa = 0;
 
       // =====================================================================
@@ -1550,7 +1550,6 @@
           const pts = p1Score * 2 - (studies.length - p1Score);
           totalPoints += pts;
           totalIa += p1Score >= 4 ? 5 : -5;
-          if (window.addPoints) window.addPoints(pts);
           advanceToPhase(2);
         });
 
@@ -1572,10 +1571,7 @@
           btn.addEventListener("click", function () {
             const h = this.dataset.hint;
             const cost = h === "1" ? 2 : 5;
-            if (
-              confirm(`Utiliser l'indice ${h} ? Cela coûtera ${cost} points.`)
-            ) {
-              if (window.addPoints) window.addPoints(-cost);
+            if (window.payerIndice(h, cost)) {
               const hints = {
                 1: "<strong>Indice 1 (Étape 1) :</strong> Méfiez-vous des sources inexistantes ou trop récentes pour avoir été évaluées par les pairs. Les études qui prétendent que la technologie augmente le QI ou les compétences de manière passive sont généralement trop belles pour être vraies. La recherche sérieuse est toujours plus nuancée.",
                 2: "<strong>Indice 2 (Étape 2) :</strong> Pour déchiffrer le code, rappel : 9=I, 14=N, 5=E, 18=R, 20=T, 5=E. Cherchez le mot formé par ces six lettres — il décrit parfaitement l'état cognitif d'un humain ayant tout délégué à une machine.",
@@ -1584,36 +1580,6 @@
                 `<div class="hint-revealed">${hints[h]}</div>`;
             }
           });
-        });
-
-        // Nav
-        document.getElementById("btn-home").addEventListener("click", () => {
-          if (
-            confirm("Retourner à l'accueil ? La progression sera sauvegardée.")
-          ) {
-            if (window.saveGameState) window.saveGameState();
-            window.location.href = "../../index.html";
-          }
-        });
-        document.getElementById("btn-back").addEventListener("click", () => {
-          if (
-            typeof backEnigma === "function" &&
-            typeof EnigmeDejaFaite !== "undefined"
-          ) {
-            window.location.href = backEnigma(EnigmeDejaFaite);
-          } else {
-            window.history.back();
-          }
-        });
-        document.getElementById("btn-skip").addEventListener("click", () => {
-          if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
-            const next =
-              typeof getRandomNextEnigma === "function" &&
-              typeof EnigmeDejaFaite !== "undefined"
-                ? getRandomNextEnigma(EnigmeDejaFaite)
-                : null;
-            if (window.validateEnigma) window.validateEnigma(-10, -5, next);
-          }
         });
       }
 
@@ -1636,7 +1602,6 @@
           fb.innerHTML = `<i class="fas fa-check-circle"></i> <strong>Excellent !</strong> Le mot est bien « ${CIPHER_ANSWER} » — Inerte. Un humain qui délègue toute cognition à une machine devient... inerte. +10 points`;
           totalPoints += 10;
           totalIa += 5;
-          if (window.addPoints) window.addPoints(10);
           document.getElementById("p2-submit").disabled = true;
           document.getElementById("p2-input").disabled = true;
           setTimeout(() => advanceToPhase(3), 2000);
@@ -1648,7 +1613,6 @@
             fb.className = "p2-feedback error";
             fb.innerHTML = `<i class="fas fa-times-circle"></i> Plus de tentatives. La réponse était <strong>${CIPHER_ANSWER}</strong> (Inerte). -5 points.`;
             totalPoints -= 5;
-            if (window.addPoints) window.addPoints(-5);
             document.getElementById("p2-submit").disabled = true;
             setTimeout(() => advanceToPhase(3), 2500);
           } else {
@@ -1704,6 +1668,7 @@
         totalIa += p3Correct >= 2 ? 10 : -5;
 
         const isGood = totalPoints >= 15;
+        marquerEnigme(isGood ? "validée" : "perdue");
         const fb = document.getElementById("final-feedback");
         fb.className = `final-feedback visible ${isGood ? "success" : "error"}`;
         fb.innerHTML = `
@@ -1720,18 +1685,12 @@
         </div>
       `;
 
-        const nextPage =
-          typeof getRandomNextEnigma === "function" &&
-          typeof EnigmeDejaFaite !== "undefined"
-            ? getRandomNextEnigma(EnigmeDejaFaite)
-            : null;
-
-        if (window.validateEnigma) {
-          setTimeout(
-            () => window.validateEnigma(totalPoints, totalIa, nextPage),
-            4000,
-          );
-        }
+        window.validateEnigma(
+          totalPoints,
+          totalIa,
+          getRandomNextEnigma(),
+          6000,
+        );
       }
 
       // Fallback display
@@ -1741,6 +1700,10 @@
         if (fill) fill.style.width = "60%";
         if (pct) pct.textContent = "60%";
       }
+    </script>
+    <script>
+      // Boutons Retour / Accueil / Sauter et progression (voir script.js)
+      document.addEventListener("DOMContentLoaded", () => window.initEnigma());
     </script>
   </body>
 </html>

@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>APIA IT - Le réseau au bout des doigts</title>
+    <link rel="stylesheet" href="../../style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      .technical-note {
+        background: rgba(34, 197, 94, 0.05);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        color: #4ade80;
+        padding: 15px;
+        border-radius: 6px;
+        font-family: "Courier New", monospace;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        line-height: 1.6;
+      }
+      .technical-note strong {
+        text-decoration: underline;
+      }
+
+      .enigma-interactive {
+        border: 2px dashed #444;
+        border-radius: 12px;
+        padding: 30px;
+        background: rgba(17, 24, 39, 0.5);
+        margin: 30px 0;
+      }
+
+      .enigma-response {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid #444;
+      }
+
+      .enigma-response h3 {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.1rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .response-form {
+        display: flex;
+        gap: 15px;
+        margin: 15px 0 20px 0;
+        align-items: center;
+      }
+
+      #submit-answer {
+        padding: 15px 30px;
+        background: linear-gradient(90deg, #ff0080, #9d4edd);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 200px;
+      }
+      #submit-answer:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(255, 0, 128, 0.7);
+      }
+      #submit-answer:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .response-feedback {
+        margin-top: 15px;
+        min-height: 50px;
+      }
+
+      .feedback {
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        font-weight: bold;
+      }
+      .feedback-success {
+        background: rgba(0, 255, 135, 0.1);
+        border: 1px solid #00ff87;
+        color: #00ff87;
+      }
+      .feedback-error {
+        background: rgba(255, 50, 50, 0.1);
+        border: 1px solid #ff3232;
+        color: #ff3232;
+      }
+
+      .enigma-hints {
+        margin-top: 30px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .enigma-hints h3 {
+        color: #9ca3af;
+        margin-bottom: 15px;
+        font-size: 1rem;
+      }
+
+      .hint-btn {
+        background: rgba(3, 218, 198, 0.2);
+        border: 1px solid #03dac6;
+        color: #03dac6;
+        padding: 10px 20px;
+        border-radius: 8px;
+        margin-right: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .hint-btn:hover {
+        background: rgba(3, 218, 198, 0.3);
+        transform: translateY(-2px);
+      }
+
+      .hint-revealed {
+        background: rgba(187, 134, 252, 0.1);
+        border: 1px solid #bb86fc;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+        color: #d1d5db;
+        font-style: italic;
+      }
+
+      .enigma-progress {
+        margin-top: 50px;
+        padding: 20px;
+        background: rgba(30, 30, 46, 0.5);
+        border-radius: 10px;
+      }
+
+      .progress-bar {
+        height: 10px;
+        background: #333;
+        border-radius: 5px;
+        overflow: hidden;
+        margin-bottom: 15px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #9d4edd, #6a0dad);
+        border-radius: 5px;
+        transition: width 0.5s ease;
+      }
+
+      .progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: #aaa;
+        font-size: 0.9rem;
+      }
+
+      .choix-btn {
+        background: rgba(255, 255, 255, 0.06);
+        border: 2px solid #555;
+        border-radius: 10px;
+        color: white;
+        font-family: "Roboto", sans-serif;
+        font-size: 0.95rem;
+        padding: 12px 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+      .choix-btn:hover {
+        border-color: #bb86fc;
+      }
+      .choix-btn:focus-visible {
+        outline: 3px solid #03dac6;
+        outline-offset: 2px;
+      }
+      .choix-btn[aria-pressed="true"] {
+        background: rgba(157, 78, 221, 0.35);
+        border-color: #bb86fc;
+        box-shadow: 0 0 15px rgba(187, 134, 252, 0.4);
+      }
+
+      .etape {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1rem;
+        color: #bb86fc;
+        margin: 25px 0 12px;
+      }
+      .frequence .valeur {
+        font-family: "Orbitron", sans-serif;
+        font-size: 2.2rem;
+        text-align: center;
+        margin-bottom: 12px;
+      }
+      .cadran {
+        position: relative;
+        height: 34px;
+        border-radius: 8px;
+        background: linear-gradient(
+          90deg,
+          #7f1d1d,
+          #3b2a1a 37%,
+          #3b2a1a 63%,
+          #7f1d1d
+        );
+      }
+      .zone-verte {
+        position: absolute;
+        left: 37.5%;
+        width: 25%;
+        top: 0;
+        bottom: 0;
+        background: #00a344;
+      }
+      .aiguille {
+        position: absolute;
+        left: 50%;
+        top: -7px;
+        bottom: -7px;
+        width: 6px;
+        margin-left: -3px;
+        border-radius: 3px;
+        background: white;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+      }
+      .reperes {
+        display: flex;
+        justify-content: space-between;
+        color: #b5bcc8;
+        font-size: 0.8rem;
+        margin-top: 10px;
+      }
+      .pupitre {
+        display: grid;
+        grid-template-columns: 1fr 190px 1fr;
+        gap: 20px;
+        align-items: center;
+        margin-top: 20px;
+        text-align: center;
+      }
+      .mesures {
+        display: grid;
+        gap: 18px;
+      }
+      .mesures strong {
+        display: block;
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.6rem;
+      }
+      .mesures small {
+        color: #b5bcc8;
+      }
+      .dynamo {
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        border: 6px solid #9d4edd;
+        background: radial-gradient(circle, #6a0dad, #2a0a45);
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-size: 1rem;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .dynamo i {
+        font-size: 3rem;
+        color: #ffd54f;
+      }
+      .dynamo:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .dynamo:active:not(:disabled) {
+        transform: scale(0.95);
+        border-color: #ffd54f;
+      }
+      .dynamo:focus-visible {
+        outline: 3px solid #03dac6;
+        outline-offset: 4px;
+      }
+      .consommateurs {
+        display: grid;
+        gap: 10px;
+        min-height: 230px;
+        align-content: start;
+      }
+      .consommateur {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 8px;
+        padding: 8px 15px;
+        min-height: 50px;
+      }
+      .consommateur > i {
+        color: #03dac6;
+        width: 24px;
+        text-align: center;
+      }
+      .consommateur span {
+        flex: 1;
+      }
+      .consommateur .choix-btn {
+        padding: 8px 12px;
+        touch-action: manipulation;
+      }
+
+      @media (max-width: 768px) {
+        .enigma-content {
+          padding: 20px !important;
+        }
+        .enigma-interactive {
+          padding: 15px;
+        }
+        .response-form {
+          flex-wrap: wrap;
+        }
+
+        .pupitre {
+          grid-template-columns: 1fr;
+          gap: 15px;
+        }
+        .mesures {
+          grid-template-columns: 1fr 1fr;
+        }
+        .mesures small {
+          display: block;
+          line-height: 1.3;
+        }
+        .dynamo {
+          width: 150px;
+          height: 150px;
+          margin: 0 auto;
+        }
+        .consommateur {
+          padding: 4px 10px;
+          font-size: 0.9rem;
+          line-height: 1.3;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="header-top">
+          <div class="logo-left">
+            <img src="../../assets/logo-apia.png" alt="APIA IT" />
+            <div class="logo-text">
+              <h1>APIA IT</h1>
+              <p class="partner">× ESIEE IT</p>
+            </div>
+          </div>
+          <div class="header-titles">
+            <h2 class="subtitle">Thème: Ecologie</h2>
+            <h1 class="main-title">SOUS TENSION</h1>
+            <p class="tagline">Énigme 5</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="game-interface">
+        <div class="ia-bar-container">
+          <div class="ia-label">
+            <span>Bonté de l'IA Alpha</span>
+            <span id="ia-percent">60%</span>
+          </div>
+          <div id="ia-bar">
+            <div id="ia-fill" style="width: 60%"></div>
+          </div>
+        </div>
+        <div class="points-display">
+          <h3>Points d'équipe</h3>
+          <div id="points-value">0</div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button id="btn-back" class="nav-btn">
+          <i class="fas fa-arrow-left"></i> Retour
+        </button>
+        <button id="btn-home" class="nav-btn">
+          <i class="fas fa-home"></i> Accueil
+        </button>
+        <button id="btn-skip" class="nav-btn">
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
+        </button>
+      </div>
+
+      <main>
+        <div class="enigma-container">
+          <div class="enigma-header">
+            <span class="enigma-theme-badge">RYTHME</span>
+            <span class="enigma-difficulty">Difficulté: DIFFICILE</span>
+            <span class="enigma-time">⏱️ Temps estimé: 4 min</span>
+          </div>
+
+          <div class="enigma-content" style="padding: 30px">
+            <h2 class="enigma-title">LE RÉSEAU AU BOUT DES DOIGTS</h2>
+
+            <div class="enigma-description">
+              <h3><i class="fas fa-info-circle"></i> Contexte</h3>
+              <p>
+                Sur un réseau électrique, la production doit égaler la
+                consommation à chaque instant. En Europe, l'équilibre se lit sur
+                un chiffre : 50 hertz. L'IA Alpha a pris la main sur les
+                centrales, il ne reste que votre dynamo.
+              </p>
+
+              <h3><i class="fas fa-bullseye"></i> Objectif</h3>
+              <p>
+                Chaque clic produit de l'électricité. Trouvez le bon rythme pour
+                garder la fréquence dans la zone verte
+                <strong>pendant 22 secondes au total, en 40 secondes</strong>.
+              </p>
+
+              <div class="enigma-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span
+                  ><strong>Attention :</strong> Trop lent, le réseau s'écroule.
+                  Trop rapide, il s'emballe. Et tout ce qui consomme n'est pas
+                  forcément urgent.</span
+                >
+              </div>
+            </div>
+
+            <div class="enigma-interactive">
+              <div class="frequence">
+                <div class="valeur"><span id="hertz">50,0</span> Hz</div>
+                <div class="cadran" aria-hidden="true">
+                  <div class="zone-verte"></div>
+                  <div class="aiguille" id="aiguille"></div>
+                </div>
+                <div class="reperes" aria-hidden="true">
+                  <span>48</span><span>49</span><span>50</span><span>51</span
+                  ><span>52</span>
+                </div>
+              </div>
+
+              <div class="pupitre">
+                <div class="mesures">
+                  <div>
+                    <strong id="rythme">0,0</strong>
+                    <small>vos clics par seconde</small>
+                  </div>
+                  <div>
+                    <strong id="demande">0,0</strong>
+                    <small>clics par seconde demandés</small>
+                  </div>
+                </div>
+                <button class="dynamo" id="dynamo">
+                  <i class="fas fa-bolt"></i>
+                  <span>PRODUIRE</span>
+                </button>
+                <div class="mesures">
+                  <div>
+                    <strong id="stable">0,0 s</strong>
+                    <small>en zone verte, sur 22 s</small>
+                  </div>
+                  <div>
+                    <strong id="reste">40 s</strong>
+                    <small>restantes</small>
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="etape">Qui consomme ?</h3>
+              <div
+                class="consommateurs"
+                id="consommateurs"
+                aria-live="polite"
+              ></div>
+            </div>
+
+            <!-- ZONE DE RÉPONSE -->
+            <div class="enigma-response">
+              <h3><i class="fas fa-key"></i> Dynamo</h3>
+              <p style="color: #9ca3af; font-size: 0.9rem; margin-bottom: 5px">
+                À la souris, au doigt ou avec la barre d'espace. Vous pouvez
+                vous relayer.
+              </p>
+              <div class="response-form">
+                <button id="submit-answer">
+                  <i class="fas fa-paper-plane"></i> Démarrer la dynamo
+                </button>
+              </div>
+              <div
+                class="response-feedback"
+                id="feedback-area"
+                aria-live="polite"
+              ></div>
+            </div>
+
+            <!-- INDICES -->
+            <div class="enigma-hints">
+              <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
+              <button class="hint-btn" data-hint="1">
+                <i class="fas fa-eye"></i> Indice 1 (-2 pts)
+              </button>
+              <button class="hint-btn" data-hint="2">
+                <i class="fas fa-eye"></i> Indice 2 (-5 pts)
+              </button>
+              <div class="hint-content" id="hint-content"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enigma-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-text">
+            <span>Énigme 0 sur 21</span>
+            <span>Thème: Ecologie</span>
+          </div>
+        </div>
+      </main>
+
+      <footer>
+        <p>© 2025 Association APIA IT – Partenariat ESIEE IT</p>
+        <p>Énigme ajoutée à l'escape game Apia</p>
+      </footer>
+    </div>
+
+    <script src="../../script.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const submitBtn = document.getElementById("submit-answer");
+        const feedbackArea = document.getElementById("feedback-area");
+        const hintButtons = document.querySelectorAll(".hint-btn");
+        const hintContent = document.getElementById("hint-content");
+
+        const DUREE = 40; // secondes
+        const OBJECTIF = 22; // secondes dans la zone verte
+        const TOLERANCE = 1.3; // écart de rythme qui décale la fréquence de 0,5 Hz
+        // demande : en clics par seconde. Alpha peut attendre, pas l'hôpital.
+        const EVENEMENTS = [
+          {
+            a: 0,
+            nom: "La ville : éclairage et chauffage",
+            icone: "fa-city",
+            demande: 2.5,
+          },
+          {
+            a: 5,
+            nom: "Alpha : 10 000 images de chats",
+            icone: "fa-cat",
+            demande: 2.5,
+            reportable: true,
+          },
+          {
+            a: 11,
+            nom: "Hôpital : bloc opératoire",
+            icone: "fa-hospital",
+            demande: 1.5,
+            urgence: true,
+          },
+          {
+            a: 17,
+            nom: "Alpha : vidéos publicitaires en 4K",
+            icone: "fa-film",
+            demande: 3,
+            reportable: true,
+          },
+        ];
+
+        const $ = (id) => document.getElementById(id);
+        const dynamo = $("dynamo");
+        const un = (x) =>
+          x.toLocaleString("fr-FR", {
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          });
+        let aide = 1; // baisse après chaque échec
+        let partie = null;
+        dynamo.disabled = true;
+
+        function produire() {
+          if (partie) partie.rythme += 1 / 0.9;
+        }
+        dynamo.addEventListener("pointerdown", produire);
+        dynamo.addEventListener("keydown", (e) => {
+          if (e.key !== " " && e.key !== "Enter") return;
+          e.preventDefault();
+          if (!e.repeat) produire();
+        });
+
+        function ajouterConsommateur(ev) {
+          const ligne = document.createElement("div");
+          ligne.className = "consommateur";
+          ligne.innerHTML = `<i class="fas ${ev.icone}"></i><span>${ev.nom}</span>`;
+          if (ev.reportable || ev.urgence) {
+            const btn = document.createElement("button");
+            btn.className = "choix-btn";
+            btn.textContent = "Reporter";
+            btn.addEventListener("click", () => {
+              if (!partie) return;
+              btn.remove();
+              if (ev.urgence) {
+                partie.stable = Math.max(0, partie.stable - 3);
+                ligne.querySelector("span").textContent =
+                  "Hôpital : impossible d'attendre ! (-3 s)";
+                return;
+              }
+              partie.actifs.delete(ev);
+              ligne.querySelector("span").textContent = `${ev.nom} (reporté)`;
+              ligne.style.opacity = "0.5";
+            });
+            ligne.appendChild(btn);
+          }
+          $("consommateurs").prepend(ligne); // le plus récent en haut
+        }
+
+        function demarrer() {
+          partie = {
+            temps: 0,
+            avant: performance.now(),
+            rythme: 2.5 * aide, // la dynamo tourne déjà
+            ecart: 0,
+            stable: 0,
+            actifs: new Set(),
+            aVenir: [...EVENEMENTS],
+          };
+          feedbackArea.innerHTML = "";
+          $("consommateurs").innerHTML = "";
+          submitBtn.disabled = true;
+          dynamo.disabled = false;
+          hintButtons.forEach((b) => (b.disabled = true));
+          dynamo.focus({ preventScroll: true });
+          document
+            .querySelector(".enigma-interactive")
+            .scrollIntoView({ block: "center" });
+          requestAnimationFrame(avancer);
+        }
+
+        function avancer(maintenant) {
+          const p = partie;
+          const dt = Math.min(0.1, Math.max(0, (maintenant - p.avant) / 1000));
+          p.avant = maintenant;
+          p.temps += dt;
+          while (p.aVenir.length && p.aVenir[0].a <= p.temps) {
+            const ev = p.aVenir.shift();
+            p.actifs.add(ev);
+            ajouterConsommateur(ev);
+          }
+          const demande =
+            aide * [...p.actifs].reduce((somme, ev) => somme + ev.demande, 0);
+          p.rythme *= Math.exp(-dt / 0.9);
+          p.ecart += (p.rythme - demande - p.ecart) * (1 - Math.exp(-dt / 0.6));
+          const hertz =
+            50 + Math.max(-2, Math.min(2, (p.ecart / TOLERANCE) * 0.5));
+          if (Math.abs(hertz - 50) <= 0.5) p.stable += dt;
+
+          $("hertz").textContent = un(hertz);
+          $("aiguille").style.left = `${((hertz - 48) / 4) * 100}%`;
+          $("rythme").textContent = un(p.rythme);
+          $("demande").textContent = un(demande);
+          $("stable").textContent = `${un(p.stable)} s`;
+          $("reste").textContent =
+            `${Math.max(0, Math.ceil(DUREE - p.temps))} s`;
+
+          if (p.stable >= OBJECTIF) return arreter(true);
+          if (p.temps >= DUREE) return arreter(false);
+          requestAnimationFrame(avancer);
+        }
+
+        function arreter(gagne) {
+          const stable = un(partie.stable);
+          partie = null;
+          dynamo.disabled = true;
+          hintButtons.forEach((b) => (b.disabled = false));
+          if (gagne) {
+            reussir(
+              "✅ Le réseau tient ! Produire plus ne suffit pas : reporter ce qui n'est pas urgent compte autant.",
+            );
+            return;
+          }
+          rater(
+            `❌ Coupure générale : ${stable} s de stabilité sur ${OBJECTIF}. Les villes voisines vous aident, la demande baisse au prochain essai.`,
+          );
+          aide = Math.max(0.4, aide * 0.75);
+          submitBtn.innerHTML =
+            '<i class="fas fa-redo"></i> Relancer la dynamo';
+          submitBtn.disabled = false;
+        }
+
+        submitBtn.addEventListener("click", demarrer);
+
+        function reussir(message) {
+          submitBtn.disabled = true;
+          marquerEnigme("validée");
+          showFeedback(message, "success");
+          window.validateEnigma(10, 5, getRandomNextEnigma());
+        }
+
+        function rater(message) {
+          marquerEnigme("perdue");
+          showFeedback(message, "error");
+          window.validateEnigma(-5, -3);
+        }
+
+        // ===== INDICES =====
+        const hints = {
+          1: "Regardez les deux rythmes : si le vôtre dépasse celui demandé, ralentissez. Un rythme régulier vaut mieux qu'une rafale.",
+          2: "Le bouton Reporter allège la demande. Des images et des vidéos peuvent attendre, pas un hôpital.",
+        };
+
+        hintButtons.forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const hintNumber = this.dataset.hint;
+            const hintCost = hintNumber === "1" ? 2 : 5;
+
+            if (window.payerIndice(hintNumber, hintCost)) {
+              hintContent.innerHTML = `
+                <div class="hint-revealed">
+                  <strong>Indice ${hintNumber} :</strong>
+                  <p>${hints[hintNumber]}</p>
+                </div>
+              `;
+            }
+          });
+        });
+
+        // ===== FEEDBACK =====
+        function showFeedback(message, type) {
+          feedbackArea.innerHTML = `
+            <div class="feedback feedback-${type}">
+              <i class="fas fa-${type === "success" ? "check-circle" : "exclamation-circle"}"></i>
+              ${message}
+            </div>
+          `;
+        }
+
+        if (typeof updateIaBar === "function") updateIaBar();
+        if (typeof updatePoints === "function") updatePoints();
+      });
+    </script>
+    <script>
+      // Boutons Retour / Accueil / Sauter et progression (voir script.js)
+      document.addEventListener("DOMContentLoaded", () => window.initEnigma());
+    </script>
+  </body>
+</html>

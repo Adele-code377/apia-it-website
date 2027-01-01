@@ -362,7 +362,7 @@
           </div>
           <div class="progress-text">
             <span>Énigme 11 sur 15</span>
-            <span>Thème : Psycologie</span>
+            <span>Thème : Psychologie</span>
           </div>
         </div>
       </main>
@@ -415,15 +415,16 @@
         const fb = document.getElementById("feedback-area");
 
         if (isCorrect) {
+          marquerEnigme("validée");
           fb.innerHTML = `
                     <div class="feedback feedback-success">
                         <i class="fas fa-check-circle"></i>
                         <span><strong>CORRECT :</strong> Les mains sont souvent le point faible de l'IA.</span>
                     </div>`;
-          setTimeout(() => {
-            window.location.href = "enigme3.html";
-          }, 2000);
+          window.validateEnigma(10, 10, getRandomNextEnigma());
         } else {
+          marquerEnigme("perdue");
+          window.validateEnigma(-5, -3);
           fb.innerHTML = `
                     <div class="feedback feedback-error">
                         <i class="fas fa-times-circle"></i>
@@ -434,7 +435,7 @@
 
       // ===== INDICE =====
       function afficherIndice() {
-        if (typeof addPoints === "function") addPoints(-2);
+        if (!window.payerIndice("1", 2)) return;
         document.getElementById("hint-content").style.display = "block";
       }
     </script>

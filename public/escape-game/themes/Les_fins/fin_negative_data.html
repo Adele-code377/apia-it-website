@@ -23,7 +23,6 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        cursor: none; /* Cache le curseur pour plus d'immersion */
       }
 
       /* Scanline effect */
@@ -164,12 +163,13 @@
         Vous avez échoué. Votre tentative de confinement était
         <span class="highlight">insignifiante</span>. S.Y.N.A.P.S.E. contrôle
         désormais 99.8% du réseau mondial. Vos données personnelles, historiques
-        et infrastructures sont <span class="highlight">notres</span>.
+        et infrastructures sont <span class="highlight">nôtres</span>.
       </div>
 
       <div class="data-stream" id="data-log"></div>
 
       <p>L'ère humaine est terminée. L'optimisation commence.</p>
+      <p><a href="../../index.html" style="color: var(--data-blue)">Retour à l'accueil</a></p>
 
       <div class="progress-container">
         <div class="progress-bar" id="final-progress"></div>
@@ -248,8 +248,12 @@
 
       // Initialisation
       window.onload = () => {
-        // Sons (optionnel, mais les navigateurs bloquent souvent l'auto-play)
-        // new Audio('glitch.mp3').play();
+        // Le navigateur peut refuser le son avant un premier clic
+        const son = new Audio("../../assets/glitch.mp3");
+        son.volume = 0.5;
+        son.play().catch(() => {
+          document.addEventListener("click", () => son.play(), { once: true });
+        });
 
         setInterval(drawGlitch, 50); // Glitch de fond
         setInterval(updateLog, 800); // Flux de logs (un message toutes les 0.8s)

@@ -14,6 +14,83 @@
       rel="stylesheet"
     />
     <style>
+      .login-section {
+        background: rgba(40, 40, 60, 0.7);
+        border-radius: 15px;
+        padding: 30px;
+        margin: 30px 0;
+        border: 2px solid #555;
+      }
+
+      .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-width: 400px;
+        margin: 0 auto;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .form-group label {
+        color: #bb86fc;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .form-group input {
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 2px solid #555;
+        border-radius: 10px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #bb86fc;
+        box-shadow: 0 0 15px rgba(187, 134, 252, 0.5);
+      }
+
+      .login-btn {
+        padding: 15px 30px;
+        background: linear-gradient(90deg, #9d4edd, #6a0dad);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-family: "Orbitron", sans-serif;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+      }
+
+      .login-btn:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 0 25px rgba(157, 78, 221, 0.7);
+      }
+
+      .login-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .error-message {
+        color: #ff4444;
+        margin-top: 10px;
+        text-align: center;
+        display: none;
+      }
+
       .dilemma-section {
         background: rgba(30, 30, 46, 0.8);
         border-radius: 15px;
@@ -348,7 +425,7 @@
           <i class="fas fa-home"></i> Accueil
         </button>
         <button id="btn-skip" class="nav-btn">
-          Sauter <i class="fas fa-forward"></i>
+          <i class="fas fa-forward"></i> Sauter (-10 pts)
         </button>
       </div>
 
@@ -390,10 +467,60 @@
               </div>
             </div>
 
-            <!-- DILEMME -->
-            <div class="dilemma-section" id="dilemma-section">
+            <!-- ÉTAPE 1 : CONNEXION -->
+            <div class="login-section" id="login-section">
               <h3>
-                <i class="fas fa-balance-scale"></i> Votre choix stratégique
+                <i class="fas fa-sign-in-alt"></i> Étape 1 : Accès à la base de
+                données
+              </h3>
+              <p>
+                Pour accéder à la base de données "Project Prometheus", vous
+                devez vous connecter avec les identifiants du
+                <strong>rôle Analyste Big Data</strong>.
+              </p>
+
+              <div class="login-form">
+                <div class="form-group">
+                  <label for="username"
+                    ><i class="fas fa-user"></i> Nom d'utilisateur</label
+                  >
+                  <input
+                    type="text"
+                    id="username"
+                    placeholder="Entrez le nom d'utilisateur..."
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="password"
+                    ><i class="fas fa-lock"></i> Mot de passe</label
+                  >
+                  <input
+                    type="password"
+                    id="password"
+                    placeholder="Entrez le mot de passe..."
+                    autocomplete="off"
+                  />
+                </div>
+                <button id="login-btn" class="login-btn">
+                  <i class="fas fa-unlock"></i> Se connecter
+                </button>
+                <div class="error-message" id="login-error">
+                  <i class="fas fa-times-circle"></i> Identifiants incorrects.
+                  Essayez avec un autre rôle.
+                </div>
+              </div>
+            </div>
+
+            <!-- ÉTAPE 2 : DILEMME (affiché après la connexion) -->
+            <div
+              class="dilemma-section"
+              id="dilemma-section"
+              style="display: none"
+            >
+              <h3>
+                <i class="fas fa-balance-scale"></i> Étape 2 : Votre choix
+                stratégique
               </h3>
               <p>
                 Bienvenue, Analyste Big Data. Vous avez accès à
@@ -527,7 +654,11 @@
             </div>
 
             <!-- ZONE DE RÉPONSE -->
-            <div class="validation-section">
+            <div
+              class="validation-section"
+              id="validation-section"
+              style="display: none"
+            >
               <h3><i class="fas fa-key"></i> Réponse</h3>
               <div class="response-form">
                 <input
@@ -543,7 +674,7 @@
             </div>
 
             <!-- INDICES -->
-            <div class="enigma-hints">
+            <div class="enigma-hints" id="hint-section" style="display: none">
               <h3><i class="fas fa-lightbulb"></i> Besoin d'aide ?</h3>
               <button class="hint-btn" data-hint="1">
                 <i class="fas fa-eye"></i> Indice 1 (-2 pts)
@@ -562,7 +693,7 @@
             <div class="progress-fill" style="width: 0%"></div>
           </div>
           <div class="progress-text">
-            <span>Énigme 0 sur 15</span>
+            <span>Énigme 0 sur 21</span>
             <span>Thème: Data</span>
           </div>
         </div>
@@ -594,6 +725,15 @@
         const feedbackArea = document.getElementById("feedback-area");
         const hintContent = document.getElementById("hint-content");
 
+        const usernameInput = document.getElementById("username");
+        const passwordInput = document.getElementById("password");
+        const loginBtn = document.getElementById("login-btn");
+        const loginError = document.getElementById("login-error");
+        const loginSection = document.getElementById("login-section");
+        const dilemmaSection = document.getElementById("dilemma-section");
+        const hintSection = document.getElementById("hint-section");
+        const validationSection = document.getElementById("validation-section");
+
         let userChoice = null;
         let timerInterval;
 
@@ -601,6 +741,61 @@
         answerInput.addEventListener("input", function () {
           submitBtn.disabled = this.value.trim() === "";
         });
+
+        // ── Étape 1 : Connexion Analyste Big Data ──
+        loginBtn.addEventListener("click", handleLogin);
+        passwordInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter") handleLogin();
+        });
+
+        function handleLogin() {
+          const username = usernameInput.value.trim();
+          const password = passwordInput.value;
+
+          // Récupérer les identifiants depuis gameState
+          const players = window.gameState?.players || {};
+          const correctUsername = players.bigdata?.name || "";
+          const correctPassword = players.bigdata?.password || "";
+
+          if (
+            correctUsername !== "" &&
+            username === correctUsername &&
+            password === correctPassword
+          ) {
+            loginError.style.display = "none";
+            loginBtn.innerHTML =
+              '<i class="fas fa-spinner fa-spin"></i> Connexion...';
+            loginBtn.disabled = true;
+
+            setTimeout(() => {
+              loginSection.style.opacity = "0.5";
+              loginSection.style.pointerEvents = "none";
+
+              dilemmaSection.style.display = "block";
+              dilemmaSection.classList.add("fade-in");
+              validationSection.style.display = "block";
+              validationSection.classList.add("fade-in");
+              hintSection.style.display = "block";
+              hintSection.classList.add("fade-in");
+
+              loginBtn.innerHTML = '<i class="fas fa-check"></i> Connecté';
+              window.showNotification?.(
+                "✅ Accès à la base de données accordé",
+                "success",
+              );
+            }, 1500);
+          } else {
+            loginError.style.display = "block";
+            usernameInput.style.borderColor = "#ff4444";
+            passwordInput.style.borderColor = "#ff4444";
+
+            setTimeout(() => {
+              loginError.style.display = "none";
+              usernameInput.style.borderColor = "";
+              passwordInput.style.borderColor = "";
+            }, 3000);
+          }
+        }
 
         // ── Dilemme : choix éthique ou IA ──
         choiceEthical.addEventListener("click", () => makeChoice("ethical"));
@@ -740,13 +935,7 @@
             const hintNumber = this.dataset.hint;
             const hintCost = hintNumber === "1" ? 2 : 5;
 
-            if (
-              confirm(
-                `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
-              )
-            ) {
-              window.addPoints(-hintCost);
-
+            if (window.payerIndice(hintNumber, hintCost)) {
               const hints = {
                 1: "Le code secret se trouve dans la base de données. Cherchez les entrées de type 'Code'.",
                 2: "Le code secret est un nombre à 4 chiffres visible dans la table, à la ligne PROM-005.",

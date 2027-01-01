@@ -922,11 +922,13 @@
             startBtn.classList.add("ready");
             startBtn.innerHTML =
               '<i class="fas fa-rocket"></i> DÉBUTER LA MISSION';
+            document.querySelector(".mission-hint").style.display = "none";
           } else {
             startBtn.disabled = true;
             startBtn.classList.remove("ready");
             startBtn.innerHTML =
               '<i class="fas fa-lock"></i> CONFIGURATION REQUISE';
+            document.querySelector(".mission-hint").style.display = "";
           }
         }
 

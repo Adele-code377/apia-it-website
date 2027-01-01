@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>APIA IT - Recherche Approfondi</title>
+    <title>APIA IT - Recherche approfondie</title>
     <link rel="stylesheet" href="../../style.css" />
     <link
       rel="stylesheet"
@@ -464,7 +464,7 @@
           </div>
           <div class="header-titles">
             <h2 class="subtitle">Thème : FAKE NEWS</h2>
-            <h1 class="main-title">ANALYSE D'INFORMATION'</h1>
+            <h1 class="main-title">ANALYSE D'INFORMATION</h1>
             <p class="tagline">Énigme 2</p>
           </div>
         </div>
@@ -609,7 +609,7 @@
           </div>
           <div class="progress-text">
             <span>Énigme 8 sur 15</span>
-            <span>Thème suivant: Fake news</span>
+            <span>Thème: Fake news</span>
           </div>
         </div>
       </main>
@@ -820,6 +820,7 @@
           const isCorrect = userAnswer === correctAnswer;
 
           if (isCorrect) {
+            marquerEnigme("validée");
             let points = 0;
             let iaImpact = 0;
 
@@ -856,6 +857,7 @@
               }, 2000);
             }
           } else {
+            marquerEnigme("perdue");
             showFeedback("❌ Code incorrect. Essayez encore.", "error");
             if (window.validateEnigma) {
               window.validateEnigma(-5, -3);
@@ -878,35 +880,21 @@
         }
 
         // ===== FIX 2 : INDICES =====
-        // Utilisation de addEventListener avec vérification de window.addPoints
         hintButtons.forEach((btn) => {
           btn.addEventListener("click", function () {
             const hintNumber = this.dataset.hint;
             const hintCost = hintNumber === "1" ? 2 : 5;
 
-            const confirmed = confirm(
-              `Utiliser l'indice ${hintNumber} ? Cela coûtera ${hintCost} points.`,
-            );
-
-            if (confirmed) {
-              // Appliquer la pénalité de points si la fonction existe
-              if (typeof window.addPoints === "function") {
-                window.addPoints(-hintCost);
-              } else if (typeof window.validateEnigma === "function") {
-                // Fallback : utiliser validateEnigma pour déduire les points sans rediriger
-                window.validateEnigma(-hintCost, 0);
-              }
-
+            if (window.payerIndice(hintNumber, hintCost)) {
               const hints = {
-                1: "Le code est cacher dans des document physique",
-                2: "Demander un indice a l'un des createurs du jeu. (Car cette enigme est physique et change constamment)",
+                1: "Le code est caché dans des documents physiques.",
+                2: "Demandez un indice à l'un des créateurs du jeu (cette énigme est physique et change constamment).",
               };
 
-              // Afficher l'indice (accumulation des indices déjà révélés)
-              const existingContent = hintContent.innerHTML;
-              hintContent.innerHTML =
-                existingContent +
-                `
+              if (hintContent.textContent.includes(`Indice ${hintNumber} :`))
+                return;
+              // Les indices déjà révélés restent affichés
+              hintContent.innerHTML += `
                 <div class="hint-revealed">
                   <strong>Indice ${hintNumber} :</strong>
                   <p>${hints[hintNumber]}</p>
@@ -920,45 +908,6 @@
             }
           });
         });
-
-        // ===== NAVIGATION =====
-        document
-          .getElementById("btn-home")
-          .addEventListener("click", function () {
-            if (
-              confirm(
-                "Retourner à l'accueil ? La progression sera sauvegardée.",
-              )
-            ) {
-              if (window.saveGameState) window.saveGameState();
-              window.location.href = "../../index.html";
-            }
-          });
-
-        document
-          .getElementById("btn-back")
-          .addEventListener("click", function () {
-            setTimeout(() => {
-              window.location.href =
-                typeof backEnigma === "function"
-                  ? backEnigma(EnigmeDejaFaite)
-                  : "../../index.html";
-            }, 200);
-          });
-
-        document
-          .getElementById("btn-skip")
-          .addEventListener("click", function () {
-            if (confirm("Sauter cette énigme ? Vous perdrez 10 points.")) {
-              if (window.validateEnigma) {
-                window.validateEnigma(
-                  -10,
-                  -5,
-                  getRandomNextEnigma(EnigmeDejaFaite),
-                );
-              }
-            }
-          });
 
         // ===== ANIMATIONS INITIALES =====
         if (dilemmaSection) {
@@ -974,6 +923,10 @@
           iaResult.style.transform = "translateY(20px)";
         }
       });
+    </script>
+    <script>
+      // Boutons Retour / Accueil / Sauter et progression (voir script.js)
+      document.addEventListener("DOMContentLoaded", () => window.initEnigma());
     </script>
   </body>
 </html>
