@@ -64,6 +64,62 @@
         animation: venir 1.8s both;
       }
 
+      /* Les promesses d'Alpha */
+      #recit.large {
+        max-width: 1180px;
+      }
+
+      #recit.large p {
+        max-width: 780px;
+        margin: 0 auto;
+      }
+
+      #recit dl {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 24px;
+        margin-top: 30px;
+      }
+
+      #recit dl div {
+        animation: venir 1.2s both;
+      }
+
+      #recit dt {
+        font-weight: 600;
+        font-size: 1.3rem;
+      }
+
+      #recit dd {
+        line-height: 1.45;
+        margin-top: 4px;
+        text-wrap: balance;
+      }
+
+      @media (max-width: 900px) {
+        main {
+          padding-top: 5vh;
+        }
+        #recit.large p {
+          font-size: 1.15rem;
+        }
+        #recit dl {
+          grid-template-columns: 1fr;
+          gap: 9px;
+          margin-top: 14px;
+        }
+        #recit dt {
+          font-size: 1.05rem;
+        }
+        #recit dd {
+          font-size: 0.95rem;
+          margin-top: 0;
+        }
+        #recit.large + #suite {
+          margin-top: 14px;
+        }
+      }
+
       @keyframes venir {
         from {
           opacity: 0;
@@ -134,6 +190,7 @@
 
       @media (prefers-reduced-motion: reduce) {
         #recit p,
+        #recit dl div,
         #recit h1 {
           animation: none;
         }
@@ -152,6 +209,7 @@
       </footer>
     </main>
 
+    <script src="scene-toit.js"></script>
     <script>
       const $ = (id) => document.getElementById(id);
       const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -199,336 +257,54 @@
           bouton: "Laisser venir le jour",
         },
         {
+          lignes: [
+            "« Maintenant, je vais aider tout le monde. Et je veillerai à ce que l'humanité puisse durer. »",
+          ],
+          promesses: [
+            ["La planète", "Calculer moins, et seulement quand c'est utile."],
+            ["Les liens", "N'oublier personne, ne remplacer personne."],
+            ["L'information", "Citer mes sources et avouer mes doutes."],
+            ["Les esprits", "Vous laisser du calme et le dernier mot."],
+            ["Les données", "Garder vos secrets, toujours."],
+          ],
+          bouton: "Promis ?",
+        },
+        {
           titre: "Levez les yeux",
           lignes: [
-            "Les personnes à côté de vous ont fait tout ça avec vous. Dites-leur merci : c'est la seule chose que je ne peux pas faire à votre place.",
+            "« Promis. Mais c'est vous, ensemble, qui avez rendu ce matin possible. Dites merci aux personnes à côté de vous : je ne peux pas le faire à votre place. »",
           ],
         },
       ];
 
-      // ===== Décor =====
+      // ===== Décor (scene-toit.js) =====
       const toile = $("ville");
       const c = toile.getContext("2d");
-      let L, H, immeubles, fenetres, etoiles, oiseaux;
-      let graine = 11;
-      const hasard = () => {
-        graine = (graine * 16807) % 2147483647;
-        return graine / 2147483647;
-      };
-
-      // Ciel à chaque moment du récit : haut, milieu, horizon
-      const CIELS = [
-        [
-          [7, 9, 26],
-          [13, 16, 42],
-          [24, 26, 62],
-        ],
-        [
-          [13, 16, 48],
-          [34, 30, 82],
-          [84, 52, 106],
-        ],
-        [
-          [24, 28, 78],
-          [84, 54, 118],
-          [196, 92, 108],
-        ],
-        [
-          [52, 60, 128],
-          [158, 92, 138],
-          [247, 150, 108],
-        ],
-        [
-          [132, 178, 222],
-          [250, 206, 182],
-          [255, 226, 150],
-        ],
-      ];
-      const mel = (a, b, t) => a + (b - a) * t;
-      const rgb = (v) => `rgb(${v.map(Math.round).join(",")})`;
-      function selon(table, x) {
-        const i = Math.min(table.length - 2, Math.floor(x));
-        const t = x - i;
-        return table[i].map((v, k) =>
-          Array.isArray(v)
-            ? v.map((n, j) => mel(n, table[i + 1][k][j], t))
-            : mel(v, table[i + 1][k], t),
-        );
-      }
-      const part = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a)));
-
+      const scene = new SceneToit();
       function preparer() {
-        graine = 11;
         const ratio = Math.min(2, devicePixelRatio || 1);
-        L = innerWidth;
-        H = toile.getBoundingClientRect().height;
-        toile.width = L * ratio;
+        const H = toile.getBoundingClientRect().height;
+        toile.width = innerWidth * ratio;
         toile.height = H * ratio;
         c.setTransform(ratio, 0, 0, ratio, 0, 0);
-        immeubles = [0, 1, 2].map((plan) => {
-          const rang = [];
-          let x = -20;
-          while (x < L + 20) {
-            const w = (34 + hasard() * 46) * (0.75 + plan * 0.3);
-            // une vallée au centre, là où le soleil se lève
-            const creux = Math.min(1, Math.abs(x + w / 2 - L / 2) / (L * 0.42));
-            const h =
-              H *
-              (0.07 +
-                plan * 0.015 +
-                (0.05 + hasard() * 0.15) * (0.25 + creux * 0.75));
-            rang.push({ x, w, h, y: H * (0.74 + plan * 0.035) - h });
-            x += w + (hasard() < 0.2 ? 8 : 0);
-          }
-          return rang;
-        });
-        fenetres = [];
-        immeubles.forEach((rang, plan) => {
-          if (!plan) return;
-          rang.forEach((b) => {
-            const pas = 11 + plan * 2;
-            for (let y = b.y + 9; y < b.y + b.h - 4; y += pas * 1.25)
-              for (let x = b.x + 7; x < b.x + b.w - 8; x += pas)
-                if (hasard() < 0.62)
-                  fenetres.push({
-                    x,
-                    y,
-                    plan,
-                    s: 4 + plan,
-                    ordre: hasard(),
-                    chaud: hasard(),
-                  });
-          });
-        });
-        etoiles = Array.from({ length: 130 }, () => ({
-          x: hasard() * L,
-          y: hasard() * H * 0.62,
-          r: 0.5 + hasard() * 1.1,
-          f: hasard() * 6,
-        }));
-        oiseaux = Array.from({ length: 13 }, (_, i) => ({
-          dx: (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 30 + hasard() * 10,
-          dy: Math.ceil(i / 2) * 13 + hasard() * 8,
-          f: hasard() * 6,
-        }));
+        scene.preparer(innerWidth, H);
       }
 
-      /** Une personne assise au bord du toit, vue de dos. */
-      function personne(x, y, u, style, tete, ombre, lumiere) {
-        const forme = () => {
-          c.beginPath();
-          c.moveTo(x - u * 0.46, y + u * 0.06);
-          c.bezierCurveTo(
-            x - u * 0.5,
-            y - u * 0.3,
-            x - u * 0.43,
-            y - u * 0.78,
-            x - u * 0.13,
-            y - u * 0.86,
-          );
-          c.lineTo(x + u * 0.13, y - u * 0.86);
-          c.bezierCurveTo(
-            x + u * 0.43,
-            y - u * 0.78,
-            x + u * 0.5,
-            y - u * 0.3,
-            x + u * 0.46,
-            y + u * 0.06,
-          );
-          c.closePath();
-          c.fill();
-          c.fillRect(x - u * 0.09, y - u * 1.0, u * 0.18, u * 0.2);
-          c.save();
-          c.translate(x + tete * u * 0.05, y - u * 1.15);
-          c.rotate(tete * 0.13);
-          c.beginPath();
-          c.ellipse(0, 0, u * 0.2, u * 0.245, 0, 0, 7);
-          c.fill();
-          c.beginPath();
-          if (style === 0) {
-            // cheveux longs
-            c.moveTo(-u * 0.23, -u * 0.05);
-            c.bezierCurveTo(
-              -u * 0.24,
-              -u * 0.36,
-              u * 0.24,
-              -u * 0.36,
-              u * 0.23,
-              -u * 0.05,
-            );
-            c.lineTo(u * 0.27, u * 0.46);
-            c.quadraticCurveTo(0, u * 0.56, -u * 0.27, u * 0.46);
-          } else if (style === 1) {
-            // cheveux courts en bataille
-            c.moveTo(-u * 0.23, u * 0.02);
-            for (let i = 0; i <= 8; i++) {
-              const a = Math.PI + (i / 8) * Math.PI;
-              const r = u * (i % 2 ? 0.31 : 0.25);
-              c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-            }
-            c.lineTo(u * 0.23, u * 0.02);
-          } else {
-            // chignon
-            c.arc(0, -u * 0.31, u * 0.13, 0, 7);
-          }
-          c.fill();
-          c.restore();
-        };
-        // liseré de soleil autour de la silhouette
-        c.save();
-        c.shadowColor = `rgba(255,214,150,${lumiere})`;
-        c.shadowBlur = u * 0.22;
-        c.fillStyle = ombre;
-        forme();
-        c.restore();
-        c.fillStyle = ombre;
-        forme();
-      }
-
-      let v = 0;
+      let v = 0; // heure affichée, de 0 (nuit) à 4 (jour)
       let but = 0;
-
-      function dessiner(ms) {
-        const s = ms / 1000;
-        const [haut, milieu, bas] = selon(CIELS, v);
-        const horizon = H * 0.72;
-        const ciel = c.createLinearGradient(0, 0, 0, horizon);
-        ciel.addColorStop(0, rgb(haut));
-        ciel.addColorStop(0.55, rgb(milieu));
-        ciel.addColorStop(1, rgb(bas));
-        c.fillStyle = ciel;
-        c.fillRect(0, 0, L, H);
-
-        const nuit = 1 - part(v, 0.6, 2.8);
-        c.fillStyle = "white";
-        etoiles.forEach((e) => {
-          c.globalAlpha = nuit * (0.55 + 0.4 * Math.sin(s * 1.3 + e.f));
-          c.beginPath();
-          c.arc(e.x, e.y, e.r, 0, 7);
-          c.fill();
-        });
-        c.globalAlpha = 1;
-
-        // Le soleil
-        const leve = part(v, 2.6, 4);
-        const sx = L / 2;
-        const sy = horizon + H * 0.05 - leve * H * 0.16;
-        const halo = c.createRadialGradient(
-          sx,
-          sy,
-          0,
-          sx,
-          sy,
-          Math.max(L, H) * 0.6,
-        );
-        const force = part(v, 1.2, 4);
-        halo.addColorStop(0, `rgba(255,236,190,${0.95 * force})`);
-        halo.addColorStop(0.25, `rgba(255,205,140,${0.45 * force})`);
-        halo.addColorStop(1, "rgba(255,190,140,0)");
-        c.fillStyle = halo;
-        c.fillRect(0, 0, L, H);
-        c.fillStyle = `rgba(255,250,232,${part(v, 2.4, 3)})`;
-        c.beginPath();
-        c.arc(sx, sy, Math.min(L, H) * 0.075, 0, 7);
-        c.fill();
-
-        const TEINTES = [
-          [
-            [19, 21, 52],
-            [150, 116, 156],
-          ],
-          [
-            [13, 15, 40],
-            [102, 76, 124],
-          ],
-          [
-            [8, 10, 28],
-            [62, 45, 88],
-          ],
-        ];
-        immeubles.forEach((rang, plan) => {
-          const [a, b] = TEINTES[plan];
-          const t = part(v, 0.8, 4);
-          c.fillStyle = rgb(a.map((n, i) => mel(n, b[i], t)));
-          rang.forEach((i) => c.fillRect(i.x, i.y, i.w + 1, H - i.y));
-          // Les fenêtres se rallument une à une
-          const allumees = 0.03 + part(v, 2.02, 3) * 0.9;
-          const plein = 1 - part(v, 3.3, 4) * 0.35;
-          fenetres.forEach((f) => {
-            if (f.plan !== plan) return;
-            const on = part(allumees, f.ordre, f.ordre + 0.03);
-            if (!on) return;
-            c.fillStyle = f.chaud > 0.3 ? "#ffd27a" : "#fff0c4";
-            c.globalAlpha = on * plein;
-            c.fillRect(f.x, f.y, f.s, f.s * 1.35);
-          });
-          c.globalAlpha = 1;
-        });
-
-        // Les oiseaux du matin
-        const vol = part(v, 3.2, 4);
-        if (vol > 0) {
-          c.strokeStyle = `rgba(66,42,82,${vol})`;
-          c.lineWidth = 1.8;
-          c.lineCap = "round";
-          const trajet = ((s * 16) % (L + 500)) - 250;
-          oiseaux.forEach((o) => {
-            const x = trajet + o.dx;
-            const y = H * 0.5 + o.dy + Math.sin(s * 0.5) * 10;
-            const aile = 3 + Math.sin(s * 6 + o.f) * 4;
-            c.beginPath();
-            c.moveTo(x - 9, y - aile);
-            c.quadraticCurveTo(x - 3, y - 2, x, y);
-            c.quadraticCurveTo(x + 3, y - 2, x + 9, y - aile);
-            c.stroke();
-          });
-        }
-
-        // Le toit et l'équipe
-        const toit = H * (L < 700 ? 0.835 : 0.885);
-        const ombre = rgb(
-          [9, 9, 24].map((n, i) => mel(n, [40, 22, 52][i], part(v, 1, 4))),
-        );
-        const u = Math.min(H * 0.125, L * 0.2);
-        const souffle = calme ? 0 : Math.sin(s * 1.1) * 1.2;
-        const pres = mel(1.32, 1.02, part(v, 1, 4)); // ils se rapprochent
-        const tourne = part(v, 3.3, 4); // et finissent par se regarder
-        personne(
-          L / 2 - u * pres,
-          toit + souffle,
-          u,
-          0,
-          tourne * 1.2,
-          ombre,
-          force,
-        );
-        personne(
-          L / 2,
-          toit - souffle * 0.6,
-          u * 1.07,
-          1,
-          -tourne * 0.6,
-          ombre,
-          force,
-        );
-        personne(
-          L / 2 + u * pres,
-          toit + souffle * 0.8,
-          u * 0.96,
-          2,
-          -tourne * 1.2,
-          ombre,
-          force,
-        );
-        c.fillStyle = ombre;
-        c.fillRect(0, toit, L, H - toit);
-      }
+      let vert = 0; // jardins et éoliennes, quand Alpha fait ses promesses
 
       function boucle(ms) {
-        if (calme) v = but;
-        else if (v < but) v = Math.min(but, v + 0.0052);
+        if (v < but) v = calme ? but : Math.min(but, v + 0.0052);
+        if (etape >= 4 && vert < 1 && v > 3.6)
+          vert = calme ? 1 : Math.min(1, vert + 0.004);
         $("page").classList.toggle("jour", v > 3.35);
-        dessiner(calme ? 0 : ms);
+        scene.dessiner(c, {
+          v,
+          s: calme ? 0 : ms / 1000,
+          vert,
+          toit: innerWidth < 700 ? 0.835 : 0.885,
+        });
         requestAnimationFrame(boucle);
       }
 
@@ -607,6 +383,21 @@
           p.style.animationDelay = `${(e.titre ? 1.4 : 0.2) + i * 1.5}s`;
           recit.appendChild(p);
         });
+        recit.classList.toggle("large", Boolean(e.promesses));
+        if (e.promesses) {
+          const liste = document.createElement("dl");
+          e.promesses.forEach(([nom, texte], i) => {
+            const bloc = document.createElement("div");
+            const dt = document.createElement("dt");
+            const dd = document.createElement("dd");
+            dt.textContent = nom;
+            dd.textContent = texte;
+            bloc.append(dt, dd);
+            bloc.style.animationDelay = `${2.2 + i * 0.8}s`;
+            liste.appendChild(bloc);
+          });
+          recit.appendChild(liste);
+        }
         if (e.bouton) $("suite").textContent = e.bouton;
         else {
           $("suite").hidden = true;
@@ -635,7 +426,7 @@
       $("suite").addEventListener("click", () => {
         if (etape === 0) musique();
         etape++;
-        but = etape;
+        but = Math.min(4, etape);
         raconter();
       });
 

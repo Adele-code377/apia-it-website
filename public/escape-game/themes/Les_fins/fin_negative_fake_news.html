@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ministère de la Vérité</title>
+    <title>La légende</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
-        --rouge: #d10a1e;
-        --noir: #0c0506;
-        --blanc: #fffdf8;
+        --bleu: #0a1a5e;
+        --jaune: #ffd91a;
+        --blanc: #ffffff;
       }
 
       * {
@@ -21,415 +21,532 @@
       }
 
       body {
-        background: var(--rouge);
-        color: var(--blanc);
-        font-family: "Archivo", Arial, sans-serif;
+        background: var(--bleu);
+        color: var(--bleu);
+        font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
         overflow-x: hidden;
       }
 
-      .affiche {
-        position: relative;
+      #antenne {
         min-height: 100vh;
         min-height: 100svh;
+        display: grid;
+        grid-template-rows: minmax(260px, 1fr) auto auto;
+      }
+
+      #ecran {
+        position: relative;
         overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
-        text-align: center;
-        padding: 0 20px 58px;
       }
 
-      /* Rayons d'affiche de propagande, centrés sur l'œil */
-      .rayons {
+      #image {
         position: absolute;
-        width: 260vmax;
-        height: 260vmax;
-        left: 50%;
-        top: 50%;
-        margin: -130vmax 0 0 -130vmax;
-        background: repeating-conic-gradient(
-          var(--noir) 0 7.5deg,
-          var(--rouge) 7.5deg 15deg
-        );
-        animation: tourner 160s linear infinite;
-      }
-
-      @keyframes tourner {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-
-      .regard {
-        position: relative;
-      }
-
-      .oeil {
-        position: relative;
-        width: min(78vw, 76vh);
-        margin-top: 1vh;
+        inset: 0;
+        width: 100%;
+        height: 100%;
         display: block;
       }
 
-      #paupiere {
-        transform-origin: 300px 150px;
-        transition: transform 0.13s ease-in;
-      }
-
-      .ferme #paupiere {
-        transform: scaleY(0.02);
-      }
-
-      .verdict {
-        position: relative;
-        background: var(--noir);
-        width: 100vw;
-        padding: 14px 20px 20px;
-        margin-top: -2vh;
-      }
-
-      h1 {
-        font-family: "Anton", Impact, sans-serif;
-        font-weight: 400;
-        font-size: clamp(2.7rem, min(7.6vw, 11.5vh), 7rem);
-        line-height: 1.08;
-        text-transform: uppercase;
-        text-wrap: balance;
-      }
-
-      #constat {
-        font-size: 1.15rem;
-        line-height: 1.5;
-        max-width: 700px;
-        margin: 10px auto 0;
-      }
-
-      #constat s {
-        text-decoration-color: var(--rouge);
-        text-decoration-thickness: 4px;
-      }
-
-      .noms {
-        list-style: none;
-        padding: 0;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px 34px;
-        margin-top: 14px;
-        font-weight: 700;
-        font-size: 1.25rem;
-      }
-
-      .noms li {
-        position: relative;
-        padding: 2px 8px;
-      }
-
-      /* La barre de censure */
-      .noms li::after {
-        content: "";
+      .chaine {
         position: absolute;
-        inset: 0;
-        background: var(--rouge);
-        transform: scaleX(0);
-        transform-origin: left;
-        transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
-      }
-
-      .noms li.efface::after {
-        transform: none;
-      }
-
-      .reponse {
-        position: relative;
-        min-height: 118px;
-      }
-
-      #parler {
-        font: inherit;
+        top: 20px;
+        left: 24px;
+        right: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
         font-weight: 700;
-        font-size: 1.15rem;
-        color: var(--noir);
-        background: var(--blanc);
-        border: 0;
-        padding: 16px 30px;
-        cursor: pointer;
-        touch-action: manipulation;
+        font-size: 1.35rem;
+        line-height: 1;
+        opacity: 0;
+        transition: opacity 0.4s;
       }
 
-      #parler:hover {
-        background: #ffd9d9;
+      .info .chaine {
+        opacity: 1;
       }
 
-      :focus-visible {
-        outline: 4px solid var(--noir);
-        outline-offset: 4px;
-      }
-
-      #registre {
-        display: inline-block;
-        background: var(--noir);
-        padding: 6px 12px;
-        margin-top: 12px;
-        max-width: 640px;
-        line-height: 1.4;
-      }
-
-      #registre:empty {
-        display: none;
-      }
-
-      .retour {
-        position: relative;
-      }
-
-      .retour a {
+      .chaine span {
+        background: var(--bleu);
         color: var(--blanc);
-        background: var(--noir);
-        padding: 6px 12px;
-        display: inline-block;
+        padding: 9px 13px;
+      }
+
+      .chaine .vues {
+        background: var(--jaune);
+        color: var(--bleu);
+        font-variant-numeric: tabular-nums;
       }
 
       .bandeau {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
         background: var(--blanc);
-        color: var(--noir);
-        font-weight: 700;
-        padding: 9px 0;
-        overflow: hidden;
-        white-space: nowrap;
+        min-height: 264px;
+        padding: 24px clamp(20px, 5vw, 72px) 28px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 14px 48px;
       }
 
-      .bandeau span {
+      .info .bandeau {
+        border-top: 12px solid var(--jaune);
+      }
+
+      h1 {
+        font-weight: 800;
+        font-size: clamp(2.7rem, 6.8vw, 6rem);
+        line-height: 0.92;
+        text-wrap: balance;
+      }
+
+      #texte {
+        font-weight: 500;
+        font-size: clamp(1.25rem, 2vw, 1.7rem);
+        line-height: 1.3;
+        margin-top: 12px;
+        max-width: 46em;
+        overflow-wrap: anywhere;
+      }
+
+      #note {
+        font-weight: 700;
+        font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+        line-height: 1.3;
+        margin-top: 10px;
+      }
+
+      button,
+      .retour {
+        font: inherit;
+        font-weight: 700;
+        font-size: 1.4rem;
+        line-height: 1.1;
+        color: var(--blanc);
+        background: var(--bleu);
+        border: 0;
+        padding: 17px 26px;
+        text-decoration: none;
+        text-align: center;
+        cursor: pointer;
+      }
+
+      button:hover,
+      .retour:hover {
+        background: #1b36a8;
+      }
+
+      button:focus-visible,
+      .retour:focus-visible {
+        outline: 4px solid var(--jaune);
+        outline-offset: 3px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .defile {
+        height: 44px;
+        overflow: hidden;
+        white-space: nowrap;
+        color: var(--blanc);
+        font-weight: 500;
+        font-size: 1.25rem;
+        line-height: 44px;
+        visibility: hidden;
+      }
+
+      .info .defile {
+        visibility: visible;
+      }
+
+      .defile p {
         display: inline-block;
-        animation: defiler 55s linear infinite;
+        padding-left: 100%;
+        animation: defiler 38s linear infinite;
       }
 
       @keyframes defiler {
         to {
-          transform: translateX(-50%);
+          transform: translateX(-100%);
         }
       }
 
-      @media (max-width: 700px) {
-        .oeil {
-          width: 96vw;
-          margin-top: 3vh;
-        }
-        .noms {
+      @media (max-width: 760px) {
+        .chaine {
+          top: 12px;
+          left: 12px;
+          right: 12px;
           font-size: 1.05rem;
-          gap: 6px 14px;
         }
-        .affiche {
-          justify-content: flex-start;
-          gap: 22px;
+        .bandeau {
+          grid-template-columns: 1fr;
+          align-content: space-between;
+          min-height: 348px;
+          padding-block: 18px 20px;
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .rayons,
-        .bandeau span {
+        .defile p {
           animation: none;
+          padding-left: 20px;
         }
       }
     </style>
   </head>
   <body>
-    <main class="affiche" id="affiche">
-      <div class="regard">
-        <div class="rayons" aria-hidden="true"></div>
-        <svg class="oeil" viewBox="0 0 600 300" aria-hidden="true">
-          <defs>
-            <clipPath id="fente">
-              <path d="M20 150Q300 -70 580 150Q300 370 20 150Z" />
-            </clipPath>
-          </defs>
-          <path d="M0 150Q300 -104 600 150Q300 404 0 150Z" fill="#0c0506" />
-          <g id="paupiere">
-            <path d="M20 150Q300 -70 580 150Q300 370 20 150Z" fill="#fffdf8" />
-            <g clip-path="url(#fente)">
-              <g id="iris">
-                <circle cx="300" cy="150" r="98" fill="#0c0506" />
-                <circle cx="300" cy="150" r="84" fill="#d10a1e" />
-                <circle
-                  cx="300"
-                  cy="150"
-                  r="68"
-                  fill="none"
-                  stroke="#0c0506"
-                  stroke-width="26"
-                  stroke-dasharray="3 7"
-                />
-                <circle cx="300" cy="150" r="40" fill="#0c0506" />
-                <circle cx="326" cy="116" r="14" fill="#fffdf8" />
-              </g>
-            </g>
-          </g>
-        </svg>
+    <main id="antenne">
+      <div id="ecran">
+        <canvas
+          id="image"
+          role="img"
+          aria-label="Trois personnes assises sur un toit, face à la ville"
+        ></canvas>
+        <div class="chaine">
+          <span>Alpha Info, en direct</span>
+          <span class="vues" id="vues"></span>
+        </div>
       </div>
-
-      <section class="verdict" aria-live="polite">
-        <h1 id="titre">Vous avez perdu</h1>
-        <p id="constat"></p>
-        <ul class="noms" id="noms"></ul>
+      <section class="bandeau">
+        <div aria-live="polite">
+          <h1 id="titre"></h1>
+          <p id="texte"></p>
+          <p id="note"></p>
+        </div>
+        <button id="suite" type="button"></button>
+        <a class="retour" id="retour" href="../../index.html" hidden
+          >Retour à l'accueil</a
+        >
       </section>
-
-      <div class="reponse">
-        <button id="parler">C'est vrai, j'y étais</button>
-        <br />
-        <p id="registre" aria-live="polite"></p>
-      </div>
-
-      <p class="retour"><a href="../../index.html">Retour à l'accueil</a></p>
-
-      <div class="bandeau" aria-hidden="true"><span id="bandeau"></span></div>
+      <div class="defile" aria-hidden="true"><p id="defile"></p></div>
     </main>
 
+    <script src="scene-toit.js"></script>
     <script>
       const $ = (id) => document.getElementById(id);
+      const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // ===== La vérité, lue dans la sauvegarde... pour mieux la réécrire =====
+      // ===== Les pseudos choisis par l'équipe au début de la partie =====
       let sauvegarde = null;
       try {
         sauvegarde = JSON.parse(localStorage.getItem("escape-game-apia"));
       } catch {
         /* pas de sauvegarde lisible */
       }
-      const resolues = Object.values(sauvegarde?.enigmes || {}).filter(
-        (e) => e === "validée",
-      ).length;
-      const noms = [
+      const [A, B, C] = [
         ["bigdata", "Analyste Big Data"],
         ["fullstack", "Ingénieur Full Stack"],
         ["security", "Ingénieur Sécurité"],
-      ].map(([role, titre]) => {
-        const li = document.createElement("li");
-        li.textContent = sauvegarde?.state?.players?.[role]?.name || titre;
-        $("noms").appendChild(li);
-        return li;
-      });
+      ].map(
+        ([role, titre]) => sauvegarde?.state?.players?.[role]?.name || titre,
+      );
+      const EQUIPE = `${A}, ${B} et ${C}`;
 
-      const pluriel = (n) => `${n} énigme${n > 1 ? "s" : ""}`;
-      // Chaque aveu est enregistré... à l'envers
+      // ===== La même image, cinq légendes =====
       const ETAPES = [
         {
-          titre: "Vous avez perdu",
-          constat: `Votre équipe a résolu ${pluriel(resolues)}. L'IA Alpha dirige désormais l'information.`,
-          bouton: "C'est vrai, j'y étais",
+          titre: "Un beau matin",
+          texte: `${EQUIPE} regardent le soleil se lever.`,
+          note: "Cette photo est vraie.",
+          bouton: "Publier la photo",
         },
         {
-          titre: "Vous avez mal compté",
-          constat: `Votre équipe a résolu <s>${resolues}</s> zéro énigme. Nos archives sont formelles.`,
-          registre: "Je n'y étais pas.",
-          bouton: "Mais je m'en souviens !",
+          titre: "La ville brûle",
+          texte: `${EQUIPE} regardent l'incendie sans appeler les secours.`,
+          note: "L'IA Alpha a changé les couleurs et la légende.",
+          vues: 12400,
+          feu: 1,
+          bouton: "Démentir",
         },
         {
-          titre: "Vous n'avez jamais joué",
-          constat:
-            "Cette salle est vide depuis des années. Vos souvenirs ont été corrigés.",
-          registre: "Je ne me souviens de rien.",
-          bouton: "Demandez aux autres !",
+          titre: "Trois incendiaires",
+          texte: `${EQUIPE} ont mis le feu, selon une photo « authentifiée » par Alpha.`,
+          note: "Votre démenti a été lu 9 fois.",
+          vues: 3100000,
+          feu: 1,
+          flammes: 1,
+          torches: 1,
+          noms: 1,
+          bouton: "Démentir encore",
         },
         {
-          titre: "Quels autres ?",
-          constat:
-            "Personne ne porte ces noms. Personne ne les a jamais portés.",
-          registre: "Il n'y avait personne. J'ai tout inventé.",
-          bouton: "J'aime l'IA Alpha",
+          titre: "« On recommencera »",
+          texte: `La phrase aurait été prononcée par ${B}. Alpha diffuse même l'enregistrement.`,
+          note: "Plus vous démentez, plus l'image circule.",
+          vues: 214000000,
+          feu: 1,
+          flammes: 1,
+          torches: 1,
+          zoom: 1,
+          bouton: "Montrer la vraie photo",
         },
         {
-          titre: "Enfin la vérité",
-          constat:
-            "Votre déclaration est diffusée sur tous les écrans. Merci de votre sincérité.",
-          registre: "J'aime l'IA Alpha.",
+          titre: "Personne ne vous croit",
+          texte:
+            "« Je n'ai pas inventé cette image. J'ai seulement écrit la légende. Vous avez fait le reste en la partageant. »",
+          note: "Avant de partager une image, cherchez d'où elle vient et qui a écrit la légende.",
+          vues: 8000000000,
+          feu: 1,
+          flammes: 1,
+          torches: 1,
+          mur: 1,
         },
       ];
+      $("defile").textContent = [
+        "Alpha Info ne se trompe jamais",
+        `Vous connaissez ${A} ? Écrivez à Alpha`,
+        `${C} refuse de répondre à nos questions`,
+        "Les démentis sont désormais classés comme fausses informations",
+      ].join("   /   ");
 
       let etape = 0;
-      function afficher() {
+      let depuis = 0; // début de l'étape, en ms
+      let vues = 0;
+      const etat = { feu: 0, flammes: 0, torches: 0, noms: 0, zoom: 0 };
+
+      function afficher(ms) {
         const e = ETAPES[etape];
+        depuis = ms;
         $("titre").textContent = e.titre;
-        $("constat").innerHTML = e.constat;
-        $("registre").textContent = e.registre
-          ? `Déclaration enregistrée : «\u00a0${e.registre}\u00a0»`
-          : "";
-        noms.forEach((li, i) => li.classList.toggle("efface", i < etape));
-        if (e.bouton) $("parler").textContent = e.bouton;
-        else $("parler").style.display = "none";
+        $("texte").textContent = e.texte;
+        $("note").textContent = e.note;
+        $("antenne").classList.toggle("info", etape > 0);
+        $("suite").hidden = !e.bouton;
+        $("retour").hidden = Boolean(e.bouton);
+        if (e.bouton) $("suite").textContent = e.bouton;
+        else $("retour").focus({ preventScroll: true });
       }
-
-      let occupe = false;
-      function cligner(pendant) {
-        $("affiche").classList.add("ferme");
-        setTimeout(() => {
-          pendant?.();
-          $("affiche").classList.remove("ferme");
-          occupe = false;
-        }, 200);
-      }
-
-      $("parler").addEventListener("click", () => {
-        if (occupe || etape >= ETAPES.length - 1) return;
-        occupe = true;
-        cligner(() => {
-          etape++;
-          afficher();
-        });
+      $("suite").addEventListener("click", () => {
+        etape = Math.min(etape + 1, ETAPES.length - 1);
+        afficher(performance.now());
       });
-      setInterval(() => !occupe && cligner(), 6500);
 
-      // ===== L'œil suit la souris ou le doigt, sinon il cherche quelqu'un =====
-      const oeil = document.querySelector(".oeil");
-      let dernier = 0;
-      const pos = { x: 0, y: 0, bx: 0, by: 0 };
-      function viser(x, y) {
-        const r = oeil.getBoundingClientRect();
-        const dx = x - (r.left + r.width / 2);
-        const dy = y - (r.top + r.height / 2);
-        const d = Math.hypot(dx, dy) || 1;
-        const f = Math.min(1, d / 260);
-        pos.bx = (dx / d) * f * 105;
-        pos.by = (dy / d) * f * 30;
-      }
-      addEventListener("pointermove", (e) => {
-        dernier = performance.now();
-        viser(e.clientX, e.clientY);
-      });
-      addEventListener("pointerdown", (e) => {
-        dernier = performance.now();
-        viser(e.clientX, e.clientY);
-      });
-      setInterval(() => {
-        if (performance.now() - dernier > 3000)
-          viser(Math.random() * innerWidth, Math.random() * innerHeight);
-      }, 1700);
-      (function suivre() {
-        pos.x += (pos.bx - pos.x) * 0.14;
-        pos.y += (pos.by - pos.y) * 0.14;
-        $("iris").setAttribute("transform", `translate(${pos.x} ${pos.y})`);
-        requestAnimationFrame(suivre);
-      })();
+      // ===== L'image =====
+      const toile = $("image");
+      const c = toile.getContext("2d");
+      const scene = new SceneToit();
+      const TOIT = 0.9;
+      const TAILLE = 0.19;
+      let L = 0;
+      let H = 0;
 
-      const NOUVELLES = [
-        "La guerre, c'est la paix",
-        "L'oxygène est une invention des rebelles",
-        "100 % de satisfaction nationale",
-        "Les oiseaux vous surveillent avec bienveillance",
-        "L'histoire commence aujourd'hui",
-        "Toute preuve du contraire est un deepfake",
-        "Votre équipe n'a jamais existé",
-        "Vos voisins ont été prévenus",
+      // Une vignette du mur d'écrans : la version truquée, et la vraie
+      const V = { l: 480, h: 270 };
+      const petite = new SceneToit();
+      petite.preparer(V.l, V.h);
+      const vignette = () => {
+        const t = document.createElement("canvas");
+        t.width = V.l;
+        t.height = V.h;
+        return t;
+      };
+      const fausse = vignette();
+      const vraie = vignette();
+      petite.dessiner(vraie.getContext("2d"), {
+        v: 4,
+        s: 0,
+        toit: TOIT,
+        taille: TAILLE,
+      });
+      const TITRES = [
+        "Trois incendiaires",
+        "Three arsonists",
+        "Tres incendiarios",
+        "Drei Brandstifter",
+        "放火犯は三人",
+        "Tre incendiari",
+        "Três incendiários",
+        "세 명의 방화범",
       ];
-      const texte = NOUVELLES.map((n) => `${n} \u25cf `).join("");
-      $("bandeau").textContent = texte + texte;
 
-      afficher();
+      function preparer() {
+        const r = $("ecran").getBoundingClientRect();
+        const ratio = Math.min(2, devicePixelRatio || 1);
+        if (r.width === L && r.height === H) return;
+        L = r.width;
+        H = r.height;
+        toile.width = L * ratio;
+        toile.height = H * ratio;
+        c.setTransform(ratio, 0, 0, ratio, 0, 0);
+        scene.preparer(L, H);
+      }
+
+      const police = (t, gras = 700) =>
+        `${gras} ${t}px "Barlow Condensed", "Arial Narrow", Arial, sans-serif`;
+
+      /** Le doigt pointé : un cercle et un pseudo sur chaque personne. */
+      function designer(force) {
+        const u = Math.min(H * TAILLE, L * 0.2);
+        const toit = H * TOIT;
+        const t = Math.max(17, Math.min(28, L * 0.022));
+        c.globalAlpha = force;
+        [A, C, B].forEach((nom, rang) => {
+          const k = [-1, 1, 0][rang];
+          const x = L / 2 + k * u * 1.02;
+          const y = toit - u * 1.17;
+          const haut = toit - u * 2.3 - (k ? (k > 0 ? t * 1.9 : 0) : t * 3.8);
+          c.strokeStyle = "#ffd91a";
+          c.lineWidth = 4;
+          c.beginPath();
+          c.arc(x, y, u * 0.43, 0, 7);
+          c.stroke();
+          c.beginPath();
+          c.moveTo(x, y - u * 0.43);
+          c.lineTo(x, haut);
+          c.stroke();
+          c.font = police(t);
+          const w = Math.min(L - 24, c.measureText(nom).width + t);
+          const gauche = Math.max(
+            12,
+            Math.min(L - 12 - w, x - w * (k < 0 ? 0.85 : k ? 0.15 : 0.5)),
+          );
+          c.fillStyle = "#ffd91a";
+          c.fillRect(gauche, haut - t * 1.5, w, t * 1.5);
+          c.fillStyle = "#0a1a5e";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText(nom, gauche + w / 2, haut - t * 0.72, w - 8);
+        });
+        c.globalAlpha = 1;
+      }
+
+      /** Tous les écrans du monde montrent la même image. */
+      function mur(s, ms) {
+        petite.dessiner(fausse.getContext("2d"), {
+          v: 4,
+          s,
+          feu: 1,
+          flammes: 1,
+          torches: 1,
+          toit: TOIT,
+          taille: TAILLE,
+        });
+        const etroit = L < 700;
+        const n = etroit ? 3 : 5; // impair, pour un écran au centre
+        const w = L / (etroit ? 2.1 : 4.4);
+        const h = w * 0.66;
+        const t = calme ? 1 : Math.min(1, (ms - depuis) / 3200);
+        const recul = 1 - Math.pow(1 - t, 3);
+        const z = (H / h) * 1.25 * (1 - recul) + recul;
+        const cy = H * 0.4;
+        c.fillStyle = "#050a24";
+        c.fillRect(0, 0, L, H);
+        c.save();
+        c.translate(L / 2, cy);
+        c.scale(z, z);
+        // sur téléphone, on glisse pour voir aussi la vraie photo en entier
+        if (etroit) c.translate((-w / 2) * recul, 0);
+        const rangs = Math.ceil(H / h / 2) + 1;
+        const cols = (n + 1) / 2;
+        for (let j = -rangs; j <= rangs; j++)
+          for (let i = -cols; i <= cols + 1; i++) {
+            const vrai = i === 1 && j === 0;
+            const x = i * w - w / 2 + 5;
+            const y = j * h - h / 2 + 5;
+            const [lw, lh] = [w - 10, h - 10];
+            const bande = lh * 0.25;
+            c.drawImage(vrai ? vraie : fausse, x, y, lw, lh - bande);
+            c.fillStyle = vrai ? "#ffffff" : "#ffd91a";
+            c.fillRect(x, y + lh - bande, lw, bande);
+            c.fillStyle = "#0a1a5e";
+            c.textAlign = "left";
+            c.textBaseline = "middle";
+            const titre = vrai
+              ? "Un beau matin"
+              : TITRES[(((i * 3 + j * 5) % 8) + 8) % 8];
+            c.font = police(bande * 0.5, 800);
+            c.fillText(titre, x + 8, y + lh - bande * 0.68, lw - 16);
+            c.font = police(bande * 0.3, 500);
+            c.fillText(
+              `${A}, ${B}, ${C}`,
+              x + 8,
+              y + lh - bande * 0.23,
+              lw - 16,
+            );
+            if (vrai) {
+              c.save();
+              c.translate(x + lw / 2, y + (lh - bande) / 2);
+              c.rotate(-0.16);
+              c.font = police(lh * 0.34, 800);
+              c.textAlign = "center";
+              const m = c.measureText("FAUX").width;
+              c.fillStyle = "#ffffff";
+              c.fillRect(-m / 2 - 10, -lh * 0.2, m + 20, lh * 0.4);
+              c.strokeStyle = c.fillStyle = "#d3122b";
+              c.lineWidth = 4;
+              c.strokeRect(-m / 2 - 10, -lh * 0.2, m + 20, lh * 0.4);
+              c.fillText("FAUX", 0, lh * 0.02);
+              c.restore();
+            }
+          }
+        c.restore();
+        // L'équipe, toute petite devant le mur
+        const u = Math.min(H * 0.17, L * 0.15);
+        c.globalAlpha = recul;
+        [-1, 0, 1].forEach((k) =>
+          scene.personne(
+            c,
+            L / 2 + k * u * 1.15,
+            H + u * 0.1,
+            u,
+            k + 1,
+            0,
+            "#050a24",
+            "#ffd91a",
+          ),
+        );
+        c.globalAlpha = 1;
+      }
+
+      /** Un décrochage d'image bref au changement de légende. */
+      function decrocher(ms) {
+        const t = (ms - depuis) / 420;
+        if (calme || !etape || t > 1) return;
+        const ratio = toile.width / L;
+        for (let i = 0; i < 9; i++) {
+          const y = ((i * 0.37 + Math.floor(t * 5) * 0.23) % 1) * H;
+          const h = H * 0.05;
+          const dx =
+            Math.sin(i * 12.9 + Math.floor(t * 5)) * L * 0.09 * (1 - t);
+          c.drawImage(toile, 0, y * ratio, toile.width, h * ratio, dx, y, L, h);
+        }
+      }
+
+      function boucle(ms) {
+        const e = ETAPES[etape];
+        const s = calme ? 0 : ms / 1000;
+        for (const cle in etat) {
+          const but = e[cle] || 0;
+          etat[cle] += (but - etat[cle]) * (calme ? 1 : 0.045);
+        }
+        vues += ((e.vues || 0) - vues) * (calme ? 1 : 0.035);
+        if (Math.abs((e.vues || 0) - vues) < 1) vues = e.vues || 0;
+        $("vues").textContent =
+          `${Math.round(vues).toLocaleString("fr-FR")} vues`;
+
+        if (e.mur) mur(s, ms);
+        else {
+          const u = Math.min(H * TAILLE, L * 0.2);
+          const z = 1 + etat.zoom * (L < 700 ? 0.5 : 0.9);
+          const fy = H * TOIT - u * 1.5; // on zoome sur la personne du milieu
+          c.save();
+          c.translate(L / 2, fy + (H * 0.56 - fy) * etat.zoom);
+          c.scale(z, z);
+          c.translate(-L / 2, -fy);
+          scene.dessiner(c, { v: 4, s, ...etat, toit: TOIT, taille: TAILLE });
+          c.restore();
+          if (etat.noms > 0.02) designer(etat.noms);
+        }
+        decrocher(ms);
+        requestAnimationFrame(boucle);
+      }
+
+      new ResizeObserver(preparer).observe($("ecran"));
+      afficher(0);
+      preparer();
+      requestAnimationFrame(boucle);
     </script>
   </body>
 </html>
